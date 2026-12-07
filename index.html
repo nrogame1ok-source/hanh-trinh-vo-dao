@@ -78,30 +78,30 @@ const equipmentNames={weapon:'Vũ khí',armor:'Áo',gloves:'Găng',boots:'Giày'
 const equipmentIcons={weapon:'⚔️',armor:'🥋',gloves:'🥊',boots:'👢',radar:'📡'};
 const itemCatalog=[
  {id:'wood_sword',name:'Kiếm gỗ',slot:'weapon',icon:'🗡️',rarity:'Thường',damage:3,hp:0,ki:0},
- {id:'warrior_armor',name:'Áo võ sinh',slot:'armor',icon:'🥋',rarity:'Thường',damage:0,hp:15,ki:0},
+ {id:'warrior_armor',name:'Áo võ sinh',slot:'armor',icon:'🥋',rarity:'Thường',damage:0,hp:15,ki:0,armor:10},
  {id:'training_gloves',name:'Găng tập luyện',slot:'gloves',icon:'🥊',rarity:'Thường',damage:5,hp:0,ki:0},
  {id:'wind_boots',name:'Giày gió',slot:'boots',icon:'👢',rarity:'Thường',damage:0,hp:5,ki:5},
  {id:'scouter',name:'Rada cũ',slot:'radar',icon:'📡',rarity:'Thường',damage:0,hp:0,ki:12},
  {id:'saiyan_blade',name:'Kiếm chiến binh',slot:'weapon',icon:'⚔️',rarity:'Hiếm',damage:12,hp:0,ki:0},
- {id:'elite_armor',name:'Áo giáp tinh anh',slot:'armor',icon:'🛡️',rarity:'Hiếm',damage:0,hp:55,ki:10},
+ {id:'elite_armor',name:'Áo giáp tinh anh',slot:'armor',icon:'🛡️',rarity:'Hiếm',damage:0,hp:55,ki:10,armor:25},
  {id:'super_gloves',name:'Găng siêu cấp',slot:'gloves',icon:'🥊',rarity:'Hiếm',damage:18,hp:10,ki:0},
  {id:'cosmic_boots',name:'Giày vũ trụ',slot:'boots',icon:'👢',rarity:'Hiếm',damage:5,hp:25,ki:15},
  {id:'dragon_radar',name:'Rada rồng',slot:'radar',icon:'📡',rarity:'Hiếm',damage:0,hp:10,ki:35}
 ];
 const inventory=[],equipped={weapon:null,armor:null,gloves:null,boots:null,radar:null};
 const inventoryPanel=document.getElementById('inventoryPanel'),bagGrid=document.getElementById('bagGrid'),equipmentGrid=document.getElementById('equipmentGrid'),inventoryStats=document.getElementById('inventoryStats');
-let equipmentDamage=0;
+let equipmentDamage=0,equipmentArmor=0;
 function refreshEquipmentStats(){
  const baseHp=100+(hero.level-1)*18,baseKi=50+(hero.level-1)*8;
- let hpBonus=0,kiBonus=0;equipmentDamage=0;
- for(const item of Object.values(equipped)){if(!item)continue;hpBonus+=item.hp;kiBonus+=item.ki;equipmentDamage+=item.damage;}
+ let hpBonus=0,kiBonus=0;equipmentDamage=0;equipmentArmor=0;
+ for(const item of Object.values(equipped)){if(!item)continue;hpBonus+=item.hp;kiBonus+=item.ki;equipmentDamage+=item.damage;equipmentArmor+=item.armor||0;}
  const oldMaxHp=hero.maxHp,oldMaxKi=hero.maxKi;
  hero.maxHp=baseHp+hpBonus;hero.maxKi=baseKi+kiBonus;
  hero.hp=Math.min(hero.maxHp,hero.hp+Math.max(0,hero.maxHp-oldMaxHp));
  hero.ki=Math.min(hero.maxKi,hero.ki+Math.max(0,hero.maxKi-oldMaxKi));
 }
 function renderInventory(){
- inventoryStats.textContent='HP tối đa: '+hero.maxHp+' · KI tối đa: '+hero.maxKi+' · Sát thương cộng: +'+equipmentDamage+' · Vàng: '+hero.coins;
+ inventoryStats.textContent='HP tối đa: '+hero.maxHp+' · KI tối đa: '+hero.maxKi+' · Giáp: '+equipmentArmor+'% · Sát thương cộng: +'+equipmentDamage+' · Vàng: '+hero.coins;
  equipmentGrid.innerHTML=equipmentSlots.map(slot=>{const item=equipped[slot];return '<button type="button" class="equip-slot" data-unequip="'+slot+'"><strong>'+equipmentNames[slot]+'</strong><span>'+(item?item.icon:equipmentIcons[slot])+'</span><small>'+(item?item.name:'Chưa trang bị')+'</small></button>'}).join('');
  bagGrid.innerHTML=Array.from({length:24},(_,i)=>{const item=inventory[i];return '<button type="button" class="bag-slot" data-item="'+i+'" '+(item?'':'disabled')+'><strong>Ô '+(i+1)+'</strong><span>'+(item?item.icon:'·')+'</span><small>'+(item?item.name:'Trống')+'</small></button>'}).join('');
 }
@@ -277,7 +277,7 @@ function update(dt){
   const homeDistance=Math.hypot(m.x-m.homeX,m.y-m.homeY);
   if(d<260&&d>30&&homeDistance<m.leash){const step=Math.min(38*dt,Math.max(0,m.leash-homeDistance));m.x+=(player.x-m.x)/d*step;m.y+=(player.y-m.y)/d*step;}
   else if(d>=260||homeDistance>=m.leash){const back=Math.hypot(m.homeX-m.x,m.homeY-m.y);if(back>2){m.x+=(m.homeX-m.x)/back*Math.min(65*dt,back);m.y+=(m.homeY-m.y)/back*Math.min(65*dt,back);}}
-  if(d<34&&homeDistance<m.leash+5){m.attack-=dt;if(m.attack<=0){const taken=Math.min(hero.hp,monsterTypes[m.type].damage);hero.hp=Math.max(0,hero.hp-taken);popDamage(player.x,player.y-28,taken,'#ff7777');m.attack=1.2;updateHud();if(hero.hp<=0){hero.hp=hero.maxHp;player.x=world.w/2;player.y=world.h/2;status.textContent='Bạn đã được đưa về làng để hồi sức';updateHud()}}}
+  if(d<34&&homeDistance<m.leash+5){m.attack-=dt;if(m.attack<=0){const rawDamage=monsterTypes[m.type].damage;const reducedDamage=Math.max(1,Math.round(rawDamage*(1-Math.min(75,equipmentArmor)/100)));const taken=Math.min(hero.hp,reducedDamage);hero.hp=Math.max(0,hero.hp-taken);popDamage(player.x,player.y-28,taken,'#ff7777');m.attack=1.2;updateHud();if(hero.hp<=0){hero.hp=hero.maxHp;player.x=world.w/2;player.y=world.h/2;status.textContent='Bạn đã được đưa về làng để hồi sức';updateHud()}}}
  }
  if(hero.ki<hero.maxKi)hero.ki=Math.min(hero.maxKi,hero.ki+2*dt);
  if(n>.08)status.textContent='Đang di chuyển';
