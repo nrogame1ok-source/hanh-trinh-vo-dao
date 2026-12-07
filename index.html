@@ -16,7 +16,7 @@
 #planetHint{display:block;margin-top:14px;color:#aebdcd;font-size:10px}
 @media(max-width:520px){#planetPanel{padding:16px 11px}.planet-options{gap:7px}.planet-choice{padding:13px 5px}.planet-choice .planet-emoji{font-size:30px}.planet-choice b{font-size:13px}.planet-choice small{font-size:9px}}
 
-#inventoryPanel{display:none;position:fixed;z-index:25;inset:0;background:#050b13d9;align-items:center;justify-content:center;padding:12px;font-family:system-ui,sans-serif}#inventoryPanel.open{display:flex}#inventoryWindow{width:min(620px,96vw);max-height:88vh;overflow:auto;padding:14px;border:2px solid #b89b60;border-radius:12px;background:linear-gradient(155deg,#263b55,#101827);box-shadow:0 12px 40px #000c}#inventoryHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}#inventoryHeader h2{margin:0;color:#f5d991;font-size:18px}#inventoryClose{border:1px solid #9aafc2;border-radius:6px;padding:6px 10px;background:#344c67;color:white}#inventoryStats{font-size:11px;color:#dbe5ee;margin-bottom:10px}#equipmentGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}.equip-slot,.bag-slot{min-width:0;min-height:66px;border:1px solid #657d95;border-radius:7px;background:#14243a;padding:6px 3px;color:#fff;text-align:center;font-size:10px}.equip-slot strong,.bag-slot strong{display:block;color:#f3d58e;font-size:10px}.equip-slot span,.bag-slot span{display:block;font-size:20px;margin:3px}.equip-slot small,.bag-slot small{display:block;color:#c5d2df;font-size:9px;overflow-wrap:anywhere}#bagGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.bag-slot{min-height:72px;cursor:pointer}.bag-slot:disabled{opacity:.48;cursor:default}#inventoryHint{font-size:10px;color:#c6d2df;margin-top:9px}@media(max-width:420px){#equipmentGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#bagGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#inventoryPanel{display:none;position:fixed;z-index:25;inset:0;background:#050b13d9;align-items:center;justify-content:center;padding:12px;font-family:system-ui,sans-serif}#inventoryPanel.open{display:flex}#inventoryWindow{width:min(620px,96vw);max-height:88vh;overflow:auto;padding:14px;border:2px solid #b89b60;border-radius:12px;background:linear-gradient(155deg,#263b55,#101827);box-shadow:0 12px 40px #000c}#inventoryHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}#inventoryHeader h2{margin:0;color:#f5d991;font-size:18px}#inventoryClose{border:1px solid #9aafc2;border-radius:6px;padding:6px 10px;background:#344c67;color:white}#inventoryStats{font-size:11px;color:#dbe5ee;margin-bottom:10px}#equipmentGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}.equip-slot,.bag-slot{min-width:0;min-height:66px;border:1px solid #657d95;border-radius:7px;background:#14243a;padding:6px 3px;color:#fff;text-align:center;font-size:10px}.equip-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.equip-slot button{border:1px solid #b89b60;border-radius:4px;background:#344c67;color:#ffe39a;font-size:9px;padding:4px 6px}.equip-slot button:disabled{opacity:.4}.equip-slot strong,.bag-slot strong{display:block;color:#f3d58e;font-size:10px}.equip-slot span,.bag-slot span{display:block;font-size:20px;margin:3px}.equip-slot small,.bag-slot small{display:block;color:#c5d2df;font-size:9px;overflow-wrap:anywhere}#bagGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.bag-slot{min-height:72px;cursor:pointer}.bag-slot:disabled{opacity:.48;cursor:default}#inventoryHint{font-size:10px;color:#c6d2df;margin-top:9px}@media(max-width:420px){#equipmentGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#bagGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body><canvas id="game" aria-label="Khu vực trò chơi"></canvas><div id="planetSelect"><div id="planetPanel"><h1>🐉 CHỌN HÀNH TINH</h1><p>Con đường chiến binh của bạn bắt đầu từ đâu?</p><div class="planet-options"><button class="planet-choice" data-planet="earth" type="button"><span class="planet-emoji">🌍</span><b>TRÁI ĐẤT</b><small>Người Trái Đất<br>Khởi đầu cân bằng</small></button><button class="planet-choice" data-planet="namek" type="button"><span class="planet-emoji">🟢</span><b>NAMEK</b><small>Chiến binh Namek<br>Hành tinh xanh</small></button><button class="planet-choice" data-planet="xayda" type="button"><span class="planet-emoji">🔥</span><b>XAYDA</b><small>Chiến binh Xayda<br>Ý chí chiến đấu</small></button></div><small id="planetHint">Chọn hành tinh để bắt đầu hành trình.</small></div></div>
@@ -77,33 +77,33 @@ const equipmentSlots=['weapon','armor','gloves','boots','radar'];
 const equipmentNames={weapon:'Vũ khí',armor:'Áo',gloves:'Găng',boots:'Giày',radar:'Rada'};
 const equipmentIcons={weapon:'⚔️',armor:'🥋',gloves:'🥊',boots:'👢',radar:'📡'};
 const itemCatalog=[
- {id:'wood_sword',name:'Kiếm gỗ',slot:'weapon',icon:'🗡️',rarity:'Thường',damage:3,hp:0,ki:0},
+ {id:'wood_sword',name:'Kiếm gỗ',slot:'weapon',icon:'🗡️',rarity:'Thường',damage:3,hp:0,ki:0,armor:0.1,flatArmor:1},
  {id:'warrior_armor',name:'Áo võ sinh',slot:'armor',icon:'🥋',rarity:'Thường',damage:0,hp:15,ki:0,armor:0.1,flatArmor:2},
- {id:'training_gloves',name:'Găng tập luyện',slot:'gloves',icon:'🥊',rarity:'Thường',damage:5,hp:0,ki:0},
- {id:'wind_boots',name:'Giày gió',slot:'boots',icon:'👢',rarity:'Thường',damage:0,hp:5,ki:5},
- {id:'scouter',name:'Rada cũ',slot:'radar',icon:'📡',rarity:'Thường',damage:0,hp:0,ki:12},
- {id:'saiyan_blade',name:'Kiếm chiến binh',slot:'weapon',icon:'⚔️',rarity:'Hiếm',damage:12,hp:0,ki:0},
+ {id:'training_gloves',name:'Găng tập luyện',slot:'gloves',icon:'🥊',rarity:'Thường',damage:5,hp:0,ki:0,armor:0.1,flatArmor:1},
+ {id:'wind_boots',name:'Giày gió',slot:'boots',icon:'👢',rarity:'Thường',damage:0,hp:5,ki:5,armor:0.1,flatArmor:1},
+ {id:'scouter',name:'Rada cũ',slot:'radar',icon:'📡',rarity:'Thường',damage:0,hp:0,ki:12,armor:0.1,flatArmor:1},
+ {id:'saiyan_blade',name:'Kiếm chiến binh',slot:'weapon',icon:'⚔️',rarity:'Hiếm',damage:12,hp:0,ki:0,armor:0.3,flatArmor:3},
  {id:'elite_armor',name:'Áo giáp tinh anh',slot:'armor',icon:'🛡️',rarity:'Hiếm',damage:0,hp:55,ki:10,armor:0.5,flatArmor:5},
- {id:'super_gloves',name:'Găng siêu cấp',slot:'gloves',icon:'🥊',rarity:'Hiếm',damage:18,hp:10,ki:0},
- {id:'cosmic_boots',name:'Giày vũ trụ',slot:'boots',icon:'👢',rarity:'Hiếm',damage:5,hp:25,ki:15},
- {id:'dragon_radar',name:'Rada rồng',slot:'radar',icon:'📡',rarity:'Hiếm',damage:0,hp:10,ki:35}
+ {id:'super_gloves',name:'Găng siêu cấp',slot:'gloves',icon:'🥊',rarity:'Hiếm',damage:18,hp:10,ki:0,armor:0.3,flatArmor:3},
+ {id:'cosmic_boots',name:'Giày vũ trụ',slot:'boots',icon:'👢',rarity:'Hiếm',damage:5,hp:25,ki:15,armor:0.3,flatArmor:3},
+ {id:'dragon_radar',name:'Rada rồng',slot:'radar',icon:'📡',rarity:'Hiếm',damage:0,hp:10,ki:35,armor:0.3,flatArmor:3}
 ];
-const inventory=[],equipped={weapon:null,armor:null,gloves:null,boots:null,radar:null};
+const inventory=[],equipped={weapon:null,armor:null,gloves:null,boots:null,radar:null};let starCrystals=0;const MAX_STARS=7;
 const inventoryPanel=document.getElementById('inventoryPanel'),bagGrid=document.getElementById('bagGrid'),equipmentGrid=document.getElementById('equipmentGrid'),inventoryStats=document.getElementById('inventoryStats');
 let equipmentDamage=0,equipmentArmor=0,equipmentFlatArmor=0;
 function refreshEquipmentStats(){
  const baseHp=100+(hero.level-1)*18,baseKi=50+(hero.level-1)*8;
  let hpBonus=0,kiBonus=0;equipmentDamage=0;equipmentArmor=0;equipmentFlatArmor=0;
- for(const item of Object.values(equipped)){if(!item)continue;hpBonus+=item.hp;kiBonus+=item.ki;equipmentDamage+=item.damage;equipmentArmor+=item.armor||0;equipmentFlatArmor+=item.flatArmor||0;}
+ for(const item of Object.values(equipped)){if(!item)continue;const star=item.stars||0;hpBonus+=item.hp+star*2;kiBonus+=item.ki+star*2;equipmentDamage+=item.damage+star;equipmentArmor+=(item.armor||0)+star*0.05;equipmentFlatArmor+=(item.flatArmor||0)+star*0.5;}
  const oldMaxHp=hero.maxHp,oldMaxKi=hero.maxKi;
  hero.maxHp=baseHp+hpBonus;hero.maxKi=baseKi+kiBonus;
  hero.hp=Math.min(hero.maxHp,hero.hp+Math.max(0,hero.maxHp-oldMaxHp));
  hero.ki=Math.min(hero.maxKi,hero.ki+Math.max(0,hero.maxKi-oldMaxKi));
 }
 function renderInventory(){
- inventoryStats.textContent='HP tối đa: '+hero.maxHp+' · KI tối đa: '+hero.maxKi+' · Giáp: '+equipmentArmor+'% + '+equipmentFlatArmor+' · Sát thương cộng: +'+equipmentDamage+' · Vàng: '+hero.coins;
- equipmentGrid.innerHTML=equipmentSlots.map(slot=>{const item=equipped[slot];return '<button type="button" class="equip-slot" data-unequip="'+slot+'"><strong>'+equipmentNames[slot]+'</strong><span>'+(item?item.icon:equipmentIcons[slot])+'</span><small>'+(item?item.name:'Chưa trang bị')+'</small></button>'}).join('');
- bagGrid.innerHTML=Array.from({length:24},(_,i)=>{const item=inventory[i];return '<button type="button" class="bag-slot" data-item="'+i+'" '+(item?'':'disabled')+'><strong>Ô '+(i+1)+'</strong><span>'+(item?item.icon:'·')+'</span><small>'+(item?item.name:'Trống')+'</small></button>'}).join('');
+ inventoryStats.textContent='HP tối đa: '+hero.maxHp+' · KI tối đa: '+hero.maxKi+' · Giáp: '+equipmentArmor.toFixed(2)+'% + '+equipmentFlatArmor.toFixed(1)+' · Sát thương cộng: +'+equipmentDamage+' · ⭐ Sao pha lê: '+starCrystals+' · Vàng: '+hero.coins;
+ equipmentGrid.innerHTML=equipmentSlots.map(slot=>{const item=equipped[slot];return '<div class="equip-slot"><strong>'+equipmentNames[slot]+'</strong><span>'+(item?item.icon:equipmentIcons[slot])+'</span><small>'+(item?item.name+' '+('⭐'.repeat(item.stars||0))+'<br>+'+(item.damage+(item.stars||0))+' ST · +'+(item.hp+(item.stars||0)*2)+' HP · +'+(item.ki+(item.stars||0)*2)+' KI<br>Giáp '+((item.armor||0)+(item.stars||0)*0.05).toFixed(2)+'% + '+((item.flatArmor||0)+(item.stars||0)*0.5).toFixed(1):'Chưa trang bị')+'</small>'+(item?'<button type="button" data-upgrade="'+slot+'" '+((item.stars||0)>=MAX_STARS||starCrystals<(item.stars||0)+1?'disabled':'')+'>⭐ Ép sao ('+((item.stars||0)+1)+' viên)</button><button type="button" data-unequip="'+slot+'">Tháo đồ</button>':'')+'</div>'}).join('');
+ bagGrid.innerHTML=Array.from({length:24},(_,i)=>{const item=inventory[i];return '<button type="button" class="bag-slot" data-item="'+i+'" '+(item?'':'disabled')+'><strong>Ô '+(i+1)+'</strong><span>'+(item?item.icon:'·')+'</span><small>'+(item?item.name+' '+('⭐'.repeat(item.stars||0))+'<br>+'+(item.damage+(item.stars||0))+' ST · '+(item.hp+(item.stars||0)*2)+' HP · '+(item.ki+(item.stars||0)*2)+' KI':'Trống')+'</small></button>'}).join('');
 }
 function openInventory(){renderInventory();inventoryPanel.classList.add('open');inventoryPanel.setAttribute('aria-hidden','false')}
 function closeInventory(){inventoryPanel.classList.remove('open');inventoryPanel.setAttribute('aria-hidden','true')}
@@ -111,14 +111,15 @@ document.getElementById('bagBtn').addEventListener('click',openInventory);
 document.getElementById('inventoryClose').addEventListener('click',closeInventory);
 inventoryPanel.addEventListener('click',e=>{if(e.target===inventoryPanel)closeInventory()});
 bagGrid.addEventListener('click',e=>{const button=e.target.closest('[data-item]');if(!button)return;const index=Number(button.dataset.item),item=inventory[index];if(!item)return;const old=equipped[item.slot];equipped[item.slot]=item;inventory.splice(index,1);if(old)inventory.push(old);refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã trang bị '+item.name+'!'});
-equipmentGrid.addEventListener('click',e=>{const button=e.target.closest('[data-unequip]');if(!button)return;const slot=button.dataset.unequip,item=equipped[slot];if(!item)return;if(inventory.length>=24){status.textContent='Túi đồ đã đầy!';return}inventory.push(item);equipped[slot]=null;refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã tháo '+item.name});
+equipmentGrid.addEventListener('click',e=>{const up=e.target.closest('[data-upgrade]');if(up){const slot=up.dataset.upgrade,item=equipped[slot];if(!item)return;const cost=(item.stars||0)+1;if((item.stars||0)>=MAX_STARS){status.textContent='Trang bị đã đạt tối đa 7 sao!';return}if(starCrystals<cost){status.textContent='Cần '+cost+' Sao pha lê để ép cấp tiếp theo!';return}starCrystals-=cost;item.stars=(item.stars||0)+1;refreshEquipmentStats();renderInventory();updateHud();status.textContent='Ép sao thành công! '+item.name+' đạt '+item.stars+' sao.';return}const button=e.target.closest('[data-unequip]');if(!button)return;const slot=button.dataset.unequip,item=equipped[slot];if(!item)return;if(inventory.length>=24){status.textContent='Túi đồ đã đầy!';return}inventory.push(item);equipped[slot]=null;refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã tháo '+item.name});
 function giveLoot(m){
  const chance=m.isSuper?1:m.isElite?.72:.12;
  if(Math.random()>chance)return;
  const pool=itemCatalog.filter(item=>m.isSuper?item.rarity==='Hiếm':m.isElite?true:item.rarity==='Thường');
- const item=pool[Math.floor(Math.random()*pool.length)];
+ const item={...pool[Math.floor(Math.random()*pool.length)],stars:0};
  if(inventory.length<24){inventory.push(item);status.textContent=(m.isSuper?'SIÊU QUÁI RƠI ĐỒ HIẾM: ':m.isElite?'TINH ANH RƠI ĐỒ: ':'Nhặt được: ')+item.name;}
  else status.textContent='Túi đồ đầy! Bỏ trống ô để nhặt '+item.name;
+ if((m.isSuper&&Math.random()<.65)||(m.isElite&&Math.random()<.3)){const amount=m.isSuper?2:1;starCrystals+=amount;status.textContent='Nhận được ⭐ '+amount+' Sao pha lê! Tổng: '+starCrystals;}
 }
 
 const elder={x:world.w/2,y:world.h/2-125,name:'Sư phụ'};
