@@ -152,7 +152,7 @@ function talkToElder(){interactMission('master')}
 function talkToScout(){interactMission('bo')}
 talkBtn.addEventListener('click',()=>{if(distance(player,scout)<105)talkToScout();else talkToElder()});
 function defeatMonster(m){
- m.alive=false;m.respawn=m.worldBoss?0:8;const d=monsterTypes[m.type];gainExp(d.exp);hero.coins+=m.worldBoss?500:(m.type==='boss'?50:5);
+ m.alive=false;m.respawn=m.worldBoss?300:8;const d=monsterTypes[m.type];gainExp(d.exp);hero.coins+=m.worldBoss?500:(m.type==='boss'?50:5);
  if(m.worldBoss){worldBossDefeated=true;status.textContent='HẠ GỤC BOSS THẾ GIỚI! +'+d.exp+' EXP, +500 vàng';}
  if(mainChapter<=10&&missionState===1&&mainMissions[mainChapter-1].types.includes(m.type)){
   missionProgress++;
@@ -183,7 +183,7 @@ skillButtons[2].addEventListener('click',()=>{if(skillCooldowns[2]>0)return;if(h
 skillButtons[3].addEventListener('click',()=>{if(skillCooldowns[3]>0)return;if(hero.ki>=30){hero.ki-=30;skillCooldowns[3]=skillCooldownMax[3];playAction('ultimate',.8);for(const m of monsters)if(m.alive&&distance(player,m)<125)hitMonster(m,Math.round(65*(transformTime>0?1.5:1)));updateHud();status.textContent='Tuyệt kỹ bùng nổ!'}else status.textContent='Không đủ KI'});
 function update(dt){
  if(mainChapter>=8&&selectedPlanet&&!worldBossSpawned&&!worldBossDefeated){const type='worldboss_'+selectedPlanet;worldBoss=addMonster(type,world.w-230,world.h-210);worldBoss.worldBoss=true;worldBoss.leash=260;worldBossSpawned=true;status.textContent='BOSS THẾ GIỚI XUẤT HIỆN: '+monsterTypes[type].name+'!';}
- if(worldBossSpawned&&!worldBossDefeated&&worldBoss){const bd=monsterTypes[worldBoss.type];worldBossBar.style.display='block';worldBossName.textContent='⚠ BOSS THẾ GIỚI: '+bd.name;worldBossFill.style.width=Math.max(0,worldBoss.hp/worldBoss.maxHp*100)+'%';worldBossHp.textContent=Math.max(0,Math.ceil(worldBoss.hp))+' / '+worldBoss.maxHp+' HP';}else worldBossBar.style.display='none';
+ if(worldBossSpawned&&worldBoss){const bd=monsterTypes[worldBoss.type];worldBossBar.style.display='block';if(worldBossDefeated){worldBossName.textContent='⏳ '+bd.name+' ĐANG HỒI SINH';worldBossFill.style.width='0%';worldBossHp.textContent='Trở lại sau: '+Math.ceil(worldBoss.respawn)+' giây';}else{worldBossName.textContent='⚠ BOSS THẾ GIỚI: '+bd.name;worldBossFill.style.width=Math.max(0,worldBoss.hp/worldBoss.maxHp*100)+'%';worldBossHp.textContent=Math.max(0,Math.ceil(worldBoss.hp))+' / '+worldBoss.maxHp+' HP';}}else worldBossBar.style.display='none';
  let x=input.x,y=input.y;
  if(keys.has('arrowleft')||keys.has('a'))x-=1;
  if(keys.has('arrowright')||keys.has('d'))x+=1;
@@ -200,7 +200,7 @@ function update(dt){
  skillButtons.forEach((b,i)=>{const left=skillCooldowns[i];b.classList.toggle('cooling',left>0);b.querySelector('.cooldown-mask').textContent=left>0?left.toFixed(1):'';});
  punchButton.classList.toggle('cooling',punchCooldown>0);punchCooldownLabel.textContent=punchCooldown>0?punchCooldown.toFixed(1):'';
  for(const m of monsters){
-  if(!m.alive){if(m.worldBoss)continue;m.respawn-=dt;if(m.respawn<=0){m.alive=true;m.hp=m.maxHp;m.x=m.homeX;m.y=m.homeY;}continue}
+  if(!m.alive){m.respawn-=dt;if(m.worldBoss&&m.respawn<=0){m.alive=true;m.hp=m.maxHp;m.x=m.homeX;m.y=m.homeY;m.attack=0;worldBossDefeated=false;status.textContent='BOSS THẾ GIỚI ĐÃ HỒI SINH: '+monsterTypes[m.type].name+'!';}else if(!m.worldBoss&&m.respawn<=0){m.alive=true;m.hp=m.maxHp;m.x=m.homeX;m.y=m.homeY;}continue}
   const d=distance(player,m);
   const homeDistance=Math.hypot(m.x-m.homeX,m.y-m.homeY);
   if(d<260&&d>30&&homeDistance<m.leash){const step=Math.min(38*dt,Math.max(0,m.leash-homeDistance));m.x+=(player.x-m.x)/d*step;m.y+=(player.y-m.y)/d*step;}
