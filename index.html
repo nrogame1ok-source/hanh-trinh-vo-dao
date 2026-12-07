@@ -43,6 +43,17 @@ const hero={level:1,exp:0,next:100,hp:100,maxHp:100,ki:50,maxKi:50,coins:0};
 const elder={x:world.w/2,y:world.h/2-125,name:'Trưởng lão'};
 const scout={x:1740,y:world.h/2-70,name:'Đội trưởng tuần tra'};
 let questStep=0,kills=0,dialogAction=null,attackFlash=0,enemyHitAt=0;
+let sagaChapter=2,sagaKills=0,sagaActive=false,sagaReadyReport=false;
+const sagaMissions=[
+ {chapter:3,title:'Bóng đen trên sa mạc',type:'bandit',need:4,brief:'Đạo tặc đang chặn đường tiếp tế. Hãy đánh bại 4 tên.'},
+ {chapter:4,title:'Nọc độc dưới cát',type:'scorpion',need:4,brief:'Bọ cạp đá xuất hiện quanh ốc đảo. Hạ 4 con.'},
+ {chapter:5,title:'Lời nguyền thạch nhân',type:'golem',need:4,brief:'Thạch nhân đang phá hủy di tích cổ. Hạ 4 tên.'},
+ {chapter:6,title:'Tiếng gọi linh hồn',type:'ghost',need:4,brief:'Những linh hồn lạc lối canh giữ bí mật. Đánh bại 4 linh hồn.'},
+ {chapter:7,title:'Xà vương trỗi dậy',type:'serpent',need:4,brief:'Xà vương triệu tập bầy rắn. Hạ 4 Xà vương.'},
+ {chapter:8,title:'Đội quân bóng tối',type:'dark',need:4,brief:'Chiến binh bóng tối đang tiến về làng. Hạ 4 tên.'},
+ {chapter:9,title:'Ngọn lửa hồi sinh',type:'phoenix',need:4,brief:'Hỏa điểu xuất hiện trên vùng cát đỏ. Đánh bại 4 con.'},
+ {chapter:10,title:'Long vương cuối cùng',type:'dragon',need:3,brief:'Hắc long là nguồn gốc tai họa. Hạ 3 Hắc long để kết thúc hành trình.'}
+];
 let facingX=1,facingY=0,walkTime=0,playerAction='',actionTime=0,transformTime=0,tickClock=0;
 const skillCooldowns=[0,0,0,0],skillCooldownMax=[3.5,8,20,12];let punchCooldown=0;const punchCooldownMax=.42;
 const skillButtons=[...document.querySelectorAll('.skill-slot')];skillButtons.forEach(b=>{const el=document.createElement('span');el.className='cooldown-mask';b.appendChild(el)});
@@ -52,12 +63,32 @@ const damageTexts=[];
 const monsterTypes={
  wolf:{name:'Sói hoang',emoji:'🐺',hp:35,damage:4,exp:15,color:'#a9b3bc'},
  sand:{name:'Sa nhân',emoji:'👹',hp:55,damage:6,exp:22,color:'#c7a35c'},
- boss:{name:'Thủ lĩnh Sa nhân',emoji:'👺',hp:260,damage:12,exp:120,color:'#9e5c50'}
+ boss:{name:'Thủ lĩnh Sa nhân',emoji:'👺',hp:260,damage:12,exp:120,color:'#9e5c50'},
+ bandit:{name:'Đạo tặc sa mạc',emoji:'🥷',hp:85,damage:8,exp:32,color:'#9e5c50'},
+ scorpion:{name:'Bọ cạp đá',emoji:'🦂',hp:110,damage:10,exp:40,color:'#b58a48'},
+ golem:{name:'Thạch nhân',emoji:'🗿',hp:150,damage:12,exp:52,color:'#8d969b'},
+ ghost:{name:'Linh hồn lạc lối',emoji:'👻',hp:175,damage:14,exp:65,color:'#8fc7d9'},
+ serpent:{name:'Xà vương',emoji:'🐍',hp:210,damage:16,exp:78,color:'#6f9d58'},
+ dark:{name:'Chiến binh bóng tối',emoji:'⚔️',hp:245,damage:18,exp:92,color:'#655b86'},
+ phoenix:{name:'Hỏa điểu',emoji:'🔥',hp:280,damage:20,exp:110,color:'#d77c42'},
+ dragon:{name:'Hắc long',emoji:'🐉',hp:420,damage:25,exp:180,color:'#6f526d'}
 };
 function addMonster(type,x,y){const d=monsterTypes[type];monsters.push({type,x,y,homeX:x,homeY:y,leash:115,hp:d.hp,maxHp:d.hp,alive:true,respawn:0,hit:0,attack:0})}
 for(let i=0;i<7;i++)addMonster('wolf',world.w/2-210+(i%4)*105,world.h/2+90+Math.floor(i/4)*100);
 for(let i=0;i<6;i++)addMonster('sand',1650+(i%3)*115,world.h/2-120+Math.floor(i/3)*180);
 addMonster('boss',1950,world.h/2+80);
+// Quái vật dành cho các chương 3-10, rải dọc vùng sa mạc phía Đông
+const sagaSpawn=[
+ ['bandit',1600,330],['bandit',1760,420],['bandit',1900,560],['bandit',2050,700],
+ ['scorpion',1600,850],['scorpion',1760,980],['scorpion',1930,1120],['scorpion',2080,900],
+ ['golem',1550,500],['golem',1740,650],['golem',1920,820],['golem',2080,1080],
+ ['ghost',1600,1120],['ghost',1780,300],['ghost',1940,450],['ghost',2100,560],
+ ['serpent',1640,700],['serpent',1810,850],['serpent',1980,1000],['serpent',2100,350],
+ ['dark',1580,960],['dark',1760,1100],['dark',1940,300],['dark',2080,780],
+ ['phoenix',1650,430],['phoenix',1830,570],['phoenix',2000,900],['phoenix',2120,1120],
+ ['dragon',1700,780],['dragon',1900,1080],['dragon',2070,450]
+];
+for(const [type,x,y] of sagaSpawn)addMonster(type,x,y);
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function updateHud(){
  hpFill.style.width=(hero.hp/hero.maxHp*100)+'%';kiFill.style.width=(hero.ki/hero.maxKi*100)+'%';expFill.style.width=(hero.exp/hero.next*100)+'%';
@@ -70,7 +101,10 @@ function updateHud(){
  if(questStep===5){questTitle.textContent='Chương 2: Dấu vết bí ẩn';questProgress.textContent='Tìm Đội trưởng tuần tra ở sa mạc';}
  if(questStep===6){questTitle.textContent='Chương 2: Thủ lĩnh xuất hiện';questProgress.textContent='Đánh bại Thủ lĩnh Sa nhân';}
  if(questStep===7){questTitle.textContent='Báo cáo chiến thắng';questProgress.textContent='Quay lại Đội trưởng tuần tra';}
- if(questStep>=8){questTitle.textContent='Chương 2 hoàn thành';questProgress.textContent='Sa mạc đã tạm thời yên bình!';}
+ if(questStep>=8){
+  if(sagaChapter>10){questTitle.textContent='Hoàn thành 10 chương!';questProgress.textContent='Hành trình võ đạo đã khép lại. Huyền thoại thuộc về con!';}
+  else {const m=sagaMissions[sagaChapter-3];questTitle.textContent='Chương '+m.chapter+': '+m.title;questProgress.textContent=sagaActive?'Đánh bại '+monsterTypes[m.type].name+': '+Math.min(sagaKills,m.need)+'/'+m.need:sagaReadyReport?'Đã hoàn thành! Quay lại Đội trưởng tuần tra để báo cáo':'Nói chuyện với Đội trưởng tuần tra để nhận nhiệm vụ';}
+ }
 }
 function gainExp(amount){hero.exp+=amount;while(hero.exp>=hero.next){hero.exp-=hero.next;hero.level++;hero.next=Math.floor(hero.next*1.35);hero.maxHp+=18;hero.maxKi+=8;hero.hp=hero.maxHp;hero.ki=hero.maxKi;status.textContent='LÊN CẤP '+hero.level+'!';}updateHud()}
 function showDialog(title,message,action){dialogTitle.textContent=title;dialogText.textContent=message;dialogAction=action;dialogBox.hidden=false}
@@ -85,6 +119,12 @@ function talkToElder(){
 function talkToScout(){
  if(questStep===5)showDialog('Đội trưởng tuần tra','May quá, có người đến giúp! Thủ lĩnh Sa nhân đang tập hợp quái ở phía Đông. Hãy đánh bại hắn để bảo vệ con đường qua sa mạc!',()=>{questStep=6;updateHud();});
  else if(questStep===7)showDialog('Đội trưởng tuần tra','Con đã đánh bại hắn! Tuyến đường đã an toàn. Hãy nhận 180 EXP và 150 vàng. Đây mới chỉ là khởi đầu của bí mật phía sau sa mạc...',()=>{hero.coins+=150;gainExp(180);questStep=8;updateHud();});
+ else if(questStep>=8&&sagaChapter<=10){
+  const m=sagaMissions[sagaChapter-3];
+  if(sagaReadyReport)showDialog('Đội trưởng tuần tra','Tuyệt vời! Con đã hoàn thành chương '+m.chapter+'. Nhận '+(90+m.chapter*25)+' EXP và '+(70+m.chapter*15)+' vàng. Phía trước vẫn còn thử thách mới!',()=>{hero.coins+=70+m.chapter*15;gainExp(90+m.chapter*25);sagaChapter++;sagaKills=0;sagaReadyReport=false;updateHud();});
+  else if(!sagaActive)showDialog('Đội trưởng tuần tra','Chương '+m.chapter+': '+m.title+'. '+m.brief,()=>{sagaActive=true;sagaKills=0;updateHud();});
+  else showDialog('Đội trưởng tuần tra','Nhiệm vụ vẫn chưa xong. '+m.brief,null);
+ }
  else showDialog('Đội trưởng tuần tra',questStep===6?'Thủ lĩnh Sa nhân ở sâu trong sa mạc. Hãy chuẩn bị kỹ trước khi đối đầu!':'Cảm ơn con đã giúp đỡ. Ta sẽ tiếp tục tuần tra.',null);
 }
 talkBtn.addEventListener('click',()=>{if(distance(player,scout)<105)talkToScout();else talkToElder()});
@@ -93,6 +133,9 @@ function defeatMonster(m){
  if(questStep===1&&m.type==='wolf'){kills++;if(kills>=3)questStep=2;}
  if(questStep===3&&m.type==='sand'){kills++;if(kills>=5)questStep=4;}
  if(questStep===6&&m.type==='boss')questStep=7;
+ if(questStep>=8&&sagaActive&&sagaChapter<=10&&m.type===sagaMissions[sagaChapter-3].type){
+  sagaKills++;if(sagaKills>=sagaMissions[sagaChapter-3].need){sagaActive=false;sagaReadyReport=true;}
+ }
  updateHud();status.textContent='Hạ '+d.name+'! +'+d.exp+' EXP';
 }
 function popDamage(x,y,value,color='#fff0a6'){damageTexts.push({x,y,text:String(value),color,life:.85,maxLife:.85,vy:-34})}
