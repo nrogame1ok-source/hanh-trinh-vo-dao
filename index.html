@@ -232,13 +232,20 @@ function loop(t){let dt=Math.min(32,t-last||16);last=t;update(dt);render();reque
 document.getElementById('start').onclick=()=>{started=true;document.getElementById('intro').classList.add('hidden');document.getElementById('overlay').classList.add('hidden');spawn();document.getElementById('quest').textContent='Hạ '+zones[zone].count+' '+zones[zone].enemy+' để hoàn thành khu vực. Hãy tìm '+zones[zone].npc+' để trò chuyện.';document.getElementById('task').textContent='Hạ '+zones[zone].enemy;say('Hành trình bắt đầu! Khám phá '+zones[zone].name+'. Nhấn E hoặc NÓI CHUYỆN khi đứng gần NPC.');renderStats()};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){let panel=document.getElementById('panel');if(panel&&!panel.classList.contains('hidden')){closePanel();e.preventDefault();return}let overlay=document.getElementById('overlay');if(overlay&&!overlay.classList.contains('hidden')){overlay.classList.add('hidden');e.preventDefault();return}}let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k==='arrowup'?'up':k==='arrowdown'?'down':k==='arrowleft'?'left':k==='arrowright'?'right':k]=true;if(k==='e')interactNpc();if(k==='j')attack();if(k==='k')blast();if(k==='h')potion();if(['1','2','3','4','5'].includes(k))useSlot(Number(k)-1)});
 window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();keys[k==='arrowup'?'up':k==='arrowdown'?'down':k==='arrowleft'?'left':k==='arrowright'?'right':k]=false});
-const joy=document.getElementById('joystick'),joyStick=document.getElementById('joyStick');let joyPointer=null;
-function stopJoystick(){joyPointer=null;keys.up=keys.down=keys.left=keys.right=false;if(joyStick)joyStick.style.transform='translate(0px,0px)'}
+const joy=document.getElementById('joystick'),joyStick=document.getElementById('joyStick');let joyPointer=null,joyTouch=null;
+function stopJoystick(){joyPointer=null;joyTouch=null;keys.up=keys.down=keys.left=keys.right=false;if(joyStick)joyStick.style.transform='translate(0px,0px)'}
 function moveJoystickAt(clientX,clientY){if(!joy||!joyStick)return;const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=clientX-cx,dy=clientY-cy,limit=Math.max(12,Math.min(r.width,r.height)*.30),len=Math.hypot(dx,dy);if(len>limit){dx=dx/len*limit;dy=dy/len*limit}joyStick.style.transform='translate('+dx+'px,'+dy+'px)';const nx=dx/limit,ny=dy/limit;keys.left=nx<-.22;keys.right=nx>.22;keys.up=ny<-.22;keys.down=ny>.22}
-document.addEventListener('pointerdown',e=>{const target=e.target&&e.target.closest?e.target.closest('#joystick'):null;if(!target)return;e.preventDefault();joyPointer=e.pointerId;moveJoystickAt(e.clientX,e.clientY)},{capture:true});
+// Pointer Events cho máy tính và điện thoại hỗ trợ Pointer.
+document.addEventListener('pointerdown',e=>{if(!(e.target&&e.target.closest&&e.target.closest('#joystick')))return;e.preventDefault();joyPointer=e.pointerId;moveJoystickAt(e.clientX,e.clientY)},{capture:true});
 window.addEventListener('pointermove',e=>{if(joyPointer!==e.pointerId)return;e.preventDefault();moveJoystickAt(e.clientX,e.clientY)},{passive:false,capture:true});
 window.addEventListener('pointerup',e=>{if(joyPointer===e.pointerId)stopJoystick()},true);
 window.addEventListener('pointercancel',e=>{if(joyPointer===e.pointerId)stopJoystick()},true);
+// Touch Events dự phòng cho Android WebView/trình duyệt không chuyển tiếp Pointer ổn định.
+document.addEventListener('touchstart',e=>{if(!(e.target&&e.target.closest&&e.target.closest('#joystick'))||joyTouch!==null)return;e.preventDefault();const t=e.changedTouches[0];joyTouch=t.identifier;moveJoystickAt(t.clientX,t.clientY)},{passive:false,capture:true});
+document.addEventListener('touchmove',e=>{if(joyTouch===null)return;const t=Array.from(e.changedTouches).find(x=>x.identifier===joyTouch);if(!t)return;e.preventDefault();moveJoystickAt(t.clientX,t.clientY)},{passive:false,capture:true});
+function endJoystickTouch(e){if(joyTouch!==null&&Array.from(e.changedTouches).some(t=>t.identifier===joyTouch))stopJoystick()}
+document.addEventListener('touchend',endJoystickTouch,{capture:true});
+document.addEventListener('touchcancel',endJoystickTouch,{capture:true});
 window.addEventListener('blur',stopJoystick);
 document.getElementById('attackBtn').onclick=attack;document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>useSlot(Number(b.dataset.slot)));
 function renderBagPanel(){
