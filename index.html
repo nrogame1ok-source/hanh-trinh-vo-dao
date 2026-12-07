@@ -15,10 +15,13 @@
 .planet-choice:active{transform:scale(.98)}.planet-choice .planet-emoji{display:block;font-size:38px;margin-bottom:8px}.planet-choice b{display:block;color:#f5d991;font-size:16px}.planet-choice small{display:block;margin-top:6px;color:#d4deea;font-size:11px;line-height:1.45}
 #planetHint{display:block;margin-top:14px;color:#aebdcd;font-size:10px}
 @media(max-width:520px){#planetPanel{padding:16px 11px}.planet-options{gap:7px}.planet-choice{padding:13px 5px}.planet-choice .planet-emoji{font-size:30px}.planet-choice b{font-size:13px}.planet-choice small{font-size:9px}}
+
+#inventoryPanel{display:none;position:fixed;z-index:25;inset:0;background:#050b13d9;align-items:center;justify-content:center;padding:12px;font-family:system-ui,sans-serif}#inventoryPanel.open{display:flex}#inventoryWindow{width:min(620px,96vw);max-height:88vh;overflow:auto;padding:14px;border:2px solid #b89b60;border-radius:12px;background:linear-gradient(155deg,#263b55,#101827);box-shadow:0 12px 40px #000c}#inventoryHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}#inventoryHeader h2{margin:0;color:#f5d991;font-size:18px}#inventoryClose{border:1px solid #9aafc2;border-radius:6px;padding:6px 10px;background:#344c67;color:white}#inventoryStats{font-size:11px;color:#dbe5ee;margin-bottom:10px}#equipmentGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}.equip-slot,.bag-slot{min-width:0;min-height:66px;border:1px solid #657d95;border-radius:7px;background:#14243a;padding:6px 3px;color:#fff;text-align:center;font-size:10px}.equip-slot strong,.bag-slot strong{display:block;color:#f3d58e;font-size:10px}.equip-slot span,.bag-slot span{display:block;font-size:20px;margin:3px}.equip-slot small,.bag-slot small{display:block;color:#c5d2df;font-size:9px;overflow-wrap:anywhere}#bagGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.bag-slot{min-height:72px;cursor:pointer}.bag-slot:disabled{opacity:.48;cursor:default}#inventoryHint{font-size:10px;color:#c6d2df;margin-top:9px}@media(max-width:420px){#equipmentGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#bagGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body><canvas id="game" aria-label="Khu vực trò chơi"></canvas><div id="planetSelect"><div id="planetPanel"><h1>🐉 CHỌN HÀNH TINH</h1><p>Con đường chiến binh của bạn bắt đầu từ đâu?</p><div class="planet-options"><button class="planet-choice" data-planet="earth" type="button"><span class="planet-emoji">🌍</span><b>TRÁI ĐẤT</b><small>Người Trái Đất<br>Khởi đầu cân bằng</small></button><button class="planet-choice" data-planet="namek" type="button"><span class="planet-emoji">🟢</span><b>NAMEK</b><small>Chiến binh Namek<br>Hành tinh xanh</small></button><button class="planet-choice" data-planet="xayda" type="button"><span class="planet-emoji">🔥</span><b>XAYDA</b><small>Chiến binh Xayda<br>Ý chí chiến đấu</small></button></div><small id="planetHint">Chọn hành tinh để bắt đầu hành trình.</small></div></div>
-<div class="hub-top"><div class="player-card"><div class="player-name"><span id="heroName">🐉 Võ sinh</span><small id="levelText">LV. 1</small></div><div class="meter-row"><span class="meter-label">HP</span><div class="meter"><i id="hpFill"></i></div><span id="hpText">100/100</span></div><div class="meter-row"><span class="meter-label">KI</span><div class="meter"><i id="kiFill"></i></div><span id="kiText">50/50</span></div><div class="exp-row"><span class="meter-label">EXP</span><div class="meter"><i id="expFill"></i></div><span id="expText">0/100</span></div></div><div class="hub-actions" aria-label="Menu game"><button id="planetMenuBtn" type="button" title="Thông tin nhân vật" aria-label="Thông tin nhân vật">👤</button><button type="button" title="Hành trang">🎒</button><button type="button" title="Kỹ năng">✨</button><button type="button" title="Bản đồ">🗺️</button></div></div>
+<div class="hub-top"><div class="player-card"><div class="player-name"><span id="heroName">🐉 Võ sinh</span><small id="levelText">LV. 1</small></div><div class="meter-row"><span class="meter-label">HP</span><div class="meter"><i id="hpFill"></i></div><span id="hpText">100/100</span></div><div class="meter-row"><span class="meter-label">KI</span><div class="meter"><i id="kiFill"></i></div><span id="kiText">50/50</span></div><div class="exp-row"><span class="meter-label">EXP</span><div class="meter"><i id="expFill"></i></div><span id="expText">0/100</span></div></div><div class="hub-actions" aria-label="Menu game"><button id="planetMenuBtn" type="button" title="Thông tin nhân vật" aria-label="Thông tin nhân vật">👤</button><button id="bagBtn" type="button" title="Hành trang" aria-label="Hành trang">🎒</button><button type="button" title="Kỹ năng">✨</button><button type="button" title="Bản đồ">🗺️</button></div></div>
+<div id="inventoryPanel" aria-hidden="true"><section id="inventoryWindow"><header id="inventoryHeader"><h2>🎒 HÀNH TRANG</h2><button id="inventoryClose" type="button">Đóng ✕</button></header><div id="inventoryStats"></div><b style="display:block;color:#f5d991;font-size:12px;margin-bottom:6px">TRANG BỊ</b><div id="equipmentGrid"></div><b style="display:block;color:#f5d991;font-size:12px;margin-bottom:6px">TÚI ĐỒ · 24 Ô</b><div id="bagGrid"></div><div id="inventoryHint">Chạm vào vật phẩm trong túi để trang bị. Chạm vào món đang mặc để tháo ra.</div></section></div>
 <div id="status">Kéo cần để di chuyển</div><div id="worldBossBar"><span id="worldBossName">BOSS THẾ GIỚI</span><div id="worldBossTrack"><div id="worldBossFill"></div></div><small id="worldBossHp"></small></div><div id="questBox"><b>📜 NHIỆM VỤ CHÍNH</b><div id="questTitle">Gặp Trưởng lão</div><small id="questProgress">Tìm NPC gần làng</small></div><button id="talkBtn" type="button">NÓI CHUYỆN</button><div id="dialogBox" hidden><b id="dialogTitle">Trưởng lão</b><p id="dialogText"></p><button id="dialogNext" type="button">TIẾP TỤC</button></div><div id="joystick" aria-label="Cần điều khiển"><div id="knob"></div></div>
 <div class="bottom-hub" aria-label="Thanh kỹ năng"><button class="skill-slot" type="button"><small>1</small><span class="skill-icon">💨</span><b>Chưởng KI</b></button><button class="skill-slot" type="button"><small>2</small><span class="skill-icon">🌟</span><b>Tái tạo</b></button><button class="skill-slot" type="button"><small>3</small><span class="skill-icon">⚡</span><b>Biến hình</b></button><button class="skill-slot" type="button"><small>4</small><span class="skill-icon">💥</span><b>Tuyệt kỹ</b></button></div>
 <button class="punch" type="button" aria-label="Đấm">ĐẤM<span class="punch-cooldown"></span></button><script>
@@ -70,6 +73,54 @@ const worldBossBar=document.getElementById('worldBossBar'),worldBossName=documen
 const hpText=document.getElementById('hpText'),kiText=document.getElementById('kiText'),expText=document.getElementById('expText'),expFill=document.getElementById('expFill'),hpFill=document.getElementById('hpFill'),kiFill=document.getElementById('kiFill'),levelText=document.getElementById('levelText');
 const questTitle=document.getElementById('questTitle'),questProgress=document.getElementById('questProgress'),talkBtn=document.getElementById('talkBtn'),dialogBox=document.getElementById('dialogBox'),dialogTitle=document.getElementById('dialogTitle'),dialogText=document.getElementById('dialogText'),dialogNext=document.getElementById('dialogNext');
 const hero={level:1,exp:0,next:100,hp:100,maxHp:100,ki:50,maxKi:50,coins:0};
+const equipmentSlots=['weapon','armor','gloves','boots','radar'];
+const equipmentNames={weapon:'Vũ khí',armor:'Áo',gloves:'Găng',boots:'Giày',radar:'Rada'};
+const equipmentIcons={weapon:'⚔️',armor:'🥋',gloves:'🥊',boots:'👢',radar:'📡'};
+const itemCatalog=[
+ {id:'wood_sword',name:'Kiếm gỗ',slot:'weapon',icon:'🗡️',rarity:'Thường',damage:3,hp:0,ki:0},
+ {id:'warrior_armor',name:'Áo võ sinh',slot:'armor',icon:'🥋',rarity:'Thường',damage:0,hp:15,ki:0},
+ {id:'training_gloves',name:'Găng tập luyện',slot:'gloves',icon:'🥊',rarity:'Thường',damage:5,hp:0,ki:0},
+ {id:'wind_boots',name:'Giày gió',slot:'boots',icon:'👢',rarity:'Thường',damage:0,hp:5,ki:5},
+ {id:'scouter',name:'Rada cũ',slot:'radar',icon:'📡',rarity:'Thường',damage:0,hp:0,ki:12},
+ {id:'saiyan_blade',name:'Kiếm chiến binh',slot:'weapon',icon:'⚔️',rarity:'Hiếm',damage:12,hp:0,ki:0},
+ {id:'elite_armor',name:'Áo giáp tinh anh',slot:'armor',icon:'🛡️',rarity:'Hiếm',damage:0,hp:55,ki:10},
+ {id:'super_gloves',name:'Găng siêu cấp',slot:'gloves',icon:'🥊',rarity:'Hiếm',damage:18,hp:10,ki:0},
+ {id:'cosmic_boots',name:'Giày vũ trụ',slot:'boots',icon:'👢',rarity:'Hiếm',damage:5,hp:25,ki:15},
+ {id:'dragon_radar',name:'Rada rồng',slot:'radar',icon:'📡',rarity:'Hiếm',damage:0,hp:10,ki:35}
+];
+const inventory=[],equipped={weapon:null,armor:null,gloves:null,boots:null,radar:null};
+const inventoryPanel=document.getElementById('inventoryPanel'),bagGrid=document.getElementById('bagGrid'),equipmentGrid=document.getElementById('equipmentGrid'),inventoryStats=document.getElementById('inventoryStats');
+let equipmentDamage=0;
+function refreshEquipmentStats(){
+ const baseHp=100+(hero.level-1)*18,baseKi=50+(hero.level-1)*8;
+ let hpBonus=0,kiBonus=0;equipmentDamage=0;
+ for(const item of Object.values(equipped)){if(!item)continue;hpBonus+=item.hp;kiBonus+=item.ki;equipmentDamage+=item.damage;}
+ const oldMaxHp=hero.maxHp,oldMaxKi=hero.maxKi;
+ hero.maxHp=baseHp+hpBonus;hero.maxKi=baseKi+kiBonus;
+ hero.hp=Math.min(hero.maxHp,hero.hp+Math.max(0,hero.maxHp-oldMaxHp));
+ hero.ki=Math.min(hero.maxKi,hero.ki+Math.max(0,hero.maxKi-oldMaxKi));
+}
+function renderInventory(){
+ inventoryStats.textContent='HP tối đa: '+hero.maxHp+' · KI tối đa: '+hero.maxKi+' · Sát thương cộng: +'+equipmentDamage+' · Vàng: '+hero.coins;
+ equipmentGrid.innerHTML=equipmentSlots.map(slot=>{const item=equipped[slot];return '<button type="button" class="equip-slot" data-unequip="'+slot+'"><strong>'+equipmentNames[slot]+'</strong><span>'+(item?item.icon:equipmentIcons[slot])+'</span><small>'+(item?item.name:'Chưa trang bị')+'</small></button>'}).join('');
+ bagGrid.innerHTML=Array.from({length:24},(_,i)=>{const item=inventory[i];return '<button type="button" class="bag-slot" data-item="'+i+'" '+(item?'':'disabled')+'><strong>Ô '+(i+1)+'</strong><span>'+(item?item.icon:'·')+'</span><small>'+(item?item.name:'Trống')+'</small></button>'}).join('');
+}
+function openInventory(){renderInventory();inventoryPanel.classList.add('open');inventoryPanel.setAttribute('aria-hidden','false')}
+function closeInventory(){inventoryPanel.classList.remove('open');inventoryPanel.setAttribute('aria-hidden','true')}
+document.getElementById('bagBtn').addEventListener('click',openInventory);
+document.getElementById('inventoryClose').addEventListener('click',closeInventory);
+inventoryPanel.addEventListener('click',e=>{if(e.target===inventoryPanel)closeInventory()});
+bagGrid.addEventListener('click',e=>{const button=e.target.closest('[data-item]');if(!button)return;const index=Number(button.dataset.item),item=inventory[index];if(!item)return;const old=equipped[item.slot];equipped[item.slot]=item;inventory.splice(index,1);if(old)inventory.push(old);refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã trang bị '+item.name+'!'});
+equipmentGrid.addEventListener('click',e=>{const button=e.target.closest('[data-unequip]');if(!button)return;const slot=button.dataset.unequip,item=equipped[slot];if(!item)return;if(inventory.length>=24){status.textContent='Túi đồ đã đầy!';return}inventory.push(item);equipped[slot]=null;refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã tháo '+item.name});
+function giveLoot(m){
+ const chance=m.isSuper?1:m.isElite?.72:.12;
+ if(Math.random()>chance)return;
+ const pool=itemCatalog.filter(item=>m.isSuper?item.rarity==='Hiếm':m.isElite?true:item.rarity==='Thường');
+ const item=pool[Math.floor(Math.random()*pool.length)];
+ if(inventory.length<24){inventory.push(item);status.textContent=(m.isSuper?'SIÊU QUÁI RƠI ĐỒ HIẾM: ':m.isElite?'TINH ANH RƠI ĐỒ: ':'Nhặt được: ')+item.name;}
+ else status.textContent='Túi đồ đầy! Bỏ trống ô để nhặt '+item.name;
+}
+
 const elder={x:world.w/2,y:world.h/2-125,name:'Sư phụ'};
 const scout={x:1740,y:world.h/2-70,name:'Bò Mộng'};
 let dialogAction=null,attackFlash=0,enemyHitAt=0;
@@ -157,7 +208,7 @@ function updateHud(){
  else if(missionState===1)questProgress.textContent=(m.item?'Thu thập '+m.item:m.brief)+' ('+Math.min(missionProgress,m.need)+'/'+m.need+')';
  else questProgress.textContent='Đã hoàn thành! Quay lại '+(m.npc==='master'?'Sư phụ':'Bò Mộng')+' để báo cáo';
 }
-function gainExp(amount){hero.exp+=amount;while(hero.exp>=hero.next){hero.exp-=hero.next;hero.level++;hero.next=Math.floor(hero.next*1.35);hero.maxHp+=18;hero.maxKi+=8;hero.hp=hero.maxHp;hero.ki=hero.maxKi;status.textContent='LÊN CẤP '+hero.level+'!';}updateHud()}
+function gainExp(amount){hero.exp+=amount;while(hero.exp>=hero.next){hero.exp-=hero.next;hero.level++;hero.next=Math.floor(hero.next*1.35);hero.maxHp+=18;hero.maxKi+=8;hero.hp=hero.maxHp;hero.ki=hero.maxKi;refreshEquipmentStats();status.textContent='LÊN CẤP '+hero.level+'!';}updateHud()}
 function showDialog(title,message,action){dialogTitle.textContent=title;dialogText.textContent=message;dialogAction=action;dialogBox.hidden=false}
 function closeDialog(){dialogBox.hidden=true;if(dialogAction){const fn=dialogAction;dialogAction=null;fn()}}
 dialogNext.addEventListener('click',closeDialog);
@@ -173,7 +224,7 @@ function talkToElder(){interactMission('master')}
 function talkToScout(){interactMission('bo')}
 talkBtn.addEventListener('click',()=>{if(distance(player,scout)<105)talkToScout();else talkToElder()});
 function defeatMonster(m){
- m.alive=false;m.respawn=m.worldBoss?300:(m.isSuper?90:m.isElite?45:20);const d=monsterTypes[m.type];gainExp(d.exp);hero.coins+=m.worldBoss?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5));
+ m.alive=false;m.respawn=m.worldBoss?300:(m.isSuper?90:m.isElite?45:20);const d=monsterTypes[m.type];gainExp(d.exp);hero.coins+=m.worldBoss?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5));if(!m.worldBoss)giveLoot(m);
  if(m.worldBoss){worldBossDefeated=true;status.textContent='HẠ GỤC BOSS THẾ GIỚI! +'+d.exp+' EXP, +500 vàng';}
  if(mainChapter<=10&&missionState===1&&mainMissions[mainChapter-1].types.includes(m.type)){
   missionProgress++;
@@ -188,20 +239,20 @@ function attack(){
  if(punchCooldown>0)return;punchCooldown=punchCooldownMax;playAction('punch',.28);
  let target=null,best=76;
  for(const m of monsters){if(!m.alive)continue;const d=distance(player,m);if(d<best){best=d;target=m}}
- if(target){facingX=(target.x-player.x)/(distance(player,target)||1);facingY=(target.y-player.y)/(distance(player,target)||1);hitMonster(target,Math.round(18*(transformTime>0?1.5:1)));status.textContent='Đấm trúng '+monsterTypes[target.type].name+'!';}
+ if(target){facingX=(target.x-player.x)/(distance(player,target)||1);facingY=(target.y-player.y)/(distance(player,target)||1);hitMonster(target,Math.round((18+equipmentDamage)*(transformTime>0?1.5:1)));status.textContent='Đấm trúng '+monsterTypes[target.type].name+'!';}
  else status.textContent='Không có quái trong tầm đánh';
 }
 function kiBlast(){
  if(skillCooldowns[0]>0)return;if(hero.ki<10){status.textContent='Không đủ KI!';return}hero.ki-=10;
  let target=null,best=190;for(const m of monsters){if(!m.alive)continue;const d=distance(player,m);if(d<best){best=d;target=m}}
- if(target){facingX=(target.x-player.x)/(distance(player,target)||1);facingY=(target.y-player.y)/(distance(player,target)||1);hitMonster(target,Math.round(42*(transformTime>0?1.5:1)));status.textContent='Chưởng KI trúng '+monsterTypes[target.type].name+'!'}else status.textContent='Chưởng KI chưa trúng mục tiêu';
+ if(target){facingX=(target.x-player.x)/(distance(player,target)||1);facingY=(target.y-player.y)/(distance(player,target)||1);hitMonster(target,Math.round((42+equipmentDamage)*(transformTime>0?1.5:1)));status.textContent='Chưởng KI trúng '+monsterTypes[target.type].name+'!'}else status.textContent='Chưởng KI chưa trúng mục tiêu';
  skillCooldowns[0]=skillCooldownMax[0];playAction('ki',.55);updateHud();
 }
 punchButton.addEventListener('click',attack);
 skillButtons[0].addEventListener('click',kiBlast);
 skillButtons[1].addEventListener('click',()=>{if(skillCooldowns[1]>0)return;if(hero.ki>=15&&hero.hp<hero.maxHp){hero.ki-=15;hero.hp=Math.min(hero.maxHp,hero.hp+35);skillCooldowns[1]=skillCooldownMax[1];playAction('heal',.65);updateHud();status.textContent='Tái tạo: hồi 35 HP'}else status.textContent='Không đủ KI hoặc HP đã đầy'});
 skillButtons[2].addEventListener('click',()=>{if(skillCooldowns[2]>0)return;if(hero.ki>=20){hero.ki-=20;skillCooldowns[2]=skillCooldownMax[2];transformTime=8;playAction('transform',.8);updateHud();status.textContent='Biến hình! Sức mạnh tăng trong 8 giây'}else status.textContent='Không đủ KI'});
-skillButtons[3].addEventListener('click',()=>{if(skillCooldowns[3]>0)return;if(hero.ki>=30){hero.ki-=30;skillCooldowns[3]=skillCooldownMax[3];playAction('ultimate',.8);for(const m of monsters)if(m.alive&&distance(player,m)<125)hitMonster(m,Math.round(65*(transformTime>0?1.5:1)));updateHud();status.textContent='Tuyệt kỹ bùng nổ!'}else status.textContent='Không đủ KI'});
+skillButtons[3].addEventListener('click',()=>{if(skillCooldowns[3]>0)return;if(hero.ki>=30){hero.ki-=30;skillCooldowns[3]=skillCooldownMax[3];playAction('ultimate',.8);for(const m of monsters)if(m.alive&&distance(player,m)<125)hitMonster(m,Math.round((65+equipmentDamage)*(transformTime>0?1.5:1)));updateHud();status.textContent='Tuyệt kỹ bùng nổ!'}else status.textContent='Không đủ KI'});
 function update(dt){
  if(mainChapter>=8&&selectedPlanet&&!worldBossSpawned&&!worldBossDefeated){const type='worldboss_'+selectedPlanet;worldBoss=addMonster(type,world.w-230,world.h-210);worldBoss.worldBoss=true;worldBoss.leash=260;worldBossSpawned=true;status.textContent='BOSS THẾ GIỚI XUẤT HIỆN: '+monsterTypes[type].name+'!';}
  if(worldBossSpawned&&worldBoss){const bd=monsterTypes[worldBoss.type];worldBossBar.style.display='block';if(worldBossDefeated){worldBossName.textContent='⏳ '+bd.name+' ĐANG HỒI SINH';worldBossFill.style.width='0%';worldBossHp.textContent='Trở lại sau: '+Math.ceil(worldBoss.respawn)+' giây';}else{worldBossName.textContent='⚠ BOSS THẾ GIỚI: '+bd.name;worldBossFill.style.width=Math.max(0,worldBoss.hp/worldBoss.maxHp*100)+'%';worldBossHp.textContent=Math.max(0,Math.ceil(worldBoss.hp))+' / '+worldBoss.maxHp+' HP';}}else worldBossBar.style.display='none';
