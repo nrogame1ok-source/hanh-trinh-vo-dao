@@ -99,6 +99,41 @@ footer{position:absolute;left:10px;right:10px;bottom:10px;height:86px;z-index:8;
  #bottomHud{font-size:9px;gap:5px}.xpTrack{width:30px}
  .nro-content{grid-template-columns:minmax(0,1fr) 92px}
 }
+
+/* Landscape phone: maximize the actual playfield; HUD and controls float over it */
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 520px){
+ html,body{width:100%;height:100%;height:100dvh;overflow:hidden}
+ body{display:block}
+ #shell{position:relative;width:100vw;height:100dvh;max-height:100dvh;padding:3px;gap:0}
+ header{display:none}
+ main{display:block;flex:1;min-height:0;width:100%;height:100%}
+ #world{width:100%;height:100%;border:1px solid #71869a;border-radius:4px}
+ #mobileMenu{top:4px;left:4px;right:auto;max-width:68vw;gap:3px;padding:2px;border-radius:5px}
+ #mobileMenu button{min-width:0;padding:5px 7px;font-size:9px}
+ #topHud{top:43px;left:5px;right:5px;gap:4px}
+ .hud{font-size:8px;padding:4px 5px;max-width:42%}
+ footer{position:absolute;left:4px;right:4px;bottom:4px;width:auto;height:70px;min-height:70px;
+  display:grid;grid-template-columns:88px minmax(0,1fr) 58px;grid-template-rows:1fr;
+  gap:5px;padding:3px;background:#0b1423d9;border:1px solid #526984;border-radius:7px;z-index:8}
+ .controls{grid-column:1;grid-row:1;grid-template-columns:25px 25px 25px;grid-template-rows:22px 22px 22px;gap:0;justify-self:center;align-self:center}
+ .controls button{font-size:12px;padding:0}
+ .quickbar{grid-column:2;grid-row:1;display:flex;justify-content:center;gap:4px;min-width:0}
+ .quickbar button{width:auto;height:42px;min-width:0;max-width:58px;flex:1;padding:2px}
+ .quickbar b{font-size:8px;max-width:100%;white-space:normal;line-height:1.05}
+ .quickbar small{font-size:8px}
+ .attack-btn{grid-column:3;grid-row:1;width:56px;height:56px;font-size:11px;align-self:center}
+ #bottomHud{left:50%;bottom:81px;gap:6px;padding:4px 7px;font-size:9px;max-width:94%}
+ .xpTrack{width:35px}
+ #toast{top:42%;font-size:11px}
+ #overlay{padding:5px}
+ #panel{max-height:94dvh;padding:7px}
+ #panel>#panelText{max-height:calc(94dvh - 85px)}
+ .nro-content{grid-template-columns:minmax(0,1fr) 105px;gap:5px}
+ .nro-slots{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .nro-slot{min-height:45px}
+ .nro-right{min-height:150px}
+ .nro-item-icon{width:42px;height:42px;font-size:26px;margin:5px auto}
+}
 </style></head>
 <body><div id="shell">
 <header><div><div class="brand">🐉 HÀNH TRÌNH VÕ ĐẠO <small style="font-size:9px;color:#f3c66b">v0.6</small></div><div class="sub">PHIÊU LƯU • LUYỆN CẤP • CHIẾN ĐẤU</div></div><div class="stats"><span class="stat">💰 <b id="gold">0</b></span></div></header>
