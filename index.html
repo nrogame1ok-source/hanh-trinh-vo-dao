@@ -152,7 +152,7 @@ function talkToElder(){interactMission('master')}
 function talkToScout(){interactMission('bo')}
 talkBtn.addEventListener('click',()=>{if(distance(player,scout)<105)talkToScout();else talkToElder()});
 function defeatMonster(m){
- m.alive=false;m.respawn=m.worldBoss?300:8;const d=monsterTypes[m.type];gainExp(d.exp);hero.coins+=m.worldBoss?500:(m.type==='boss'?50:5);
+ m.alive=false;m.respawn=m.worldBoss?300:20;const d=monsterTypes[m.type];gainExp(d.exp);hero.coins+=m.worldBoss?500:(m.type==='boss'?50:5);
  if(m.worldBoss){worldBossDefeated=true;status.textContent='HẠ GỤC BOSS THẾ GIỚI! +'+d.exp+' EXP, +500 vàng';}
  if(mainChapter<=10&&missionState===1&&mainMissions[mainChapter-1].types.includes(m.type)){
   missionProgress++;
