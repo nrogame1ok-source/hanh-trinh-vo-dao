@@ -135,17 +135,19 @@ footer{position:absolute;left:10px;right:10px;bottom:10px;height:86px;z-index:8;
  .nro-item-icon{width:42px;height:42px;font-size:26px;margin:5px auto}
 }
 
-/* Analog MOBA joystick */
-.controls.joystick{display:grid;place-items:center;width:88px;height:88px;grid-template-columns:1fr;grid-template-rows:1fr;touch-action:none;user-select:none}
-.joy-base{width:76px;height:76px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle,#344a63aa 0 38%,#17283bcf 65%,#0a1422dd 100%);border:2px solid #8297ad;box-shadow:inset 0 2px 10px #0009,0 2px 8px #0008;touch-action:none}
-.joy-base:before{content:"";position:absolute;inset:9px;border:1px solid #9aafc455;border-radius:50%}
-.joy-stick{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#d9e5ef,#71869c 72%,#34485f);border:2px solid #d5e0eb;box-shadow:0 3px 7px #0009;pointer-events:none;will-change:transform}
-@media (max-width:900px) and (orientation:landscape) and (max-height:520px){footer{grid-template-columns:88px minmax(0,1fr) 58px}.controls.joystick{width:70px;height:64px}.joy-base{width:62px;height:62px}.joy-stick{width:29px;height:29px}}
-@media(max-width:760px) and (orientation:portrait){.controls.joystick{width:88px;height:88px}.joy-base{width:76px;height:76px}}
+/* Four-button touch movement pad */
+#directionPad{display:grid;grid-template-columns:38px 38px 38px;grid-template-rows:28px 28px 28px;gap:3px;flex:none;touch-action:none;user-select:none}
+#directionPad button{width:38px;height:28px;border:1px solid #9ab0c7;background:linear-gradient(#405c79,#20364f);color:#fff;border-radius:7px;font-size:15px;font-weight:900;box-shadow:0 2px 4px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
+#directionPad .up{grid-column:2;grid-row:1}
+#directionPad .left{grid-column:1;grid-row:2}
+#directionPad .down{grid-column:2;grid-row:2}
+#directionPad .right{grid-column:3;grid-row:2}
+#directionPad button:active,#directionPad button.pressed{background:linear-gradient(#e5b75e,#a86b2c);transform:translateY(1px)}
+@media (max-width:900px) and (orientation:landscape) and (max-height:520px){#directionPad{transform:scale(.92);transform-origin:left center}}
 </style></head>
 <body><div id="shell">
 <header><div><div class="brand">🐉 HÀNH TRÌNH VÕ ĐẠO <small style="font-size:9px;color:#f3c66b">v0.6</small></div><div class="sub">PHIÊU LƯU • LUYỆN CẤP • CHIẾN ĐẤU</div></div><div class="stats"><span class="stat">💰 <b id="gold">0</b></span></div></header>
-<main><section id="world"><canvas id="game" width="960" height="620"></canvas><div id="bottomHud"><span>LV <b id="lv">1</b></span><span>❤️ <b id="hp">100</b></span><span>⚡ <b id="ki">50</b></span><span class="xpStat">EXP <i class="xpTrack"><i id="xpbar"></i></i><b id="xptext">0 / 50</b></span></div><div id="topHud"><div class="hud"><strong id="area">ĐỒNG CỎ TÂN THỦ</strong><br><span id="coords">Khu vực an toàn</span></div><div class="hud">NHIỆM VỤ: <strong id="task">Hạ Saibaman</strong><br><span id="progress">0 / 4</span></div></div><div id="toast"></div><nav id="mobileMenu" aria-label="Menu game"><button onclick="openPanel('bag')">🎒 Túi đồ</button><button onclick="openPanel('skill')">✨ Kỹ năng</button><button onclick="openPanel('map')">🗺 Bản đồ</button><button onclick="openPanel('status')">📜 Nhân vật</button><button onclick="openPanel('quests')">📋 Nhiệm vụ</button></nav><footer><div class="controls joystick" id="joystick" aria-label="Cần điều khiển"><div class="joy-base"><div class="joy-stick" id="joyStick"></div></div></div><div id="moveDebug" style="position:absolute;left:8px;bottom:120px;z-index:30;padding:4px 7px;background:#08111ddd;color:#fff;font:11px monospace;border:1px solid #8aa;border-radius:5px;pointer-events:none">MOVE DEBUG</div><div class="quickbar" id="quickbar"><button data-slot="0"><small>1</small><b>Chưởng KI</b></button><button data-slot="1"><small>2</small><b>Tái tạo</b></button><button data-slot="2"><small>3</small><b>Biến hình</b></button><button data-slot="3"><small>4</small><b>Bom</b></button><button data-slot="4"><small>5</small><b>Trống</b></button></div><button id="attackBtn" class="attack-btn" aria-label="Đấm" title="Đấm">ĐẤM</button></footer></section></main></div>
+<main><section id="world"><canvas id="game" width="960" height="620"></canvas><div id="bottomHud"><span>LV <b id="lv">1</b></span><span>❤️ <b id="hp">100</b></span><span>⚡ <b id="ki">50</b></span><span class="xpStat">EXP <i class="xpTrack"><i id="xpbar"></i></i><b id="xptext">0 / 50</b></span></div><div id="topHud"><div class="hud"><strong id="area">ĐỒNG CỎ TÂN THỦ</strong><br><span id="coords">Khu vực an toàn</span></div><div class="hud">NHIỆM VỤ: <strong id="task">Hạ Saibaman</strong><br><span id="progress">0 / 4</span></div></div><div id="toast"></div><nav id="mobileMenu" aria-label="Menu game"><button onclick="openPanel('bag')">🎒 Túi đồ</button><button onclick="openPanel('skill')">✨ Kỹ năng</button><button onclick="openPanel('map')">🗺 Bản đồ</button><button onclick="openPanel('status')">📜 Nhân vật</button><button onclick="openPanel('quests')">📋 Nhiệm vụ</button></nav><footer><div class="controls" id="directionPad" aria-label="Điều khiển di chuyển"><button class="up" data-dir="up" aria-label="Đi lên">▲</button><button class="left" data-dir="left" aria-label="Sang trái">◀</button><button class="down" data-dir="down" aria-label="Đi xuống">▼</button><button class="right" data-dir="right" aria-label="Sang phải">▶</button></div><div class="quickbar" id="quickbar"><button data-slot="0"><small>1</small><b>Chưởng KI</b></button><button data-slot="1"><small>2</small><b>Tái tạo</b></button><button data-slot="2"><small>3</small><b>Biến hình</b></button><button data-slot="3"><small>4</small><b>Bom</b></button><button data-slot="4"><small>5</small><b>Trống</b></button></div><button id="attackBtn" class="attack-btn" aria-label="Đấm" title="Đấm">ĐẤM</button></footer></section></main></div>
 <div id="overlay"><div class="menu" id="intro"><h1>HÀNH TRÌNH VÕ ĐẠO</h1><p>Thế giới võ đạo đang chờ bạn. Tiếp tục hành trình, khám phá bản đồ và rèn luyện sức mạnh!</p><button class="start" id="start">TIẾP TỤC HÀNH TRÌNH</button><p style="margin-top:12px">Bản web thử nghiệm • tự lưu trên trình duyệt • chơi offline sau khi tải về</p></div>
 <div class="menu hidden" id="panel"><h1 id="panelTitle">TÚI ĐỒ</h1><div id="panelText"></div><button onclick="closePanel()">ĐÓNG</button></div></div>
 <script>
@@ -232,19 +234,16 @@ function loop(t){let dt=Math.min(32,t-last||16);last=t;update(dt);render();reque
 document.getElementById('start').onclick=()=>{started=true;document.getElementById('intro').classList.add('hidden');document.getElementById('overlay').classList.add('hidden');spawn();document.getElementById('quest').textContent='Hạ '+zones[zone].count+' '+zones[zone].enemy+' để hoàn thành khu vực. Hãy tìm '+zones[zone].npc+' để trò chuyện.';document.getElementById('task').textContent='Hạ '+zones[zone].enemy;say('Hành trình bắt đầu! Khám phá '+zones[zone].name+'. Nhấn E hoặc NÓI CHUYỆN khi đứng gần NPC.');renderStats()};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){let panel=document.getElementById('panel');if(panel&&!panel.classList.contains('hidden')){closePanel();e.preventDefault();return}let overlay=document.getElementById('overlay');if(overlay&&!overlay.classList.contains('hidden')){overlay.classList.add('hidden');e.preventDefault();return}}let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k==='arrowup'?'up':k==='arrowdown'?'down':k==='arrowleft'?'left':k==='arrowright'?'right':k]=true;if(k==='e')interactNpc();if(k==='j')attack();if(k==='k')blast();if(k==='h')potion();if(['1','2','3','4','5'].includes(k))useSlot(Number(k)-1)});
 window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();keys[k==='arrowup'?'up':k==='arrowdown'?'down':k==='arrowleft'?'left':k==='arrowright'?'right':k]=false});
-const joy=document.getElementById('joystick'),joyStick=document.getElementById('joyStick');let joyPointer=null;
-function stopJoystick(){joyPointer=null;joyX=0;joyY=0;keys.up=keys.down=keys.left=keys.right=false;if(joyStick)joyStick.style.transform='translate(0px,0px)'}
-function isJoystickPoint(x,y){if(!joy)return false;const r=joy.getBoundingClientRect();return r.width>0&&r.height>0&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom}
-function moveJoystickAt(clientX,clientY){if(!joy||!joyStick)return;const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=clientX-cx,dy=clientY-cy,limit=Math.max(12,Math.min(r.width,r.height)*.30),len=Math.hypot(dx,dy);if(len>limit){dx=dx/len*limit;dy=dy/len*limit}joyStick.style.transform='translate('+dx+'px,'+dy+'px)';joyX=dx/limit;joyY=dy/limit;keys.left=keys.right=keys.up=keys.down=false}
-function joystickPointerDown(e){if(joyPointer!==null||!isJoystickPoint(e.clientX,e.clientY))return;e.preventDefault();joyPointer=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){}moveJoystickAt(e.clientX,e.clientY)}
-function joystickPointerMove(e){if(joyPointer!==e.pointerId)return;e.preventDefault();moveJoystickAt(e.clientX,e.clientY)}
-function joystickPointerEnd(e){if(joyPointer===e.pointerId)stopJoystick()}
-// Dùng Pointer Events thống nhất cho cảm ứng Android, bút và chuột.
-window.addEventListener('pointerdown',joystickPointerDown,{capture:true,passive:false});
-window.addEventListener('pointermove',joystickPointerMove,{capture:true,passive:false});
-window.addEventListener('pointerup',joystickPointerEnd,true);
-window.addEventListener('pointercancel',joystickPointerEnd,true);
-window.addEventListener('blur',stopJoystick);
+// Nút di chuyển: giữ nút để đi, thả tay để dừng.
+document.querySelectorAll('#directionPad [data-dir]').forEach(btn=>{
+ const dir=btn.dataset.dir;
+ const release=()=>{keys[dir]=false;btn.classList.remove('pressed')};
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[dir]=true;btn.classList.add('pressed');try{btn.setPointerCapture(e.pointerId)}catch(_){}});
+ btn.addEventListener('pointerup',release);
+ btn.addEventListener('pointercancel',release);
+ btn.addEventListener('lostpointercapture',release);
+});
+window.addEventListener('blur',()=>{['up','down','left','right'].forEach(k=>keys[k]=false);document.querySelectorAll('#directionPad .pressed').forEach(b=>b.classList.remove('pressed'))});
 document.getElementById('attackBtn').onclick=attack;document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>useSlot(Number(b.dataset.slot)));
 function renderBagPanel(){
  let labels={weapon:'Vũ khí',armor:'Áo giáp',boots:'Giày',accessory:'Phụ kiện'};
