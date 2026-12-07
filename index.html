@@ -126,6 +126,27 @@ const sagaSpawn=[
  ['dragon',1700,780],['dragon',1900,1080],['dragon',2070,450]
 ];
 for(const [type,x,y] of sagaSpawn)addMonster(type,x,y);
+// Tinh anh va sieu quai rieng cho tung bai
+function addCampChampions(baseType,x,y){
+ const base=monsterTypes[baseType];
+ for(const rank of ['elite','super']){
+  const key=baseType+'_'+rank;
+  const isSuper=rank==='super';
+  monsterTypes[key]={...base,name:(isSuper?'Siêu quái ':'Tinh anh ')+base.name,hp:Math.round(base.hp*(isSuper?6:3)),damage:Math.round(base.damage*(isSuper?2:1.5)),exp:Math.round(base.exp*(isSuper?6:3)),color:isSuper?'#d94bce':'#f2b84b'};
+  const m=addMonster(key,x+(isSuper?30:-30),y+(isSuper?24:-24));
+  m.isElite=!isSuper;m.isSuper=isSuper;m.leash=150;
+ }
+}
+addCampChampions('wolf',world.w/2-52,world.h/2+140);
+addCampChampions('sand',1765,world.h/2-30);
+addCampChampions('boss',1950,world.h/2+80);
+addCampChampions('tournament',1795,world.h/2+300);
+for(const type of ['bandit','scorpion','golem','ghost','serpent','dark','phoenix','dragon']){
+ const camp=sagaSpawn.filter(p=>p[0]===type);
+ const cx=camp.reduce((sum,p)=>sum+p[1],0)/camp.length;
+ const cy=camp.reduce((sum,p)=>sum+p[2],0)/camp.length;
+ addCampChampions(type,cx,cy+35);
+}
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function updateHud(){
  hpFill.style.width=(hero.hp/hero.maxHp*100)+'%';kiFill.style.width=(hero.ki/hero.maxKi*100)+'%';expFill.style.width=(hero.exp/hero.next*100)+'%';
@@ -152,7 +173,7 @@ function talkToElder(){interactMission('master')}
 function talkToScout(){interactMission('bo')}
 talkBtn.addEventListener('click',()=>{if(distance(player,scout)<105)talkToScout();else talkToElder()});
 function defeatMonster(m){
- m.alive=false;m.respawn=m.worldBoss?300:20;const d=monsterTypes[m.type];gainExp(d.exp);hero.coins+=m.worldBoss?500:(m.type==='boss'?50:5);
+ m.alive=false;m.respawn=m.worldBoss?300:(m.isSuper?90:m.isElite?45:20);const d=monsterTypes[m.type];gainExp(d.exp);hero.coins+=m.worldBoss?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5));
  if(m.worldBoss){worldBossDefeated=true;status.textContent='HẠ GỤC BOSS THẾ GIỚI! +'+d.exp+' EXP, +500 vàng';}
  if(mainChapter<=10&&missionState===1&&mainMissions[mainChapter-1].types.includes(m.type)){
   missionProgress++;
@@ -229,7 +250,7 @@ function draw(){
  ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(scout.x,scout.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(scout.x,scout.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#547c9f';ctx.fillRect(scout.x-11,scout.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText((mainChapter<=10&&mainMissions[mainChapter-1].npc==='bo'?'❗ ':'')+scout.name,scout.x,scout.y-34);ctx.textAlign='left';
  // Monsters: vòng mờ biểu thị ranh giới bãi quái
  for(const m of monsters){if(!m.alive)continue;const d=monsterTypes[m.type];
- ctx.strokeStyle=m.type==='boss'?'#ffcc6655':'#d7e6bb35';ctx.lineWidth=1;ctx.setLineDash([5,7]);ctx.beginPath();ctx.arc(m.homeX,m.homeY,m.leash,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#16203388';ctx.beginPath();ctx.ellipse(m.x,m.y+9,16,6,0,0,Math.PI*2);ctx.fill();ctx.font=m.worldBoss?'38px system-ui':(m.type==='boss'?'27px system-ui':'21px system-ui');ctx.textAlign='center';ctx.fillText(d.emoji,m.x,m.y+7);ctx.textAlign='left';drawBar(m.x-(m.worldBoss?34:18),m.y-(m.worldBoss?34:17),m.worldBoss?68:36,m.worldBoss?7:5,m.hp/m.maxHp,m.worldBoss?'#ff514d':'#e65b55');}
+ ctx.strokeStyle=m.type==='boss'?'#ffcc6655':'#d7e6bb35';ctx.lineWidth=1;ctx.setLineDash([5,7]);ctx.beginPath();ctx.arc(m.homeX,m.homeY,m.leash,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#16203388';ctx.beginPath();ctx.ellipse(m.x,m.y+9,16,6,0,0,Math.PI*2);ctx.fill();ctx.font=m.worldBoss?'38px system-ui':((m.isSuper||m.isElite)?'29px system-ui':(m.type==='boss'?'27px system-ui':'21px system-ui'));ctx.textAlign='center';ctx.fillText(d.emoji,m.x,m.y+7);if(m.isSuper||m.isElite){ctx.font='bold 10px system-ui';ctx.fillStyle=m.isSuper?'#ff8cf1':'#ffe08a';ctx.fillText(m.isSuper?'SIÊU QUÁI':'TINH ANH',m.x,m.y-29);}ctx.textAlign='left';drawBar(m.x-(m.worldBoss?34:(m.isSuper||m.isElite?23:18)),m.y-(m.worldBoss?34:(m.isSuper||m.isElite?24:17)),m.worldBoss?68:(m.isSuper||m.isElite?46:36),m.worldBoss?7:(m.isSuper||m.isElite?6:5),m.hp/m.maxHp,m.worldBoss?'#ff514d':(m.isSuper?'#d94bce':(m.isElite?'#f2b84b':'#e65b55')));}
  // Số sát thương nổi
  for(let i=damageTexts.length-1;i>=0;i--){const fx=damageTexts[i];ctx.globalAlpha=Math.max(0,fx.life/fx.maxLife);ctx.fillStyle=fx.color;ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText('-'+fx.text,fx.x,fx.y);ctx.shadowBlur=0;ctx.globalAlpha=1;if(fx.life<=0)damageTexts.splice(i,1);}
  // Nhân vật chính: hoạt ảnh chạy, đánh và thi triển kỹ năng
