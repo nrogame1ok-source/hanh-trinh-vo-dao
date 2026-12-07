@@ -43,12 +43,13 @@ const hero={level:1,exp:0,next:100,hp:100,maxHp:100,ki:50,maxKi:50,coins:0};
 const elder={x:world.w/2,y:world.h/2-125,name:'Trưởng lão'};
 let questStep=0,kills=0,dialogAction=null,attackFlash=0,enemyHitAt=0;
 const monsters=[];
+const damageTexts=[];
 const monsterTypes={
  wolf:{name:'Sói hoang',emoji:'🐺',hp:35,damage:4,exp:15,color:'#a9b3bc'},
  sand:{name:'Sa nhân',emoji:'👹',hp:55,damage:6,exp:22,color:'#c7a35c'},
  boss:{name:'Thủ lĩnh Sa nhân',emoji:'👺',hp:260,damage:12,exp:120,color:'#9e5c50'}
 };
-function addMonster(type,x,y){const d=monsterTypes[type];monsters.push({type,x,y,hp:d.hp,maxHp:d.hp,alive:true,respawn:0,hit:0,attack:0})}
+function addMonster(type,x,y){const d=monsterTypes[type];monsters.push({type,x,y,homeX:x,homeY:y,leash:115,hp:d.hp,maxHp:d.hp,alive:true,respawn:0,hit:0,attack:0})}
 for(let i=0;i<7;i++)addMonster('wolf',world.w/2-210+(i%4)*105,world.h/2+90+Math.floor(i/4)*100);
 for(let i=0;i<6;i++)addMonster('sand',1650+(i%3)*115,world.h/2-120+Math.floor(i/3)*180);
 addMonster('boss',1950,world.h/2+80);
@@ -80,7 +81,8 @@ function defeatMonster(m){
  if(questStep===3&&m.type==='sand'){kills++;if(kills>=5)questStep=4;}
  updateHud();status.textContent='Hạ '+d.name+'! +'+d.exp+' EXP';
 }
-function hitMonster(m,damage){m.hp-=damage;m.hit=.18;if(m.hp<=0)defeatMonster(m)}
+function popDamage(x,y,value,color='#fff0a6'){damageTexts.push({x,y,text:String(value),color,life:.85,maxLife:.85,vy:-34})}
+function hitMonster(m,damage){const dealt=Math.min(damage,m.hp);m.hp-=damage;m.hit=.18;popDamage(m.x,m.y-24,dealt,'#ffe27a');if(m.hp<=0)defeatMonster(m)}
 function attack(){
  let target=null,best=76;
  for(const m of monsters){if(!m.alive)continue;const d=distance(player,m);if(d<best){best=d;target=m}}
@@ -109,10 +111,12 @@ function update(dt){
  player.y=Math.max(player.r,Math.min(world.h-player.r,player.y+y*player.speed*dt));
  const nearElder=distance(player,elder)<105;talkBtn.style.display=nearElder?'block':'none';
  for(const m of monsters){
-  if(!m.alive){m.respawn-=dt;if(m.respawn<=0){m.alive=true;m.hp=m.maxHp;}continue}
+  if(!m.alive){m.respawn-=dt;if(m.respawn<=0){m.alive=true;m.hp=m.maxHp;m.x=m.homeX;m.y=m.homeY;}continue}
   const d=distance(player,m);
-  if(d<260&&d>30){m.x+=(player.x-m.x)/d*38*dt;m.y+=(player.y-m.y)/d*38*dt}
-  if(d<34){m.attack-=dt;if(m.attack<=0){hero.hp=Math.max(0,hero.hp-monsterTypes[m.type].damage);m.attack=1.2;updateHud();if(hero.hp<=0){hero.hp=hero.maxHp;player.x=world.w/2;player.y=world.h/2;status.textContent='Bạn đã được đưa về làng để hồi sức';updateHud()}}}
+  const homeDistance=Math.hypot(m.x-m.homeX,m.y-m.homeY);
+  if(d<260&&d>30&&homeDistance<m.leash){const step=Math.min(38*dt,Math.max(0,m.leash-homeDistance));m.x+=(player.x-m.x)/d*step;m.y+=(player.y-m.y)/d*step;}
+  else if(d>=260||homeDistance>=m.leash){const back=Math.hypot(m.homeX-m.x,m.homeY-m.y);if(back>2){m.x+=(m.homeX-m.x)/back*Math.min(65*dt,back);m.y+=(m.homeY-m.y)/back*Math.min(65*dt,back);}}
+  if(d<34&&homeDistance<m.leash+5){m.attack-=dt;if(m.attack<=0){const taken=Math.min(hero.hp,monsterTypes[m.type].damage);hero.hp=Math.max(0,hero.hp-taken);popDamage(player.x,player.y-28,taken,'#ff7777');m.attack=1.2;updateHud();if(hero.hp<=0){hero.hp=hero.maxHp;player.x=world.w/2;player.y=world.h/2;status.textContent='Bạn đã được đưa về làng để hồi sức';updateHud()}}}
  }
  if(hero.ki<hero.maxKi)hero.ki=Math.min(hero.maxKi,hero.ki+2*dt);
  if(n>.08)status.textContent='Đang di chuyển';
@@ -131,15 +135,21 @@ function draw(){
  for(const t of trees){if(t.x>1500)continue;ctx.fillStyle='#1c392e';ctx.beginPath();ctx.arc(t.x+4,t.y+7,t.r+3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#477d50';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#67945c';ctx.beginPath();ctx.arc(t.x-5,t.y-6,t.r*.48,0,Math.PI*2);ctx.fill()}
  // NPC
  ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(elder.x,elder.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(elder.x,elder.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d7b65d';ctx.fillRect(elder.x-11,elder.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('❗ '+elder.name,elder.x,elder.y-34);ctx.textAlign='left';
- // Monsters
- for(const m of monsters){if(!m.alive)continue;const d=monsterTypes[m.type];ctx.fillStyle='#16203388';ctx.beginPath();ctx.ellipse(m.x,m.y+9,16,6,0,0,Math.PI*2);ctx.fill();ctx.font=m.type==='boss'?'27px system-ui':'21px system-ui';ctx.textAlign='center';ctx.fillText(d.emoji,m.x,m.y+7);ctx.textAlign='left';drawBar(m.x-18,m.y-17,36,5,m.hp/m.maxHp,'#e65b55');}
+ // Monsters: vòng mờ biểu thị ranh giới bãi quái
+ for(const m of monsters){if(!m.alive)continue;const d=monsterTypes[m.type];
+ ctx.strokeStyle=m.type==='boss'?'#ffcc6655':'#d7e6bb35';ctx.lineWidth=1;ctx.setLineDash([5,7]);ctx.beginPath();ctx.arc(m.homeX,m.homeY,m.leash,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#16203388';ctx.beginPath();ctx.ellipse(m.x,m.y+9,16,6,0,0,Math.PI*2);ctx.fill();ctx.font=m.type==='boss'?'27px system-ui':'21px system-ui';ctx.textAlign='center';ctx.fillText(d.emoji,m.x,m.y+7);ctx.textAlign='left';drawBar(m.x-18,m.y-17,36,5,m.hp/m.maxHp,'#e65b55');}
+ // Số sát thương nổi
+ for(let i=damageTexts.length-1;i>=0;i--){const fx=damageTexts[i];fx.life-=1/60;fx.y+=fx.vy/60;ctx.globalAlpha=Math.max(0,fx.life/fx.maxLife);ctx.fillStyle=fx.color;ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText('-'+fx.text,fx.x,fx.y);ctx.shadowBlur=0;ctx.globalAlpha=1;if(fx.life<=0)damageTexts.splice(i,1);}
  // Player avatar
  ctx.fillStyle='#14203366';ctx.beginPath();ctx.ellipse(player.x,player.y+13,18,8,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(player.x,player.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#b33e38';ctx.fillRect(player.x-10,player.y-4,20,22);ctx.fillStyle='#e6c36f';ctx.fillRect(player.x-11,player.y+4,22,4);ctx.fillStyle='#263449';ctx.fillRect(player.x-9,player.y+17,7,9);ctx.fillRect(player.x+2,player.y+17,7,9);
  ctx.restore();
 }
+// Dọn số sát thương theo thời gian thực, độc lập tốc độ khung hình
+let damageTick=0;
+function updateDamageTexts(dt){for(let i=damageTexts.length-1;i>=0;i--){const fx=damageTexts[i];fx.life-=dt;fx.y+=fx.vy*dt;if(fx.life<=0)damageTexts.splice(i,1)}}
 updateHud();
-function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);draw();requestAnimationFrame(frame)}
+function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);updateDamageTexts(dt);draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 })();
 </script>
