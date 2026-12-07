@@ -102,20 +102,20 @@ function attack(){
  if(punchCooldown>0)return;punchCooldown=punchCooldownMax;playAction('punch',.28);
  let target=null,best=76;
  for(const m of monsters){if(!m.alive)continue;const d=distance(player,m);if(d<best){best=d;target=m}}
- if(target){hitMonster(target,18);status.textContent='Đấm trúng '+monsterTypes[target.type].name+'!';}
+ if(target){facingX=(target.x-player.x)/(distance(player,target)||1);facingY=(target.y-player.y)/(distance(player,target)||1);hitMonster(target,Math.round(18*(transformTime>0?1.5:1)));status.textContent='Đấm trúng '+monsterTypes[target.type].name+'!';}
  else status.textContent='Không có quái trong tầm đánh';
 }
 function kiBlast(){
  if(skillCooldowns[0]>0)return;if(hero.ki<10){status.textContent='Không đủ KI!';return}hero.ki-=10;
  let target=null,best=190;for(const m of monsters){if(!m.alive)continue;const d=distance(player,m);if(d<best){best=d;target=m}}
- if(target){facingX=(target.x-player.x)/(distance(player,target)||1);facingY=(target.y-player.y)/(distance(player,target)||1);hitMonster(target,42);status.textContent='Chưởng KI trúng '+monsterTypes[target.type].name+'!'}else status.textContent='Chưởng KI chưa trúng mục tiêu';
+ if(target){facingX=(target.x-player.x)/(distance(player,target)||1);facingY=(target.y-player.y)/(distance(player,target)||1);hitMonster(target,Math.round(42*(transformTime>0?1.5:1)));status.textContent='Chưởng KI trúng '+monsterTypes[target.type].name+'!'}else status.textContent='Chưởng KI chưa trúng mục tiêu';
  skillCooldowns[0]=skillCooldownMax[0];playAction('ki',.55);updateHud();
 }
 punchButton.addEventListener('click',attack);
 skillButtons[0].addEventListener('click',kiBlast);
 skillButtons[1].addEventListener('click',()=>{if(skillCooldowns[1]>0)return;if(hero.ki>=15&&hero.hp<hero.maxHp){hero.ki-=15;hero.hp=Math.min(hero.maxHp,hero.hp+35);skillCooldowns[1]=skillCooldownMax[1];playAction('heal',.65);updateHud();status.textContent='Tái tạo: hồi 35 HP'}else status.textContent='Không đủ KI hoặc HP đã đầy'});
 skillButtons[2].addEventListener('click',()=>{if(skillCooldowns[2]>0)return;if(hero.ki>=20){hero.ki-=20;skillCooldowns[2]=skillCooldownMax[2];transformTime=8;playAction('transform',.8);updateHud();status.textContent='Biến hình! Sức mạnh tăng trong 8 giây'}else status.textContent='Không đủ KI'});
-skillButtons[3].addEventListener('click',()=>{if(skillCooldowns[3]>0)return;if(hero.ki>=30){hero.ki-=30;skillCooldowns[3]=skillCooldownMax[3];playAction('ultimate',.8);for(const m of monsters)if(m.alive&&distance(player,m)<125)hitMonster(m,65);updateHud();status.textContent='Tuyệt kỹ bùng nổ!'}else status.textContent='Không đủ KI'});
+skillButtons[3].addEventListener('click',()=>{if(skillCooldowns[3]>0)return;if(hero.ki>=30){hero.ki-=30;skillCooldowns[3]=skillCooldownMax[3];playAction('ultimate',.8);for(const m of monsters)if(m.alive&&distance(player,m)<125)hitMonster(m,Math.round(65*(transformTime>0?1.5:1)));updateHud();status.textContent='Tuyệt kỹ bùng nổ!'}else status.textContent='Không đủ KI'});
 function update(dt){
  let x=input.x,y=input.y;
  if(keys.has('arrowleft')||keys.has('a'))x-=1;
