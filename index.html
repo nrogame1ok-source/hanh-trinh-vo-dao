@@ -158,7 +158,7 @@ function defeatMonster(m){
   missionProgress++;
   if(missionProgress>=mainMissions[mainChapter-1].need){missionProgress=mainMissions[mainChapter-1].need;missionState=2;status.textContent='Đã hoàn thành nhiệm vụ! Hãy quay lại báo cáo.';}
  }
- updateHud();status.textContent='Hạ '+d.name+'! +'+d.exp+' EXP';
+ updateHud();if(!m.worldBoss)status.textContent='Hạ '+d.name+'! +'+d.exp+' EXP';
 }
 function popDamage(x,y,value,color='#fff0a6'){damageTexts.push({x,y,text:String(value),color,life:.85,maxLife:.85,vy:-34})}
 function hitMonster(m,damage){const dealt=Math.min(damage,m.hp);m.hp-=damage;m.hit=.18;popDamage(m.x,m.y-24,dealt,'#ffe27a');if(m.hp<=0)defeatMonster(m)}
