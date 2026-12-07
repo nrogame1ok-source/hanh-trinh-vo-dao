@@ -53,10 +53,52 @@ footer{height:86px;flex:none;display:flex;align-items:center;justify-content:spa
 .nro-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.nro-slot{position:relative;min-width:0;min-height:65px;padding:4px 2px;border:1px solid #52677d;border-radius:4px;background:#2b3b50;color:#e3eaf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.nro-slot span{font-size:22px;line-height:1.1}.nro-slot b{font-size:9px;line-height:1.15;overflow-wrap:anywhere}.nro-slot small{position:absolute;right:3px;top:2px;background:#172333;color:#fff;border-radius:8px;padding:0 4px;font-size:9px}.nro-slot.active{outline:2px solid #d0b477;background:#46546a}.nro-slot .empty-slot{font-size:22px;color:#708096}
 .nro-right{text-align:center;min-height:240px}.nro-item-icon{font-size:45px;margin:12px auto 5px;width:76px;height:76px;display:grid;place-items:center;background:#35465b;border:1px solid #647a91;border-radius:5px}.nro-right h3{font-size:14px;color:#e6cf98;margin:7px 0}.nro-right p{font-size:11px;line-height:1.5;margin:5px 0 12px;color:#c3cfdd}.nro-item-meta{text-align:left;font-size:10px;line-height:1.9;background:#182536;padding:7px;border:1px solid #40546b;border-radius:4px}.nro-actions{display:grid;gap:6px;margin-top:12px}.nro-actions button,.nro-gear button{padding:8px 5px;border:1px solid #71869a;border-radius:4px;background:#465a70;color:#f3f6fa;font-size:10px;font-weight:900}.nro-actions button:disabled{opacity:.4}.nro-gear-list{display:grid;gap:6px}.nro-gear{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;background:#2b3b50;border:1px solid #52677d;padding:8px;border-radius:4px}.nro-gear small{grid-column:1/-1;color:#b3c0cf;font-size:10px}.nro-gear b{font-size:11px}.nro-gear button{padding:5px 9px}
 @media(max-width:560px){#panel{padding:9px;width:96vw}#panel h1{font-size:18px}.nro-content{grid-template-columns:minmax(0,1fr) 112px;gap:5px}.nro-left,.nro-right{padding:5px}.nro-slots{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.nro-slot{min-height:55px}.nro-slot span{font-size:19px}.nro-slot b{font-size:8px}.nro-right{min-height:190px}.nro-item-icon{width:50px;height:50px;font-size:30px}.nro-right h3{font-size:11px}.nro-right p,.nro-item-meta{font-size:9px}.nro-actions button{font-size:8px;padding:7px 2px}.nro-top{font-size:10px}}
-.questBox{cursor:pointer;transition:border-color .15s,background .15s}.questBox:hover{border-color:#d0b477;background:#29394d}.questBox:focus-visible{outline:2px solid #d0b477;outline-offset:2px}.form-list{display:grid;gap:6px;margin:10px 0}.form-list .skillrow{background:#202d3e;border:1px solid #485d74;border-radius:5px;padding:8px}</style></head>
+.questBox{cursor:pointer;transition:border-color .15s,background .15s}.questBox:hover{border-color:#d0b477;background:#29394d}.questBox:focus-visible{outline:2px solid #d0b477;outline-offset:2px}.form-list{display:grid;gap:6px;margin:10px 0}.form-list .skillrow{background:#202d3e;border:1px solid #485d74;border-radius:5px;padding:8px}
+/* Mobile-first play layout: game fills the screen, menus live inside the world */
+#mobileMenu{display:none}
+@media(max-width:760px){
+ html,body{height:100%;height:100dvh;overflow:hidden}
+ body{display:block}
+ #shell{width:100vw;height:100dvh;max-height:100dvh;padding:4px;gap:4px}
+ header{height:42px;min-height:42px;border-radius:6px}
+ .brand{font-size:11px}.sub{font-size:7px;letter-spacing:1px}
+ main{display:block;flex:1;min-height:0}
+ #world{height:100%;width:100%;border-radius:6px}
+ #side{display:none!important}
+ #mobileMenu{display:flex;position:absolute;z-index:6;top:49px;left:6px;right:6px;gap:5px;overflow-x:auto;padding:4px;background:#101b2bd9;border:1px solid #526984;border-radius:7px;scrollbar-width:none}
+ #mobileMenu button{flex:1 0 auto;min-width:62px;padding:8px 6px;border:1px solid #71869a;border-radius:5px;background:#354b64;color:#fff;font-size:10px;font-weight:850;white-space:nowrap}
+ #topHud{top:92px;left:6px;right:6px;gap:4px}
+ .hud{font-size:9px;padding:5px 6px;max-width:48%;overflow:hidden;text-overflow:ellipsis}
+ #bottomHud{bottom:7px;gap:7px;padding:6px 8px;font-size:10px;max-width:96%;white-space:nowrap}
+ .xpTrack{width:42px}
+ footer{height:112px;min-height:112px;display:grid;grid-template-columns:100px 1fr;grid-template-rows:54px 48px;gap:4px;padding:2px 1px;align-items:center}
+ .controls{grid-column:1;grid-row:1 / span 2;grid-template-columns:31px 31px 31px;grid-template-rows:31px 31px 31px;gap:1px;justify-self:center}
+ .controls button{font-size:14px;padding:0}
+ .note{display:none}
+ .actions{grid-column:2;grid-row:1;display:flex;gap:4px;justify-content:stretch;flex-wrap:nowrap;min-width:0}
+ .actions button{flex:1;min-width:0;padding:9px 2px;font-size:9px;white-space:nowrap}
+ .quickbar{grid-column:2;grid-row:2;display:flex;justify-content:stretch;gap:3px;min-width:0}
+ .quickbar button{width:auto;flex:1;height:43px;min-width:0}
+ #overlay{padding:5px;align-items:center}
+ #panel{width:100%;max-width:none;max-height:96dvh;padding:8px;overflow:auto}
+ #panel>#panelText{max-height:calc(96dvh - 95px);overflow:auto}
+ .nro-content{grid-template-columns:minmax(0,1fr) 104px;gap:4px}
+ .nro-slots{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ .nro-slot{min-height:53px}
+}
+@media(max-width:380px){
+ .brand{font-size:10px}.stat{font-size:9px}
+ footer{grid-template-columns:94px 1fr}
+ .controls{grid-template-columns:29px 29px 29px;grid-template-rows:29px 29px 29px}
+ .actions button{font-size:8px;padding:8px 1px}
+ .quickbar button{height:40px}.quickbar b{font-size:8px}
+ #bottomHud{font-size:9px;gap:5px}.xpTrack{width:30px}
+ .nro-content{grid-template-columns:minmax(0,1fr) 92px}
+}
+</style></head>
 <body><div id="shell">
 <header><div><div class="brand">🐉 HÀNH TRÌNH VÕ ĐẠO <small style="font-size:9px;color:#f3c66b">v0.6</small></div><div class="sub">PHIÊU LƯU • LUYỆN CẤP • CHIẾN ĐẤU</div></div><div class="stats"><span class="stat">💰 <b id="gold">0</b></span></div></header>
-<main><section id="world"><canvas id="game" width="960" height="620"></canvas><div id="bottomHud"><span>LV <b id="lv">1</b></span><span>❤️ <b id="hp">100</b></span><span>⚡ <b id="ki">50</b></span><span class="xpStat">EXP <i class="xpTrack"><i id="xpbar"></i></i><b id="xptext">0 / 50</b></span></div><div id="topHud"><div class="hud"><strong id="area">ĐỒNG CỎ TÂN THỦ</strong><br><span id="coords">Khu vực an toàn</span></div><div class="hud">NHIỆM VỤ: <strong id="task">Hạ Saibaman</strong><br><span id="progress">0 / 4</span></div></div><div id="toast"></div></section>
+<main><section id="world"><canvas id="game" width="960" height="620"></canvas><div id="bottomHud"><span>LV <b id="lv">1</b></span><span>❤️ <b id="hp">100</b></span><span>⚡ <b id="ki">50</b></span><span class="xpStat">EXP <i class="xpTrack"><i id="xpbar"></i></i><b id="xptext">0 / 50</b></span></div><div id="topHud"><div class="hud"><strong id="area">ĐỒNG CỎ TÂN THỦ</strong><br><span id="coords">Khu vực an toàn</span></div><div class="hud">NHIỆM VỤ: <strong id="task">Hạ Saibaman</strong><br><span id="progress">0 / 4</span></div></div><div id="toast"></div><nav id="mobileMenu" aria-label="Menu game"><button onclick="openPanel('bag')">🎒 Túi đồ</button><button onclick="openPanel('skill')">✨ Kỹ năng</button><button onclick="openPanel('map')">🗺 Bản đồ</button><button onclick="openPanel('status')">📜 Nhân vật</button><button onclick="openPanel('quests')">📋 Nhiệm vụ</button></nav></section>
 <aside id="side">
 <div class="box"><h3>NHÂN VẬT</h3><div id="who" style="font-size:12px">Chưa chọn</div><div style="font-size:10px;color:#adbdcf">Chiến binh Trái Đất</div></div>
 <div class="box questBox" role="button" tabindex="0" title="Bấm để xem nhiệm vụ" onclick="openPanel('quests')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPanel('quests')}"><h3>NHIỆM VỤ <small style="float:right;color:#e6c987">XEM ›</small></h3><div id="quest">Hãy khám phá thế giới, trò chuyện với NPC và đánh bại quái vật.</div></div>
