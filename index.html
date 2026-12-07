@@ -211,7 +211,7 @@ function drawWorld(){let z=zones[zone];ctx.clearRect(0,0,W,H);let startX=Math.fl
  for(let s of shots){ctx.fillStyle=s.color||'#9eeaff';ctx.fillRect(s.x-cam.x-7,s.y-cam.y-7,14,14);ctx.fillStyle='#fff';ctx.fillRect(s.x-cam.x-3,s.y-cam.y-3,6,6)}
  for(let p of particles){ctx.fillStyle=p.color;ctx.fillRect(p.x-cam.x,p.y-cam.y,p.size,p.size)}
 }
-function update(dt){if(!started)return;tick++;if(transformIndex>0){let drain=player.maxKi*transformForms[transformIndex].drain*dt/1000;player.ki=Math.max(0,player.ki-drain);if(player.ki<=0){transformIndex=0;say('KI cạn kiệt! Trở về trạng thái bình thường.')}}let dx=joyX,dy=joyY;if(keys.left||keys.a)dx--;if(keys.right||keys.d)dx++;if(keys.up||keys.w)dy--;if(keys.down||keys.s)dy++;let running=!!(keys.shift&&(dx||dy)&&player.ki>0);let sp=2.65*dt/16.7*(running?1.8:1);if(running)player.ki=Math.max(0,player.ki-player.maxKi*0.005*dt/1000);else if(!dx&&!dy){if(transformIndex===0)player.ki=Math.min(player.maxKi,player.ki+player.maxKi*0.04*dt/1000);player.hp=Math.min(player.maxHp+equipBonus().hp,player.hp+(player.maxHp+equipBonus().hp)*0.01*dt/1000);}if(dx||dy){let l=Math.hypot(dx,dy);player.x+=dx/l*sp;player.y+=dy/l*sp}const md=document.getElementById('moveDebug');if(md)md.textContent='joy '+joyX.toFixed(2)+','+joyY.toFixed(2)+' | dir '+dx.toFixed(2)+','+dy.toFixed(2)+' | pos '+Math.round(player.x)+','+Math.round(player.y)+' | '+(started?'RUN':'STOP');player.x=clamp(player.x,35,MAPW*T-35);player.y=clamp(player.y,35,MAPH*T-35);cam.x=clamp(player.x-W/2,0,MAPW*T-W);cam.y=clamp(player.y-H/2,0,MAPH*T-H);
+function update(dt){if(!started)return;tick++;if(transformIndex>0){let drain=player.maxKi*transformForms[transformIndex].drain*dt/1000;player.ki=Math.max(0,player.ki-drain);if(player.ki<=0){transformIndex=0;say('KI cạn kiệt! Trở về trạng thái bình thường.')}}let dx=joyX+padX,dy=joyY+padY;if(keys.left||keys.a)dx--;if(keys.right||keys.d)dx++;if(keys.up||keys.w)dy--;if(keys.down||keys.s)dy++;let running=!!(keys.shift&&(dx||dy)&&player.ki>0);let sp=2.65*dt/16.7*(running?1.8:1);if(running)player.ki=Math.max(0,player.ki-player.maxKi*0.005*dt/1000);else if(!dx&&!dy){if(transformIndex===0)player.ki=Math.min(player.maxKi,player.ki+player.maxKi*0.04*dt/1000);player.hp=Math.min(player.maxHp+equipBonus().hp,player.hp+(player.maxHp+equipBonus().hp)*0.01*dt/1000);}if(dx||dy){let l=Math.hypot(dx,dy);player.x+=dx/l*sp;player.y+=dy/l*sp}const md=document.getElementById('moveDebug');if(md)md.textContent='joy '+joyX.toFixed(2)+','+joyY.toFixed(2)+' | dir '+dx.toFixed(2)+','+dy.toFixed(2)+' | pos '+Math.round(player.x)+','+Math.round(player.y)+' | '+(started?'RUN':'STOP');player.x=clamp(player.x,35,MAPW*T-35);player.y=clamp(player.y,35,MAPH*T-35);cam.x=clamp(player.x-W/2,0,MAPW*T-W);cam.y=clamp(player.y-H/2,0,MAPH*T-H);
  for(let e of enemies){let d=Math.hypot(player.x-e.x,player.y-e.y);if(d<210){e.x+=(player.x-e.x)/Math.max(d,1)*.45*dt/16.7;e.y+=(player.y-e.y)/Math.max(d,1)*.45*dt/16.7}if(d<28&&e.cd<=0){let guard=equipBonus(),hitDamage=Math.max(1,Math.round(5*(1-guard.def/100)));if(Math.random()*100<guard.dodge)hitDamage=0;player.hp=Math.max(0,player.hp-hitDamage);e.cd=55;if(player.hp===0){player.hp=player.maxHp;player.x=480;player.y=330;say('Bạn được đưa về võ đường để hồi phục.')}}if(e.cd>0)e.cd--;if(e.flash>0)e.flash--}
  for(let s of shots){s.x+=s.vx*dt/16.7;s.y+=s.vy*dt/16.7;s.life--;for(let e of enemies)if(!e.dead&&Math.hypot(s.x-e.x,s.y-e.y)<22){damage(e,s.damage||24);s.life=0;break}}shots=shots.filter(s=>s.life>0);
  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--});particles=particles.filter(p=>p.life>0);
@@ -234,16 +234,26 @@ function loop(t){let dt=Math.min(32,t-last||16);last=t;update(dt);render();reque
 document.getElementById('start').onclick=()=>{started=true;document.getElementById('intro').classList.add('hidden');document.getElementById('overlay').classList.add('hidden');spawn();document.getElementById('quest').textContent='Hạ '+zones[zone].count+' '+zones[zone].enemy+' để hoàn thành khu vực. Hãy tìm '+zones[zone].npc+' để trò chuyện.';document.getElementById('task').textContent='Hạ '+zones[zone].enemy;say('Hành trình bắt đầu! Khám phá '+zones[zone].name+'. Nhấn E hoặc NÓI CHUYỆN khi đứng gần NPC.');renderStats()};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){let panel=document.getElementById('panel');if(panel&&!panel.classList.contains('hidden')){closePanel();e.preventDefault();return}let overlay=document.getElementById('overlay');if(overlay&&!overlay.classList.contains('hidden')){overlay.classList.add('hidden');e.preventDefault();return}}let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k==='arrowup'?'up':k==='arrowdown'?'down':k==='arrowleft'?'left':k==='arrowright'?'right':k]=true;if(k==='e')interactNpc();if(k==='j')attack();if(k==='k')blast();if(k==='h')potion();if(['1','2','3','4','5'].includes(k))useSlot(Number(k)-1)});
 window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();keys[k==='arrowup'?'up':k==='arrowdown'?'down':k==='arrowleft'?'left':k==='arrowright'?'right':k]=false});
-// Nút di chuyển: giữ nút để đi, thả tay để dừng.
+// D-pad cảm ứng: trục di chuyển riêng, không phụ thuộc bàn phím.
+let padX=0,padY=0;
+const padHeld=new Set();
+function refreshPad(){
+ padX=(padHeld.has('right')?1:0)-(padHeld.has('left')?1:0);
+ padY=(padHeld.has('down')?1:0)-(padHeld.has('up')?1:0);
+}
 document.querySelectorAll('#directionPad [data-dir]').forEach(btn=>{
  const dir=btn.dataset.dir;
- const release=()=>{keys[dir]=false;btn.classList.remove('pressed')};
- btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[dir]=true;btn.classList.add('pressed');try{btn.setPointerCapture(e.pointerId)}catch(_){}});
+ const press=e=>{e.preventDefault();padHeld.add(dir);refreshPad();btn.classList.add('pressed')};
+ const release=e=>{if(e)e.preventDefault();padHeld.delete(dir);refreshPad();btn.classList.remove('pressed')};
+ btn.addEventListener('pointerdown',press);
  btn.addEventListener('pointerup',release);
  btn.addEventListener('pointercancel',release);
  btn.addEventListener('lostpointercapture',release);
+ btn.addEventListener('touchstart',press,{passive:false});
+ btn.addEventListener('touchend',release,{passive:false});
+ btn.addEventListener('touchcancel',release,{passive:false});
 });
-window.addEventListener('blur',()=>{['up','down','left','right'].forEach(k=>keys[k]=false);document.querySelectorAll('#directionPad .pressed').forEach(b=>b.classList.remove('pressed'))});
+window.addEventListener('blur',()=>{padHeld.clear();refreshPad();document.querySelectorAll('#directionPad .pressed').forEach(b=>b.classList.remove('pressed'))});
 document.getElementById('attackBtn').onclick=attack;document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>useSlot(Number(b.dataset.slot)));
 function renderBagPanel(){
  let labels={weapon:'Vũ khí',armor:'Áo giáp',boots:'Giày',accessory:'Phụ kiện'};
