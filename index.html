@@ -132,9 +132,8 @@ function giveLoot(m){
   const chance=m.isSuper?1:m.isElite?.72:.12;
   if(Math.random()<=chance){
    const pool=itemCatalog.filter(item=>m.isSuper?item.rarity==='Hiếm':m.isElite?true:item.rarity==='Thường');
-   const splCount=rollDropSplCount();
-   const item={...pool[Math.floor(Math.random()*pool.length)],stars:splCount,spl:Array.from({length:splCount},()=>createSpl())};
-   if(inventory.length<24){inventory.push(item);rewards.push('🎒 '+item.name+(splCount?' · '+splCount+' SPL':''));}
+   const item={...pool[Math.floor(Math.random()*pool.length)],stars:0,spl:[]};
+   if(inventory.length<24){inventory.push(item);rewards.push('🎒 '+item.name);}
    else rewards.push('🎒 Túi đầy: '+item.name+' không nhặt được');
   }
   if((m.isSuper&&Math.random()<.65)||(m.isElite&&Math.random()<.3)){const amount=m.isSuper?2:1;starCrystals+=amount;rewards.push('⭐ +'+amount+' Sao pha lê');}
