@@ -30,7 +30,7 @@
 (()=>{
 'use strict';
 const vegetaSprite=new Image();vegetaSprite.src='assets/vegeta.svg?v=2';
-const apeSprite=new Image();apeSprite.src='assets/vegeta-ape.svg?v=5';
+const apeSprite=new Image();apeSprite.src='assets/vegeta-ape.svg?v=6';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const pad=document.getElementById('joystick'),knob=document.getElementById('knob');
 const status=document.getElementById('status');
@@ -409,7 +409,7 @@ function draw(){
   }
   ctx.translate(apeLunge,-apeBob-apeLift);ctx.rotate(apeTilt);
   ctx.scale((facingX<0?-1:1)*apeStretchX,apeStretchY);
-  if(apeSprite.complete&&apeSprite.naturalWidth)ctx.drawImage(apeSprite,-49,-66,98,105);
+  if(apeSprite.complete&&apeSprite.naturalWidth)ctx.drawImage(apeSprite,-41,-59,82,88);
  }else if(vegetaSprite.complete&&vegetaSprite.naturalWidth){
   const actionScale=playerAction==='punch'?1.07:playerAction==='ki'||playerAction==='ultimate'?1.04:1;
   ctx.scale((facingX<0?-1:1)*actionScale,actionScale);
