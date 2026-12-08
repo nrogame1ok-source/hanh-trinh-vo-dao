@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071321">
+<title>Thiên Hà Võ Đạo — Bản thử nghiệm</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd76b;--cyan:#71e6ff;--panel:#0b1a2bdc}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06111e;color:#fff;font-family:system-ui,Arial,sans-serif;touch-action:none}
+#game{display:block;width:100vw;height:100dvh;object-fit:contain;background:#071321}
+#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.panel{background:linear-gradient(135deg,#10253bdc,#071321d9);border:1px solid #6aa5c655;border-radius:12px;padding:8px 11px;box-shadow:0 8px 24px #0006;backdrop-filter:blur(5px)}
+.stats{width:min(270px,48vw)}.name{font-weight:900;color:#ffe29a;font-size:14px;letter-spacing:.5px}.bar{height:8px;border-radius:8px;background:#26384a;margin-top:5px;overflow:hidden}.fill{height:100%;border-radius:8px;width:100%}.hp{background:linear-gradient(90deg,#f34b59,#ff9b6b)}.ki{background:linear-gradient(90deg,#27bde7,#9af5ff)}.xp{background:linear-gradient(90deg,#9d72ff,#e2a5ff)}
+.right{display:flex;gap:7px;align-items:flex-start}.chip{font-size:12px;font-weight:800;color:#e8f6ff}.quest{position:absolute;top:112px;right:12px;width:min(220px,45vw);font-size:12px;line-height:1.4}.quest b{color:var(--gold)}#toast{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(16px,3vw,24px);text-shadow:0 3px 8px #000;opacity:0;transition:opacity .2s;text-align:center;white-space:nowrap}
+.controls{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+.cluster{display:flex;gap:9px;align-items:end;pointer-events:auto}.btn{width:clamp(48px,8vw,66px);height:clamp(48px,8vw,66px);border-radius:50%;border:1px solid #a8eaff88;background:linear-gradient(145deg,#21496aee,#10283bee);color:white;font-size:21px;font-weight:900;box-shadow:0 5px 0 #06101c,0 8px 18px #0008;touch-action:none;user-select:none}.btn:active,.btn.on{transform:translateY(3px);box-shadow:0 2px 0 #06101c;background:#286a91}.btn.skill{background:linear-gradient(145deg,#7253a9,#30245d);border-color:#d1a8ff}.btn.attack{background:linear-gradient(145deg,#c86b38,#6b2e26);border-color:#ffc18d}.hint{position:absolute;bottom:94px;left:50%;transform:translateX(-50%);font-size:11px;color:#d8e9f7aa;white-space:nowrap}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#183b5b 0,#081523 62%,#040a12 100%);z-index:5;padding:20px}
+.card{width:min(520px,94vw);border:1px solid #8edfff66;border-radius:20px;background:#0a1a2aee;padding:22px;box-shadow:0 20px 70px #000a;text-align:center}.logo{font-size:clamp(26px,6vw,42px);font-weight:1000;letter-spacing:1px;color:#ffe19a;text-shadow:0 3px 0 #7e421d,0 0 22px #ffb84c66}.sub{color:#a8c6d9;margin:7px 0 18px;font-size:13px}.worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.world{border:1px solid #5688a8;border-radius:12px;padding:12px 5px;background:#102a40;color:white;font-weight:800}.world small{display:block;font-weight:500;color:#b8d5e6;margin-top:5px}.world.selected{outline:2px solid var(--gold);background:#29435a}.startbtn{margin-top:17px;border:0;border-radius:12px;padding:13px 28px;background:linear-gradient(90deg,#ffcf69,#ff914e);color:#2b170b;font-weight:1000;font-size:16px;width:100%}.note{font-size:10px;color:#8198aa;margin-top:13px}
+@media(orientation:portrait){.hint{bottom:91px}.quest{top:108px}.stats{width:52vw}.right .chip{font-size:10px}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Thiên Hà Võ Đạo"></canvas>
+<div id="hud">
+ <div class="top">
+  <div class="panel stats"><div class="name">THIÊN HÀ VÕ ĐẠO <span id="level">Lv.1</span></div><div class="bar"><div class="fill hp" id="hpbar"></div></div><div class="bar"><div class="fill ki" id="kibar"></div></div><div class="bar"><div class="fill xp" id="xpbar"></div></div><div class="chip" id="stats">HP 100 · KI 100</div></div>
+  <div class="right"><div class="panel chip" id="coins">◈ 0</div><div class="panel chip" id="planet">🌍 Trái Đất</div></div>
+ </div>
+ <div class="panel quest"><b>NHIỆM VỤ</b><div id="quest">Hạ 5 Sinh Vật Hoang Dã</div><div id="progress">0 / 5</div></div>
+ <div id="toast"></div>
+</div>
+<div class="hint">Di chuyển ◀ ▶ · Nhảy ▲ · Đấm ✦ · Chưởng KI ⚡</div>
+<div class="controls">
+ <div class="cluster"><button class="btn" data-hold="left">◀</button><button class="btn" data-hold="right">▶</button><button class="btn" data-tap="jump">⬆</button></div>
+ <div class="cluster"><button class="btn attack" data-tap="punch">✦</button><button class="btn skill" data-tap="blast">⚡</button></div>
+</div>
+<div id="start"><div class="card"><div class="logo">THIÊN HÀ VÕ ĐẠO</div><div class="sub">Hành trình thức tỉnh sức mạnh giữa các hành tinh</div><div class="worlds"><button class="world selected" data-world="0">🌍 Trái Đất<small>Khởi đầu cân bằng</small></button><button class="world" data-world="1">🟢 Namek<small>Rừng tinh thể</small></button><button class="world" data-world="2">🔴 Xayda<small>Vùng đất dung nham</small></button></div><button class="startbtn" id="startbtn">BẮT ĐẦU PHIÊU LƯU</button><div class="note">Bản thử nghiệm đầu tiên · Tiến trình được lưu trên thiết bị này</div></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=960,H=540,dpr=1,world=0,started=false,last=0,cam=0,toastTimer=0;
+const names=['Trái Đất','Namek','Xayda'],colors=[['#173d58','#397b85','#78b98a'],['#123f45','#287d70','#8bcf9c'],['#542b32','#a34b3c','#e3a15d']];
+let save={level:1,xp:0,coins:0,kills:0,hp:100,ki:100};
+try{save={...save,...JSON.parse(localStorage.getItem('thienHaSave')||'{}')}}catch(e){}
+let p={x:150,y:360,vx:0,vy:0,dir:1,onGround:true,face:0,attack:0,blast:0,inv:0};
+let enemies=[],orbs=[],particles=[],keys={},hold={left:false,right:false};
+function resize(){dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);W=canvas.width;H=canvas.height;ctx.setTransform(dpr,0,0,dpr,0,0);W=innerWidth;H=innerHeight}
+addEventListener('resize',resize);resize();
+function say(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=1.5}
+function saveGame(){localStorage.setItem('thienHaSave',JSON.stringify(save))}
+function spawn(){enemies=[];for(let i=0;i<12;i++)enemies.push({x:430+i*175,y:0,hp:45+save.level*8,max:45+save.level*8,alive:true,phase:Math.random()*6,hit:0})}
+function start(){started=true;$('start').style.display='none';world=selectedWorld;spawn();say('Khám phá '+names[world]+'!')}
+let selectedWorld=0;
+document.querySelectorAll('.world').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.world').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');selectedWorld=+b.dataset.world}));
+$('startbtn').addEventListener('click',start);
+document.querySelectorAll('[data-hold]').forEach(b=>{let k=b.dataset.hold;const on=e=>{e.preventDefault();hold[k]=true;b.classList.add('on')},off=e=>{e.preventDefault();hold[k]=false;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off))});
+function action(a){if(!started)return;if(a==='jump'&&p.onGround){p.vy=-520;p.onGround=false}if(a==='punch'&&p.attack<=0){p.attack=.28;for(const e of enemies){if(e.alive&&Math.abs(e.x-p.x)<100){damage(e,24+save.level*4);break}}}if(a==='blast'&&save.ki>=18&&p.blast<=0){save.ki-=18;p.blast=.42;orbs.push({x:p.x+p.dir*36,y:p.y-42,vx:p.dir*540,life:1});say('CHƯỞNG KI!')}}
+document.querySelectorAll('[data-tap]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();action(b.dataset.tap);b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120)}));
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;if(e.repeat)return;if(e.key===' '||e.key==='ArrowUp'||e.key==='w')action('jump');if(e.key==='j')action('punch');if(e.key==='k')action('blast')});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function damage(e,n){if(!e.alive)return;e.hp-=n;e.hit=.15;for(let i=0;i<5;i++)particles.push({x:e.x,y:390-Math.random()*45,vx:(Math.random()-.5)*150,vy:-Math.random()*140,life:.35});if(e.hp<=0){e.alive=false;save.kills++;save.xp+=30;save.coins+=8;if(save.kills%5===0)say('Hoàn thành nhiệm vụ! +30 EXP');if(save.xp>=save.level*100){save.xp-=save.level*100;save.level++;save.hp=100;save.ki=100;say('LÊN CẤP! Sức mạnh tăng lên')}saveGame();updateHud()}}
+function updateHud(){$('level').textContent='Lv.'+save.level;$('hpbar').style.width=(save.hp)+'%';$('kibar').style.width=(save.ki)+'%';$('xpbar').style.width=(save.xp/(save.level*100)*100)+'%';$('stats').textContent='HP '+Math.round(save.hp)+' · KI '+Math.round(save.ki);$('coins').textContent='◈ '+save.coins;$('planet').textContent=['🌍 ','🟢 ','🔴 '][world]+names[world];$('progress').textContent=(save.kills%5)+' / 5'}
+function drawBackground(t){let c=colors[world];let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,c[0]);g.addColorStop(.65,c[1]);g.addColorStop(1,c[2]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#ffffff';for(let i=0;i<45;i++){let x=((i*173-cam*.12)%W+W)%W,y=(i*71)%Math.max(1,H*.55);ctx.globalAlpha=.25+(i%4)*.12;ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
+for(let layer=0;layer<3;layer++){ctx.fillStyle=['#102c3c88','#183e4a99','#173b3e'][layer];ctx.beginPath();ctx.moveTo(0,H*.69+layer*35);for(let x=0;x<=W+30;x+=30){let y=H*.63+layer*36+Math.sin((x+cam*(.12+layer*.12))*.008+layer)*28+Math.sin(x*.021)*10;ctx.lineTo(x,y)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill()}
+ctx.fillStyle='#172c2d';ctx.fillRect(0,H*.79,W,H*.21);ctx.fillStyle='#8ed3bd33';for(let i=0;i<W;i+=32){let x=((i-cam*.5)%W+W)%W;ctx.fillRect(x,H*.79,15,3)}
+}
+function hero(x,y,t){ctx.save();ctx.translate(x,y);ctx.scale(p.dir,1);let bob=p.onGround?Math.sin(t*12)*2:0;ctx.translate(0,bob);
+ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(0,4,25,7,0,0,Math.PI*2);ctx.fill();
+if(p.blast>0){ctx.globalAlpha=.45;ctx.fillStyle='#65dfff';ctx.beginPath();ctx.arc(0,-42,48+Math.sin(t*40)*5,0,7);ctx.fill();ctx.globalAlpha=1}
+let leg=Math.sin(t*15)*7*(Math.abs(p.vx)>1?1:0);
+ctx.strokeStyle='#18212b';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,-22);ctx.lineTo(-11+leg,-3);ctx.moveTo(8,-22);ctx.lineTo(11-leg,-3);ctx.stroke();
+ctx.fillStyle='#f5c04f';ctx.fillRect(-20+leg,-8,17,7);ctx.fillRect(5-leg,-8,17,7);
+ctx.fillStyle='#e85c35';ctx.beginPath();ctx.moveTo(-15,-60);ctx.lineTo(15,-60);ctx.lineTo(18,-24);ctx.lineTo(-17,-24);ctx.closePath();ctx.fill();
+ctx.fillStyle='#2475a8';ctx.beginPath();ctx.moveTo(-15,-57);ctx.lineTo(-26,-32);ctx.lineTo(-13,-28);ctx.lineTo(-5,-47);ctx.fill();ctx.beginPath();ctx.moveTo(15,-57);ctx.lineTo(27,-35);ctx.lineTo(14,-30);ctx.lineTo(5,-48);ctx.fill();
+ctx.fillStyle='#f2bb91';ctx.beginPath();ctx.arc(0,-72,16,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#17202a';ctx.beginPath();ctx.moveTo(-16,-78);ctx.lineTo(-22,-96);ctx.lineTo(-8,-88);ctx.lineTo(-3,-105);ctx.lineTo(5,-89);ctx.lineTo(18,-101);ctx.lineTo(14,-81);ctx.lineTo(9,-76);ctx.closePath();ctx.fill();
+ctx.fillStyle='#fff';ctx.fillRect(4,-75,7,4);ctx.fillStyle='#1d2532';ctx.fillRect(8,-75,3,4);
+ctx.fillStyle='#f2bb91';ctx.fillRect(-4,-61,8,4);
+ctx.fillStyle='#27323d';ctx.fillRect(-25,-48,11,13);ctx.fillRect(14,-48,11,13);
+if(p.attack>0){ctx.strokeStyle='#fff1a8';ctx.lineWidth=5;ctx.beginPath();ctx.arc(29,-48,27,-.9,.8);ctx.stroke()}
+ctx.restore()}
+function drawEnemy(e,t){if(!e.alive)return;let y=H*.79-4+Math.sin(t*3+e.phase)*3;ctx.save();ctx.translate(e.x-cam,y);ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,2,23,6,0,0,7);ctx.fill();ctx.fillStyle=world===1?'#72d9a0':world===2?'#c96b54':'#8fba74';ctx.beginPath();ctx.ellipse(0,-25,18,23,0,0,7);ctx.fill();ctx.fillStyle='#d8f6bd';ctx.beginPath();ctx.arc(0,-52,14,0,7);ctx.fill();ctx.fillStyle='#253b35';ctx.fillRect(-8,-55,4,4);ctx.fillRect(5,-55,4,4);ctx.fillStyle='#e9f4cf';ctx.fillRect(-20,-34,8,17);ctx.fillRect(12,-34,8,17);ctx.fillStyle='#182b2b';ctx.fillRect(-10,-3,8,5);ctx.fillRect(4,-3,8,5);if(e.hit>0){ctx.globalAlpha=.6;ctx.fillStyle='white';ctx.beginPath();ctx.arc(0,-32,29,0,7);ctx.fill()}ctx.restore();if(e.hp<e.max){let x=e.x-cam;ctx.fillStyle='#311d22';ctx.fillRect(x-20,y-83,40,5);ctx.fillStyle='#ff6464';ctx.fillRect(x-20,y-83,40*Math.max(0,e.hp/e.max),5)}}
+function frame(ts){let t=ts/1000,dt=Math.min(.033,(ts-last)/1000||.016);last=ts;if(started){let move=(hold.left||keys.arrowleft||keys.a?-1:0)+(hold.right||keys.arrowright||keys.d?1:0);p.vx=move*245;if(move)p.dir=move;p.x+=p.vx*dt;p.vy+=900*dt;p.y+=p.vy*dt;let floor=H*.79;if(p.y>=floor){p.y=floor;p.vy=0;p.onGround=true}p.x=Math.max(40,p.x);p.attack=Math.max(0,p.attack-dt);p.blast=Math.max(0,p.blast-dt);p.inv=Math.max(0,p.inv-dt);save.ki=Math.min(100,save.ki+2*dt);for(const e of enemies){e.hit=Math.max(0,e.hit-dt);if(e.alive&&Math.abs(e.x-p.x)<45&&Math.random()<dt*.18){save.hp=Math.max(0,save.hp-4);if(save.hp===0){save.hp=100;p.x=150;say('Bạn đã hồi sinh tại điểm an toàn')} }}for(const o of orbs){o.x+=o.vx*dt;o.life-=dt;for(const e of enemies)if(e.alive&&Math.abs(e.x-o.x)<28){damage(e,55+save.level*5);o.life=0;break}}orbs=orbs.filter(o=>o.life>0&&o.x>0);for(const q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=400*dt;q.life-=dt}particles=particles.filter(q=>q.life>0);cam=Math.max(0,p.x-W*.38);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}updateHud()}
+drawBackground(t);if(started){for(const e of enemies)drawEnemy(e,t);for(const o of orbs){ctx.fillStyle='#b8f6ff';ctx.shadowColor='#5bdfff';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(o.x-cam,o.y,11,0,7);ctx.fill();ctx.shadowBlur=0}for(const q of particles){ctx.globalAlpha=Math.max(0,q.life*3);ctx.fillStyle='#ffe49a';ctx.fillRect(q.x-cam,q.y,4,4)}ctx.globalAlpha=1;hero(p.x-cam,p.y-4,t);ctx.fillStyle='#d5eaf5aa';ctx.font='12px system-ui';ctx.fillText('Khu vực '+(world+1)+' · Đồng cỏ khởi nguyên',18,H-18)}
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);updateHud();
+})();
+</script>
+</body>
+</html>
