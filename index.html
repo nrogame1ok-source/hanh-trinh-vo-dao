@@ -188,7 +188,7 @@ function giveLoot(m){
    else rewards.push('🎒 Túi đầy: '+item.name+' không nhặt được');
   }
   if((m.isSuper&&Math.random()<.65)||(m.isElite&&Math.random()<.3)){const amount=m.isSuper?2:1;starCrystals+=amount;rewards.push('⭐ +'+amount+' Sao pha lê');}
-  if((m.isSuper&&Math.random()<.25)||(m.isElite&&Math.random()<.1)){const gem=createSpl();splInventory.push(gem);rewards.push('💎 '+splText(gem));}
+  if((m.isSuper&&Math.random()<.1)||(m.isElite&&Math.random()<.03)){const gem=createSpl();splInventory.push(gem);rewards.push('💎 '+splText(gem));}
   return rewards;
 }
 
