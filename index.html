@@ -164,8 +164,8 @@ const skillCooldowns=[0,0,0,0],skillCooldownMax=[3.5,8,20,12];let punchCooldown=
 const skillButtons=[...document.querySelectorAll('.skill-slot')];skillButtons.forEach(b=>{const el=document.createElement('span');el.className='cooldown-mask';b.appendChild(el)});
 const punchButton=document.querySelector('.punch'),punchCooldownLabel=punchButton.querySelector('.punch-cooldown');
  const autoFarmBtn=document.getElementById('autoFarmBtn');let autoFarm=false,autoFarmAnchor=null;
- autoFarmBtn.addEventListener('click',()=>{autoFarm=!autoFarm;autoFarmAnchor=autoFarm?{x:player.x,y:player.y}:null;autoFarmBtn.classList.toggle('active',autoFarm);autoFarmBtn.textContent=autoFarm?'AUTO ON':'AUTO';status.textContent=autoFarm?'Auto farm bật: tự tìm quái, áp sát, chưởng KI và hồi phục':'Đã tắt Auto farm';});
- function getAutoTarget(){let target=null,best=Infinity;if(!autoFarm||!autoFarmAnchor)return null;for(const m of monsters){if(!m.alive)continue;const fromAnchor=Math.hypot(m.x-autoFarmAnchor.x,m.y-autoFarmAnchor.y);if(fromAnchor>285)continue;const d=distance(player,m);if(d<best){best=d;target=m}}return target;}
+ autoFarmBtn.addEventListener('click',()=>{autoFarm=!autoFarm;autoFarmAnchor=autoFarm?{x:player.x,y:player.y}:null;autoFarmBtn.classList.toggle('active',autoFarm);autoFarmBtn.textContent=autoFarm?'AUTO ON':'AUTO';status.textContent=autoFarm?'AUTO: Đang quét quái quanh vị trí hiện tại...':'Đã tắt Auto farm';});
+ function getAutoTarget(){let target=null,best=Infinity;if(!autoFarm||!autoFarmAnchor)return null;for(const m of monsters){if(!m.alive||m.worldBoss)continue;const fromAnchor=Math.hypot(m.x-autoFarmAnchor.x,m.y-autoFarmAnchor.y);if(fromAnchor>760)continue;const d=distance(player,m);if(d<best){best=d;target=m}}return target;}
 const monsters=[];
 const damageTexts=[];
 const monsterTypes={
@@ -313,7 +313,7 @@ function update(dt){
   if(d<34&&homeDistance<m.leash+5){m.attack-=dt;if(m.attack<=0){const rawDamage=monsterTypes[m.type].damage;const reducedDamage=Math.max(0.1,Math.round((rawDamage*(1-Math.min(40,equipmentArmor)/100)-equipmentFlatArmor)*100)/100);const taken=Math.min(hero.hp,reducedDamage);hero.hp=Math.max(0,hero.hp-taken);popDamage(player.x,player.y-28,taken,'#ff7777');m.attack=1.2;updateHud();if(hero.hp<=0){hero.hp=hero.maxHp;player.x=world.w/2;player.y=world.h/2;status.textContent='Bạn đã được đưa về làng để hồi sức';updateHud()}}}
  }
  if(hero.ki<hero.maxKi)hero.ki=Math.min(hero.maxKi,hero.ki+2*dt);
- if(n>.08)status.textContent='Đang di chuyển';
+ if(autoFarm){if(autoTarget)status.textContent='AUTO: Đang farm '+monsterTypes[autoTarget.type].name;else status.textContent='AUTO: Không thấy quái trong bãi, hãy bật AUTO gần bãi quái';}else if(n>.08)status.textContent='Đang di chuyển';
  if(nearElder)status.textContent='Đã đến gần Sư phụ';
  if(nearScout)status.textContent='Đã đến gần Bò Mộng';
  updateHud();
