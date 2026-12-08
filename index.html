@@ -229,7 +229,7 @@ const monsterTypes={
 function addMonster(type,x,y){const d=monsterTypes[type];const m={type,x,y,homeX:x,homeY:y,leash:115,hp:d.hp,maxHp:d.hp,alive:true,respawn:0,hit:0,attack:0};monsters.push(m);return m}
 function spawnCamp(type,zone,spots){for(const [dx,y] of spots)addMonster(type,zone*1000+dx,y);}
 spawnCamp('wolf',0,[[500,650],[650,820],[760,600],[820,900],[560,1030],[900,760]]);
-spawnCamp('sand',1,[[180,520],[330,760],[500,600],[680,900],[820,650],[900,1050]]);
+spawnCamp('sand',1,[[180,520],[330,760],[500,600],[680,900],[820,650],[900,1050],[250,1120],[750,350]]);
 spawnCamp('bandit',2,[[160,400],[320,620],[500,850],[690,500],[820,950],[900,700]]);
 spawnCamp('scorpion',3,[[150,500],[300,760],[480,600],[650,950],[820,700],[900,1080]]);
 spawnCamp('golem',4,[[150,650],[320,450],[500,850],[670,600],[820,980],[900,760]]);
@@ -327,7 +327,7 @@ skillButtons[2].addEventListener('click',()=>{if(skillCooldowns[2]>0)return;if(s
 skillButtons[3].addEventListener('click',()=>{if(skillCooldowns[3]>0)return;if(selectedPlanet==='xayda'){const lv=xaydaSkillLevel(3);if(hero.ki<40){status.textContent='Không đủ KI!';return}hero.ki-=40;apeForm=true;transformTime=60+2*(lv-1);refreshEquipmentStats();skillCooldowns[3]=120;playAction('transform',.9);updateHud();status.textContent='HÓA KHỈ! HP/KI +'+(100+10*(lv-1))+'%, SD +'+(30+5*(lv-1))+'%, chí mạng 100% trong '+transformTime+' giây';return}if(hero.ki>=30){hero.ki-=30;skillCooldowns[3]=12;playAction('ultimate',.8);for(const m of monsters)if(m.alive&&distance(player,m)<125)hitMonster(m,Math.round((65+equipmentDamage)*(transformTime>0?1.5:1)));updateHud();status.textContent='Tuyệt kỹ bùng nổ!'}else status.textContent='Không đủ KI'});
 function update(dt){
  saveClock+=dt;if(saveClock>=2){saveClock=0;saveGame();}
- if(mainChapter>=8&&selectedPlanet&&!worldBossSpawned&&!worldBossDefeated){const type='worldboss_'+selectedPlanet;worldBoss=addMonster(type,world.w-230,world.h-210);worldBoss.worldBoss=true;worldBoss.leash=260;worldBossSpawned=true;status.textContent='BOSS THẾ GIỚI XUẤT HIỆN: '+monsterTypes[type].name+'!';}
+ if(mainChapter>=8&&selectedPlanet&&!worldBossSpawned&&!worldBossDefeated){const type='worldboss_'+selectedPlanet;worldBoss=addMonster(type,Math.min(world.w-230,(mainChapter-1)*1000+820),world.h-210);worldBoss.worldBoss=true;worldBoss.leash=260;worldBossSpawned=true;status.textContent='BOSS THẾ GIỚI XUẤT HIỆN: '+monsterTypes[type].name+'!';}
  if(worldBossSpawned&&worldBoss){const bd=monsterTypes[worldBoss.type];worldBossBar.style.display='block';if(worldBossDefeated){worldBossName.textContent='⏳ '+bd.name+' ĐANG HỒI SINH';worldBossFill.style.width='0%';worldBossHp.textContent='Trở lại sau: '+Math.ceil(worldBoss.respawn)+' giây';}else{worldBossName.textContent='⚠ BOSS THẾ GIỚI: '+bd.name;worldBossFill.style.width=Math.max(0,worldBoss.hp/worldBoss.maxHp*100)+'%';worldBossHp.textContent=Math.max(0,Math.ceil(worldBoss.hp))+' / '+worldBoss.maxHp+' HP';}}else worldBossBar.style.display='none';
  let x=input.x,y=input.y;const autoTarget=getAutoTarget();if(autoTarget){const dx=autoTarget.x-player.x,dy=autoTarget.y-player.y,ad=Math.hypot(dx,dy)||1;const preferredRange=hero.ki>=10&&skillCooldowns[0]<=0?145:58;if(ad>preferredRange){x=dx/ad;y=dy/ad;}else{x=0;y=0;}}
  if(keys.has('arrowleft')||keys.has('a'))x-=1;
