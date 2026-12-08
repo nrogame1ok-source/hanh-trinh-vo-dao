@@ -91,7 +91,9 @@ const itemCatalog=[
 const inventory=[],equipped={weapon:null,armor:null,gloves:null,boots:null,radar:null};let starCrystals=0;const MAX_STARS=7;
 const inventoryPanel=document.getElementById('inventoryPanel'),bagGrid=document.getElementById('bagGrid'),equipmentGrid=document.getElementById('equipmentGrid'),inventoryStats=document.getElementById('inventoryStats');
 let equipmentDamage=0,equipmentArmor=0,equipmentFlatArmor=0,equipmentLifeSteal=0,equipmentKiSteal=0,equipmentPotential=0,equipmentGold=0,equipmentDamagePct=0,equipmentHpPct=0;
-const MAX_SPL_SOCKETS=3;let splInventory=[],selectedSplIndex=-1;
+const MAX_SPL_SOCKETS=7;let splInventory=[],selectedSplIndex=-1;
+const DROP_SPL_RATES=[30,22,16,12,8,6,4,2];
+function rollDropSplCount(){let n=Math.random()*100;for(let i=0;i<DROP_SPL_RATES.length;i++){n-=DROP_SPL_RATES[i];if(n<0)return i;}return 0;}
 const splTypes=[{id:'life',name:'SPL Hút Máu',icon:'🩸',min:1,max:5,unit:'%'},{id:'ki',name:'SPL Hút KI',icon:'🔵',min:1,max:5,unit:'%'},{id:'potential',name:'SPL SMTN',icon:'✨',min:1,max:5,unit:'%'},{id:'gold',name:'SPL Vàng',icon:'🪙',min:5,max:10,unit:'%'},{id:'damage',name:'SPL Sát Thương',icon:'⚔️',value:3,unit:'%'},{id:'hp',name:'SPL HP',icon:'❤️',value:5,unit:'%'}];
 function createSpl(){const t=splTypes[Math.floor(Math.random()*splTypes.length)];return {...t,roll:t.value??(Math.random()*(t.max-t.min)+t.min),value:t.value??null};}
 function splText(g){return g.name+' +'+(g.value??g.roll).toFixed(1)+g.unit;}
@@ -125,8 +127,9 @@ function giveLoot(m){
  const chance=m.isSuper?1:m.isElite?.72:.12;
  if(Math.random()>chance)return;
  const pool=itemCatalog.filter(item=>m.isSuper?item.rarity==='Hiếm':m.isElite?true:item.rarity==='Thường');
- const item={...pool[Math.floor(Math.random()*pool.length)],stars:0,spl:[]};
- if(inventory.length<24){inventory.push(item);status.textContent=(m.isSuper?'SIÊU QUÁI RƠI ĐỒ HIẾM: ':m.isElite?'TINH ANH RƠI ĐỒ: ':'Nhặt được: ')+item.name;}
+ const splCount=rollDropSplCount();
+  const item={...pool[Math.floor(Math.random()*pool.length)],stars:0,spl:Array.from({length:splCount},()=>createSpl())};
+ if(inventory.length<24){inventory.push(item);status.textContent=(m.isSuper?'SIÊU QUÁI RƠI ĐỒ HIẾM: ':m.isElite?'TINH ANH RƠI ĐỒ: ':'Nhặt được: ')+item.name+' · '+splCount+' SPL gắn sẵn!';}
  else status.textContent='Túi đồ đầy! Bỏ trống ô để nhặt '+item.name;
  if((m.isSuper&&Math.random()<.65)||(m.isElite&&Math.random()<.3)){const amount=m.isSuper?2:1;starCrystals+=amount;status.textContent='Nhận được ⭐ '+amount+' Sao pha lê! Tổng: '+starCrystals;}
  if((m.isSuper&&Math.random()<.6)||(m.isElite&&Math.random()<.3)){const gem=createSpl();splInventory.push(gem);status.textContent='Nhặt được '+gem.icon+' '+splText(gem)+'! Mở hành trang để khảm.';}
