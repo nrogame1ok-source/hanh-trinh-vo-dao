@@ -407,6 +407,11 @@ function update(dt){
  updateHud();
 }
 function drawBar(x,y,w,h,pct,color){ctx.fillStyle='#101827';ctx.fillRect(x,y,w,h);ctx.fillStyle=color;ctx.fillRect(x+1,y+1,(w-2)*Math.max(0,pct),h-2);ctx.strokeStyle='#e8dfc7';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h)}
+function drawStickHero(moving,runBob){
+ const run=moving?Math.sin(walkTime*1.15):0,armSwing=moving?run*.62:0,legSwing=moving?run*.72:0;
+ const punching=playerAction==='punch',casting=playerAction==='ki'||playerAction==='ultimate';
+ drawStickHero(moving,runBob);
+}
 function draw(){
  const camX=Math.max(0,Math.min(world.w-vw,player.x-vw/2)),camY=Math.max(0,Math.min(world.h-vh,player.y-vh/2));
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
