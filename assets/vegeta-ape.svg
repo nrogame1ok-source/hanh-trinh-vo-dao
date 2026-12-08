@@ -1,42 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="180" height="190" viewBox="0 0 90 95" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="240" viewBox="0 0 110 120">
 <defs>
- <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#c47a42"/><stop offset="1" stop-color="#75402a"/></linearGradient>
- <linearGradient id="belly" x2="0" y2="1"><stop stop-color="#e7bd91"/><stop offset="1" stop-color="#b77b58"/></linearGradient>
+ <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0a05d"/><stop offset=".42" stop-color="#a65d35"/><stop offset="1" stop-color="#542b22"/></linearGradient>
+ <linearGradient id="furHi" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0b879"/><stop offset="1" stop-color="#9a512f"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e8bd98"/><stop offset="1" stop-color="#a9684e"/></linearGradient>
+ <linearGradient id="armor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#dce4ef"/><stop offset="1" stop-color="#7f91a8"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a9"/><stop offset=".55" stop-color="#e4ad45"/><stop offset="1" stop-color="#8b4c20"/></linearGradient>
+ <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39313b"/><stop offset=".5" stop-color="#11121a"/><stop offset="1" stop-color="#05070d"/></linearGradient>
 </defs>
-<!-- tail -->
-<path d="M59 67h10v5h8v-5h5v-8h-5v-5h-8v5h-5v6h-5z" fill="#75402a"/>
-<path d="M70 62h8v5h-8z" fill="#c47a42"/>
-<!-- feet and legs -->
-<path d="M26 69h15v12h-5v6H20v-5h6zM51 69h15v12h6v6H55v-5h-4z" fill="#75402a"/>
-<path d="M19 82h18v6H17v-3zM55 82h18v6H53v-3z" fill="#dfb18a"/>
-<!-- body -->
-<path d="M23 39h44v8h7v22H64v7H27v-7h-9V48h5z" fill="url(#fur)" stroke="#38221c" stroke-width="2"/>
-<path d="M29 48h32v6h5v16H56v4H34v-4h-8V54h3z" fill="#b66d3c"/>
-<path d="M35 51h20v5h5v13H55v4H35v-4h-5V56h5z" fill="url(#belly)"/>
-<path d="M43 54h5v17h-5z" fill="#9c6248"/>
+<!-- tail behind body -->
+<path d="M70 91 Q101 105 101 83 Q101 70 89 72 Q81 74 87 82" fill="none" stroke="#48251e" stroke-width="10" stroke-linecap="round"/>
+<path d="M70 91 Q98 101 97 84 Q97 77 89 77" fill="none" stroke="#b96e3d" stroke-width="5.5" stroke-linecap="round"/>
+<!-- legs -->
+<path d="M34 83 Q28 93 31 105 L25 112 Q22 117 31 118 L48 117 Q53 114 46 108 L49 91Z" fill="url(#fur)" stroke="#48271f" stroke-width="2.8"/>
+<path d="M64 84 Q73 94 70 105 L78 112 Q82 117 72 118 L56 117 Q51 114 58 108 L53 91Z" fill="url(#fur)" stroke="#48271f" stroke-width="2.8"/>
+<path d="M24 109 Q35 105 48 111 L49 117 Q35 121 23 116Z M57 111 Q71 105 81 109 L83 116 Q69 121 56 117Z" fill="#dce3ec" stroke="#354052" stroke-width="2"/>
+<path d="M28 112h17 M61 112h17" stroke="#8b9bad" stroke-width="1.5"/>
+<!-- massive torso -->
+<path d="M28 49 Q17 53 17 73 Q17 94 36 99 Q54 105 75 98 Q94 91 93 71 Q92 53 79 49 Q55 39 28 49Z" fill="url(#fur)" stroke="#48271f" stroke-width="3.5"/>
 <!-- arms -->
-<path d="M21 43h-8v8h-4v17h8v5h8v-8h5V51h-5v-8zM67 43h8v8h4v17h-8v5h-8v-8h-5V51h5v-8z" fill="#99552f" stroke="#38221c" stroke-width="2"/>
-<path d="M10 63h8v7h-8zM72 63h8v7h-8z" fill="#d99b68"/>
-<!-- head silhouette -->
-<path d="M24 26h6v-8h8v-5h14v5h8v8h7v20h-5v8H29v-8h-5z" fill="url(#fur)" stroke="#38221c" stroke-width="2"/>
+<path d="M25 53 Q12 48 8 63 Q4 78 15 91 Q21 97 29 89 L36 68Z" fill="url(#fur)" stroke="#48271f" stroke-width="3"/>
+<path d="M82 53 Q96 48 101 63 Q105 78 94 91 Q88 97 80 89 L73 68Z" fill="url(#fur)" stroke="#48271f" stroke-width="3"/>
+<path d="M9 82 Q2 87 8 96 Q14 103 25 94 L29 86 L19 80Z M101 82 Q108 87 102 96 Q96 103 85 94 L81 86 L91 80Z" fill="#8c4b30" stroke="#48271f" stroke-width="2.5"/>
+<path d="M8 91l9 4 M102 91l-9 4" stroke="#e6a36a" stroke-width="2.5" stroke-linecap="round"/>
+<!-- chest fur and armor -->
+<path d="M31 57 Q54 47 78 57 L74 81 Q54 92 34 81Z" fill="#b76d3f" opacity=".9"/>
+<path d="M35 58 Q54 51 74 58 L70 79 Q54 88 39 79Z" fill="url(#armor)" stroke="#354052" stroke-width="2.5"/>
+<path d="M35 59 Q25 52 21 61 L31 76 L40 69Z M74 59 Q84 52 89 61 L78 76 L69 69Z" fill="url(#gold)" stroke="#6d451f" stroke-width="2.5"/>
+<path d="M43 61 Q54 57 66 61 L64 77 Q54 83 45 77Z" fill="#f8fafc" stroke="#a6b5c8" stroke-width="1.5"/>
+<path d="M39 83 Q54 91 70 83 L66 94 Q54 100 43 94Z" fill="url(#gold)" stroke="#6d451f" stroke-width="2"/>
+<path d="M49 87l5 3 6-3" fill="none" stroke="#fff0b3" stroke-width="2"/>
+<!-- neck -->
+<path d="M42 42 L42 57 Q54 66 68 57 L67 41Z" fill="#75412c" stroke="#48271f" stroke-width="2.5"/>
+<!-- head outer -->
+<path d="M25 29 Q20 13 35 7 Q44 1 54 6 Q69 0 81 12 Q92 22 84 42 Q78 57 55 59 Q31 57 24 43Z" fill="url(#fur)" stroke="#48271f" stroke-width="3.5"/>
 <!-- ears -->
-<path d="M20 29h7v13h-7zM64 29h7v13h-7z" fill="#8b4b2d" stroke="#38221c" stroke-width="2"/>
-<path d="M22 32h3v7h-3zM66 32h3v7h-3z" fill="#d58c68"/>
-<!-- hair spikes -->
-<path d="M24 27h-5v-8h7v-8h7v7h5V7h8v7h5V8h8v9h7v8h-7v-4h-7v5h-7v-5h-7v5h-7v-4h-7z" fill="#17151b" stroke="#08090d" stroke-width="1.5"/>
-<path d="M29 17h5v5h-5zM43 12h4v5h-4zM57 14h5v5h-5z" fill="#48404a"/>
+<path d="M27 28 Q10 18 10 34 Q11 49 29 46Z M82 28 Q99 18 100 34 Q99 49 80 46Z" fill="#98522f" stroke="#48271f" stroke-width="3"/>
+<path d="M17 33q5-7 10 3l-7 5z M93 33q-5-7-10 3l7 5z" fill="#e0a080"/>
 <!-- face mask -->
-<path d="M29 31h32v14h-5v6H34v-6h-5z" fill="url(#belly)" stroke="#553326" stroke-width="1.5"/>
-<!-- brows and eyes -->
-<path d="M29 32h12v4H29zM49 32h12v4H49z" fill="#25191a"/>
-<path d="M31 36h10v5H31zM49 36h10v5H49z" fill="#f2e6d1"/>
-<path d="M34 36h5v5h-5zM52 36h5v5h-5z" fill="#d92e2b"/>
-<path d="M36 36h2v5h-2zM54 36h2v5h-2z" fill="#15121a"/>
-<!-- muzzle, nose, mouth and fangs -->
-<path d="M39 40h10v5h-10z" fill="#a76b51"/>
-<path d="M36 45h17v5H36z" fill="#44251f"/>
-<path d="M37 45h4v4h-4zM49 45h4v4h-4z" fill="#fff1d9"/>
-<path d="M42 44h5v2h-5z" fill="#241719"/>
-<!-- fur highlights -->
-<path d="M25 45h4v7h-4zM61 45h4v7h-4zM30 57h4v5h-4zM57 57h4v5h-4z" fill="#d38a4c"/>
+<path d="M34 30 Q54 20 76 30 Q85 39 77 50 Q67 60 54 59 Q39 59 31 49 Q26 39 34 30Z" fill="url(#skin)" stroke="#623b2c" stroke-width="2.2"/>
+<!-- brow ridge -->
+<path d="M31 32 Q42 24 52 31 L53 37 Q42 33 33 39Z M57 31 Q69 24 80 32 L78 39 Q67 33 57 37Z" fill="#3b241f"/>
+<!-- eyes -->
+<path d="M34 38 Q43 32 51 38 L49 44 Q42 47 35 43Z M59 38 Q68 32 77 38 L76 43 Q68 47 61 44Z" fill="#fff0d8" stroke="#492b25" stroke-width="1.5"/>
+<path d="M38 38h10l-2 6h-7z M63 38h10l-2 6h-7z" fill="#e43a2e"/>
+<ellipse cx="43" cy="41" rx="2" ry="3" fill="#17131a"/><ellipse cx="68" cy="41" rx="2" ry="3" fill="#17131a"/>
+<!-- broad gorilla muzzle -->
+<path d="M39 43 Q54 37 70 43 Q78 49 70 55 Q54 64 39 55 Q31 49 39 43Z" fill="#d6a17d" stroke="#704332" stroke-width="2"/>
+<path d="M45 46 Q54 42 63 46 L61 51 Q54 54 47 51Z" fill="#59342c"/>
+<ellipse cx="54" cy="48" rx="7" ry="3" fill="#30201e"/>
+<path d="M38 53 Q54 61 71 53 Q68 63 54 64 Q41 62 38 53Z" fill="#40221f"/>
+<path d="M40 53l5 8 4-6 M68 53l-5 8-4-6" fill="#fff5e6" stroke="#754b3d" stroke-width="1"/>
+<!-- hair crown and swept spikes -->
+<path d="M23 31 L16 17 L30 21 L29 6 L42 17 L49 1 L57 16 L72 5 L70 21 L91 14 L80 31 L70 27 L63 34 L54 25 L45 34 L36 27Z" fill="url(#hair)" stroke="#08090e" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M29 19l-5-8 M43 16l4-10 M58 15l11-8 M75 22l10-5" stroke="#655766" stroke-width="2" stroke-linecap="round"/>
+<!-- fur tufts and muscle highlights -->
+<path d="M23 61l-5 8 8-2 M87 61l5 8-8-2 M31 87l-3 6 8-3 M77 87l3 6-8-3" fill="#e0a05d"/>
 </svg>
