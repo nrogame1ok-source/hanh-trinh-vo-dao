@@ -31,6 +31,7 @@
 'use strict';
 const vegetaSprite=new Image();vegetaSprite.src='assets/vegeta.svg?v=2';
 const apeSprite=new Image();apeSprite.src='assets/vegeta-ape.svg?v=6';
+const ssj2Sprite=new Image();ssj2Sprite.src='assets/vegeta-ssj2.svg?v=1';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const pad=document.getElementById('joystick'),knob=document.getElementById('knob');
 const status=document.getElementById('status');
@@ -431,12 +432,11 @@ function draw(){
   ctx.translate(apeLunge,-apeBob-apeLift);ctx.rotate(apeTilt);
   ctx.scale((facingX<0?-1:1)*apeStretchX,apeStretchY);
   if(apeSprite.complete&&apeSprite.naturalWidth)ctx.drawImage(apeSprite,-41,-59,82,88);
- }else if(vegetaSprite.complete&&vegetaSprite.naturalWidth){
-  if(ssj2Form){ctx.shadowColor='#ffd83d';ctx.shadowBlur=25;ctx.globalAlpha=.28;ctx.fillStyle='#ffe76a';ctx.beginPath();ctx.ellipse(0,-18,34,47,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.shadowBlur=0;}
+ }else if((ssj2Form?ssj2Sprite:vegetaSprite).complete&&(ssj2Form?ssj2Sprite:vegetaSprite).naturalWidth){
   const actionScale=playerAction==='punch'?1.07:playerAction==='ki'||playerAction==='ultimate'?1.04:1;
   ctx.scale((facingX<0?-1:1)*actionScale,actionScale);
   if(playerAction==='punch')ctx.translate(2*Math.sin((.28-actionTime)/.28*Math.PI),0);
-  ctx.drawImage(vegetaSprite,-34,-52,68,90);
+  ctx.drawImage(ssj2Form?ssj2Sprite:vegetaSprite,-34,-52,68,90);
  }else{
   ctx.fillStyle='#142033';ctx.fillRect(-10,-4,20,22);ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(0,-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#292b37';ctx.beginPath();ctx.moveTo(-8,-16);ctx.lineTo(-11,-25);ctx.lineTo(-4,-21);ctx.lineTo(0,-29);ctx.lineTo(3,-21);ctx.lineTo(9,-25);ctx.lineTo(8,-14);ctx.closePath();ctx.fill();
  }
