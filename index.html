@@ -166,21 +166,21 @@ const punchButton=document.querySelector('.punch'),punchCooldownLabel=punchButto
 const monsters=[];
 const damageTexts=[];
 const monsterTypes={
- wolf:{name:'Mộc nhân',emoji:'🪵',hp:35,damage:4,exp:15,color:'#a9b3bc'},
- sand:{name:'Quái vật 200 HP',emoji:'👾',hp:55,damage:6,exp:22,color:'#c7a35c'},
- boss:{name:'Tàu Pảy Pảy',emoji:'🤖',hp:260,damage:12,exp:120,color:'#9e5c50'},
- bandit:{name:'Quái bay giữ Sao Băng',emoji:'🦇',hp:85,damage:8,exp:32,color:'#9e5c50'},
- scorpion:{name:'Quái Mẹ',emoji:'🦂',hp:110,damage:10,exp:40,color:'#b58a48'},
- golem:{name:'Quái Bay',emoji:'🪽',hp:150,damage:12,exp:52,color:'#8d969b'},
- ghost:{name:'Quái vật 3000 HP',emoji:'👹',hp:175,damage:14,exp:65,color:'#8fc7d9'},
- serpent:{name:'Akkuman',emoji:'😈',hp:210,damage:16,exp:78,color:'#6f9d58'},
- dark:{name:'Tambourine',emoji:'👹',hp:245,damage:18,exp:92,color:'#655b86'},
- phoenix:{name:'Drum',emoji:'👺',hp:280,damage:20,exp:110,color:'#d77c42'},
- dragon:{name:'Trung Úy Trắng',emoji:'🪖',hp:420,damage:25,exp:180,color:'#6f526d'},
- worldboss_earth:{name:'Đại Ma Vương Piccolo',emoji:'👿',hp:2400,damage:34,exp:1000,color:'#70b85b'},
- worldboss_namek:{name:'Frieza',emoji:'👾',hp:2800,damage:38,exp:1200,color:'#c68bdc'},
- worldboss_xayda:{name:'Vegeta',emoji:'🦹',hp:2600,damage:36,exp:1100,color:'#5c9bd7'},
- tournament:{name:'Đối thủ võ đài',emoji:'🥋',hp:190,damage:16,exp:80,color:'#c7a35c'}
+ wolf:{name:'Mộc nhân',emoji:'🪵',hp:90,damage:7,exp:15,color:'#a9b3bc'},
+ sand:{name:'Quái vật 200 HP',emoji:'👾',hp:140,damage:10,exp:22,color:'#c7a35c'},
+ boss:{name:'Tàu Pảy Pảy',emoji:'🤖',hp:650,damage:20,exp:120,color:'#9e5c50'},
+ bandit:{name:'Quái bay giữ Sao Băng',emoji:'🦇',hp:210,damage:14,exp:32,color:'#9e5c50'},
+ scorpion:{name:'Quái Mẹ',emoji:'🦂',hp:275,damage:17,exp:40,color:'#b58a48'},
+ golem:{name:'Quái Bay',emoji:'🪽',hp:375,damage:20,exp:52,color:'#8d969b'},
+ ghost:{name:'Quái vật 3000 HP',emoji:'👹',hp:440,damage:24,exp:65,color:'#8fc7d9'},
+ serpent:{name:'Akkuman',emoji:'😈',hp:525,damage:27,exp:78,color:'#6f9d58'},
+ dark:{name:'Tambourine',emoji:'👹',hp:610,damage:31,exp:92,color:'#655b86'},
+ phoenix:{name:'Drum',emoji:'👺',hp:700,damage:34,exp:110,color:'#d77c42'},
+ dragon:{name:'Trung Úy Trắng',emoji:'🪖',hp:1050,damage:42,exp:180,color:'#6f526d'},
+ worldboss_earth:{name:'Đại Ma Vương Piccolo',emoji:'👿',hp:6000,damage:52,exp:1000,color:'#70b85b'},
+ worldboss_namek:{name:'Frieza',emoji:'👾',hp:7000,damage:58,exp:1200,color:'#c68bdc'},
+ worldboss_xayda:{name:'Vegeta',emoji:'🦹',hp:6500,damage:55,exp:1100,color:'#5c9bd7'},
+ tournament:{name:'Đối thủ võ đài',emoji:'🥋',hp:475,damage:27,exp:80,color:'#c7a35c'}
 };
 function addMonster(type,x,y){const d=monsterTypes[type];const m={type,x,y,homeX:x,homeY:y,leash:115,hp:d.hp,maxHp:d.hp,alive:true,respawn:0,hit:0,attack:0};monsters.push(m);return m}
 for(let i=0;i<7;i++)addMonster('wolf',world.w/2-210+(i%4)*105,world.h/2+90+Math.floor(i/4)*100);
