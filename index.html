@@ -47,13 +47,14 @@ let selectedPlanet=null,planetTheme=planetProfiles.earth;
 let worldBoss=null,worldBossSpawned=false,worldBossDefeated=false;
 function choosePlanet(id){
  const profile=planetProfiles[id];if(!profile)return;
+ if(selectedPlanet&&selectedPlanet!==id){status.textContent='Bạn đã khóa hành tinh '+(selectedPlanet==='earth'?'Trái Đất':selectedPlanet==='namek'?'Namek':'Xayda')+'.';return;}
  selectedPlanet=id;planetTheme=profile;heroName.textContent=profile.name;renderXaydaSkills();const skillNames=id==='xayda'?['Đấm Galick','Đạn Ki Atomic','Tái tạo','Hóa khỉ']:['Chưởng KI','Tái tạo','Biến hình','Tuyệt kỹ'];document.querySelectorAll('.skill-slot').forEach((b,i)=>{const label=b.querySelector('b');if(label)label.textContent=skillNames[i]});
  try{localStorage.setItem('htvd_planet',id)}catch(e){}
- planetSelect.style.display='none';planetSelect.classList.add('is-hidden');planetSelect.setAttribute('aria-hidden','true');saveGame();status.textContent='Đã chọn '+(id==='earth'?'Trái Đất':id==='namek'?'Namek':'Xayda')+'. Bắt đầu hành trình!';
+ planetSelect.classList.add('is-hidden');planetSelect.style.display='none';planetSelect.setAttribute('aria-hidden','true');saveGame();status.textContent='Đã khóa hành tinh '+(id==='earth'?'Trái Đất':id==='namek'?'Namek':'Xayda')+'. Chúc bạn chơi vui!';
 }
-document.querySelectorAll('#planetSelect .planet-choice[data-planet]').forEach(button=>{button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();choosePlanet(button.dataset.planet);});});
+document.querySelectorAll('#planetSelect .planet-choice[data-planet]').forEach(button=>{button.onclick=e=>{e.preventDefault();e.stopPropagation();choosePlanet(button.dataset.planet);};});
 planetMenuBtn.addEventListener('click',openCharacterInfo);
-// Luôn hiển thị màn hình chọn hành tinh khi mở game.
+// Hành tinh đã chọn được lưu trong trình duyệt và không hỏi lại khi tải game.
 
 let vw=innerWidth,vh=innerHeight,dpr=1,last=0;
 const world={w:10000,h:1500};
@@ -443,7 +444,11 @@ function draw(){
 }
 // Dọn số sát thương theo thời gian thực, độc lập tốc độ khung hình
 function updateDamageTexts(dt){tickClock+=dt;for(let i=damageTexts.length-1;i>=0;i--){const fx=damageTexts[i];fx.life-=dt;fx.y+=fx.vy*dt;if(fx.life<=0)damageTexts.splice(i,1)}for(let i=kiBlastEffects.length-1;i>=0;i--){const b=kiBlastEffects[i];if(b.delay>0)b.delay=Math.max(0,b.delay-dt);else b.life-=dt;if(b.life<=0)kiBlastEffects.splice(i,1)}}
-loadGame();positionMissionNpcs();updateHud();
+loadGame();
+try{const savedPlanet=localStorage.getItem('htvd_planet');if(!selectedPlanet&&planetProfiles[savedPlanet])selectedPlanet=savedPlanet;}catch(e){}
+if(selectedPlanet&&planetProfiles[selectedPlanet])choosePlanet(selectedPlanet);
+else{planetSelect.classList.remove('is-hidden');planetSelect.style.display='flex';planetSelect.setAttribute('aria-hidden','false');}
+positionMissionNpcs();updateHud();
 let saveClock=0;
 function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);updateDamageTexts(dt);draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
