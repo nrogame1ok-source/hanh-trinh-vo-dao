@@ -91,7 +91,8 @@ const itemCatalog=[
 const inventory=[],equipped={weapon:null,armor:null,gloves:null,boots:null,radar:null};let starCrystals=0;const MAX_STARS=7;
 const inventoryPanel=document.getElementById('inventoryPanel'),bagGrid=document.getElementById('bagGrid'),equipmentGrid=document.getElementById('equipmentGrid'),inventoryStats=document.getElementById('inventoryStats');
 let equipmentDamage=0,equipmentArmor=0,equipmentFlatArmor=0,equipmentLifeSteal=0,equipmentKiSteal=0,equipmentPotential=0,equipmentGold=0,equipmentDamagePct=0,equipmentHpPct=0;
-const MAX_SPL_SOCKETS=3;let splInventory=[],selectedSplIndex=-1;\nconst splTypes=[{id:'life',name:'SPL Hút Máu',icon:'🩸',min:1,max:5,unit:'%'},{id:'ki',name:'SPL Hút KI',icon:'🔵',min:1,max:5,unit:'%'},{id:'potential',name:'SPL SMTN',icon:'✨',min:1,max:5,unit:'%'},{id:'gold',name:'SPL Vàng',icon:'🪙',min:5,max:10,unit:'%'},{id:'damage',name:'SPL Sát Thương',icon:'⚔️',value:3,unit:'%'},{id:'hp',name:'SPL HP',icon:'❤️',value:5,unit:'%'}];
+const MAX_SPL_SOCKETS=3;let splInventory=[],selectedSplIndex=-1;
+const splTypes=[{id:'life',name:'SPL Hút Máu',icon:'🩸',min:1,max:5,unit:'%'},{id:'ki',name:'SPL Hút KI',icon:'🔵',min:1,max:5,unit:'%'},{id:'potential',name:'SPL SMTN',icon:'✨',min:1,max:5,unit:'%'},{id:'gold',name:'SPL Vàng',icon:'🪙',min:5,max:10,unit:'%'},{id:'damage',name:'SPL Sát Thương',icon:'⚔️',value:3,unit:'%'},{id:'hp',name:'SPL HP',icon:'❤️',value:5,unit:'%'}];
 function createSpl(){const t=splTypes[Math.floor(Math.random()*splTypes.length)];return {...t,roll:t.value??(Math.random()*(t.max-t.min)+t.min),value:t.value??null};}
 function splText(g){return g.name+' +'+(g.value??g.roll).toFixed(1)+g.unit;}
 function refreshEquipmentStats(){
