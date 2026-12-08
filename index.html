@@ -45,7 +45,7 @@ function choosePlanet(id){
  try{localStorage.setItem('htvd_planet',id)}catch(e){}
  planetSelect.style.display='none';status.textContent='Đã chọn '+(id==='earth'?'Trái Đất':id==='namek'?'Namek':'Xayda')+'. Bắt đầu hành trình!';
 }
-document.querySelectorAll('.planet-choice').forEach(b=>b.addEventListener('click',()=>choosePlanet(b.dataset.planet)));
+document.querySelectorAll('.planet-choice').forEach(b=>{const pick=e=>{if(e){e.preventDefault();e.stopPropagation()}choosePlanet(b.dataset.planet)};b.addEventListener('pointerdown',pick);b.addEventListener('click',pick);});
 planetMenuBtn.addEventListener('click',()=>{showDialog('Thông tin nhân vật',heroName.textContent+'\\nCấp độ: '+hero.level+'\\nHP: '+Math.ceil(hero.hp)+'/'+hero.maxHp+'\\nKI: '+Math.floor(hero.ki)+'/'+hero.maxKi+'\\nEXP: '+hero.exp+'/'+hero.next+'\\nVàng: '+hero.coins,null)});
 // Luôn hiển thị màn hình chọn hành tinh khi mở game.
 
