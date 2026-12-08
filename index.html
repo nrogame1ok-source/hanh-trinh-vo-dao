@@ -408,63 +408,51 @@ function update(dt){
 }
 function drawBar(x,y,w,h,pct,color){ctx.fillStyle='#101827';ctx.fillRect(x,y,w,h);ctx.fillStyle=color;ctx.fillRect(x+1,y+1,(w-2)*Math.max(0,pct),h-2);ctx.strokeStyle='#e8dfc7';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h)}
 function drawStickHero(moving,runBob){
- const run=moving?Math.sin(walkTime*1.15):0;
- const armSwing=moving?run*.62:0,legSwing=moving?run*.72:0;
- const punching=playerAction==='punch',casting=playerAction==='ki'||playerAction==='ultimate';
- const gold=ssj2Form,ink=gold?'#342b18':'#101722',edge=gold?'#ffe66d':'#050a12';
- ctx.save();ctx.translate(player.x,player.y-runBob);ctx.scale(facingX<0?-1:1,1);
- if(gold){
-  const pulse=.65+.35*Math.sin(tickClock*13);
-  ctx.save();ctx.globalAlpha=.34*pulse;ctx.shadowColor='#ffe34d';ctx.shadowBlur=24;
-  ctx.strokeStyle='#fff2a0';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,-12,25+Math.sin(tickClock*9)*2,48+Math.sin(tickClock*8)*3,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+ const sprite=ssj2Form?ssj2Sprite:vegetaSprite;
+ if(!sprite.complete||!sprite.naturalWidth)return;
+ const punching=playerAction==='punch';
+ const casting=playerAction==='ki'||playerAction==='ultimate';
+ const frame=moving?Math.floor(walkTime*1.55)%4:Math.floor(tickClock*1.6)%4;
+ // Bốn pose liên tiếp tạo nhịp chạy/đứng thay vì một hình đứng bất động.
+ const runFrames=[
+  {x:1.04,y:.96,rot:-.075,dy:0},
+  {x:.95,y:1.05,rot:.035,dy:-2.2},
+  {x:1.05,y:.95,rot:.07,dy:0},
+  {x:.96,y:1.04,rot:-.025,dy:-1.6}
+ ];
+ let pose=moving?runFrames[frame]:{x:1+Math.sin(tickClock*2.4)*.012,y:1+Math.sin(tickClock*2.4)*.018,rot:0,dy:0};
+ if(punching){
+  const progress=1-Math.min(1,actionTime/.28);
+  const snap=Math.sin(progress*Math.PI);
+  pose={x:1+.13*snap,y:1-.07*snap,rot:-.12*snap,dy:-2*snap};
+ }else if(casting){
+  const pulse=Math.sin(tickClock*18);
+  pose={x:1.04,y:.97,rot:-.045,dy:-1.5+ pulse};
  }
- const limb=(pts,w,highlight)=>{
-  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
-  for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
-  ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.strokeStyle=edge;ctx.lineWidth=w+4;ctx.stroke();
-  ctx.strokeStyle=ink;ctx.lineWidth=w;ctx.stroke();
-  if(highlight){ctx.strokeStyle=highlight;ctx.lineWidth=Math.max(1.4,w*.22);ctx.stroke();}
- };
- const joint=(x,y,r)=>{
-  ctx.beginPath();ctx.arc(x,y,r+1.5,0,Math.PI*2);ctx.fillStyle=edge;ctx.fill();
-  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=ink;ctx.fill();
-  ctx.beginPath();ctx.arc(x-1,y-1,r*.32,0,Math.PI*2);ctx.fillStyle=gold?'#ffe88a':'#8794a8';ctx.fill();
- };
- const backLeg=[[-3,-4],[-7-legSwing*7,13],[-11-legSwing*12,28]];
- const frontLeg=[[3,-4],[7+legSwing*7,13],[11+legSwing*12,28]];
- limb(backLeg,6.8,'#738197');limb(frontLeg,7.2,gold?'#ffe18a':'#aab6c8');
- joint(backLeg[1][0],backLeg[1][1],3);joint(frontLeg[1][0],frontLeg[1][1],3);
- // Giày dạng khối, tạo dáng chân rõ hơn
- ctx.fillStyle=edge;ctx.beginPath();ctx.ellipse(-10-legSwing*12,29,6,3.4,-.12,0,Math.PI*2);ctx.fill();
- ctx.beginPath();ctx.ellipse(12+legSwing*12,29,6,3.4,.12,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=gold?'#ffe06a':'#e7edf7';
- ctx.fillRect(-14-legSwing*12,27,4,1.5);ctx.fillRect(8+legSwing*12,27,4,1.5);
- // Thân người que kiểu chiến binh: gọn, chắc, không mặc áo đỏ
- ctx.beginPath();ctx.moveTo(-7,-30);ctx.quadraticCurveTo(0,-34,7,-30);ctx.lineTo(6,-8);ctx.quadraticCurveTo(0,-3,-6,-8);ctx.closePath();
- ctx.fillStyle=ink;ctx.strokeStyle=edge;ctx.lineWidth=2.6;ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.moveTo(-4,-27);ctx.lineTo(-2,-13);ctx.strokeStyle=gold?'#ffe78b':'#7c8ba1';ctx.lineWidth=1.6;ctx.stroke();
- // Vai và cánh tay theo trạng thái đánh / tụ KI
- const left=[[-6,-27],[-13,-19-armSwing*6],[-15-armSwing*8,-9]];
- const right=punching?[[6,-27],[14,-25],[24,-27],[31,-27]]:casting?[[6,-27],[13,-32],[21,-36],[27,-36]]:[[6,-27],[13,-19+armSwing*6],[15+armSwing*8,-9]];
- limb(left,5.8,'#9ba8bb');limb(right,6.2,gold?'#ffe18a':'#aab6c8');
- joint(-13,-19-armSwing*6,3);if(!punching&&!casting)joint(13,-19+armSwing*6,3);
- const fist=(x,y)=>{ctx.beginPath();ctx.arc(x,y,4.1,0,Math.PI*2);ctx.fillStyle=edge;ctx.fill();ctx.beginPath();ctx.arc(x,y,2.8,0,Math.PI*2);ctx.fillStyle=gold?'#fff0a0':'#e8edf5';ctx.fill();};
- fist(-15-armSwing*8,-9);fist(punching?31:casting?27:15+armSwing*8,punching?-27:casting?-36:-9);
- // Đầu lớn, tóc nhọn đặc trưng người que chiến đấu
- ctx.beginPath();ctx.ellipse(0,-42,9.7,10.8,0,0,Math.PI*2);ctx.fillStyle='#f0c49b';ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=2.4;ctx.stroke();
- ctx.fillStyle=gold?'#ffe34d':'#111827';ctx.strokeStyle=edge;ctx.lineWidth=1.5;
- ctx.beginPath();
- if(gold){
-  ctx.moveTo(-10,-43);ctx.lineTo(-14,-55);ctx.lineTo(-6,-51);ctx.lineTo(-4,-63);ctx.lineTo(2,-53);ctx.lineTo(7,-61);ctx.lineTo(8,-51);ctx.lineTo(13,-55);ctx.lineTo(9,-41);ctx.quadraticCurveTo(0,-47,-10,-43);
- }else{
-  ctx.moveTo(-10,-43);ctx.lineTo(-12,-52);ctx.lineTo(-5,-48);ctx.lineTo(-2,-57);ctx.lineTo(3,-49);ctx.lineTo(8,-54);ctx.lineTo(9,-43);ctx.quadraticCurveTo(0,-47,-10,-43);
+ ctx.save();
+ ctx.translate(player.x,player.y-runBob+pose.dy);
+ ctx.scale(facingX<0?-1:1,1);
+ ctx.rotate(pose.rot);
+ ctx.scale(pose.x,pose.y);
+ // Bóng chân giữ nhân vật bám mặt đất khi chạy/nhảy pose.
+ ctx.save();ctx.scale(1/pose.x,1/pose.y);ctx.globalAlpha=.22;
+ ctx.fillStyle='#101827';ctx.beginPath();ctx.ellipse(0,1,17,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.imageSmoothingEnabled=true;
+ ctx.drawImage(sprite,-32,-80,64,80);
+ if(ssj2Form){
+  const pulse=.6+.4*Math.sin(tickClock*15);
+  ctx.save();ctx.globalAlpha=.75*pulse;ctx.strokeStyle='#fff6a0';ctx.lineWidth=2;ctx.shadowColor='#ffe34d';ctx.shadowBlur=12;
+  for(let k=0;k<3;k++){
+   const side=k%2?1:-1,yy=-58+k*22,xx=side*(25+Math.sin(tickClock*19+k)*4);
+   ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-side*5,yy+7);ctx.lineTo(xx+side*2,yy+13);ctx.stroke();
+  }
+  ctx.restore();
  }
- ctx.closePath();ctx.fill();ctx.stroke();
- // Mắt và nét mặt nhỏ, không che khuất silhouette
- ctx.fillStyle='#172033';ctx.beginPath();ctx.ellipse(4,-41,2,1.15,-.15,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#8c4938';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(3,-36);ctx.lineTo(6,-36.5);ctx.stroke();
- if(gold){ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#fff5b3';for(let k=0;k<3;k++){const x=-15+k*14,y=-26+Math.sin(tickClock*12+k)*7;ctx.beginPath();ctx.arc(x,y,1.5,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ if(punching){
+  const progress=1-Math.min(1,actionTime/.28),snap=Math.sin(progress*Math.PI);
+  ctx.save();ctx.globalAlpha=.65*snap;ctx.strokeStyle=ssj2Form?'#ffe46b':'#d9f4ff';ctx.lineWidth=3;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=10;
+  ctx.beginPath();ctx.arc(28,-39,8+snap*9,-.8,.8);ctx.stroke();ctx.restore();
+ }
  ctx.restore();
 }
 function draw(){
