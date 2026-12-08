@@ -90,13 +90,16 @@ const itemCatalog=[
 ];
 const inventory=[],equipped={weapon:null,armor:null,gloves:null,boots:null,radar:null};let starCrystals=0;const MAX_STARS=7;
 const inventoryPanel=document.getElementById('inventoryPanel'),bagGrid=document.getElementById('bagGrid'),equipmentGrid=document.getElementById('equipmentGrid'),inventoryStats=document.getElementById('inventoryStats');
-let equipmentDamage=0,equipmentArmor=0,equipmentFlatArmor=0,equipmentLifeSteal=0,equipmentKiSteal=0,equipmentPotential=0,equipmentGold=0,equipmentDamagePct=0,equipmentHpPct=0;\nconst MAX_SPL_SOCKETS=3;let splInventory=[],selectedSplIndex=-1;\nconst splTypes=[{id:'life',name:'SPL Hút Máu',icon:'🩸',min:1,max:5,unit:'%'},{id:'ki',name:'SPL Hút KI',icon:'🔵',min:1,max:5,unit:'%'},{id:'potential',name:'SPL SMTN',icon:'✨',min:1,max:5,unit:'%'},{id:'gold',name:'SPL Vàng',icon:'🪙',min:5,max:10,unit:'%'},{id:'damage',name:'SPL Sát Thương',icon:'⚔️',value:3,unit:'%'},{id:'hp',name:'SPL HP',icon:'❤️',value:5,unit:'%'}];\nfunction createSpl(){const t=splTypes[Math.floor(Math.random()*splTypes.length)];return {...t,roll:t.value??(Math.random()*(t.max-t.min)+t.min),value:t.value??null};}\nfunction splText(g){return g.name+' +'+(g.value??g.roll).toFixed(1)+g.unit;}
+let equipmentDamage=0,equipmentArmor=0,equipmentFlatArmor=0,equipmentLifeSteal=0,equipmentKiSteal=0,equipmentPotential=0,equipmentGold=0,equipmentDamagePct=0,equipmentHpPct=0;
+const MAX_SPL_SOCKETS=3;let splInventory=[],selectedSplIndex=-1;\nconst splTypes=[{id:'life',name:'SPL Hút Máu',icon:'🩸',min:1,max:5,unit:'%'},{id:'ki',name:'SPL Hút KI',icon:'🔵',min:1,max:5,unit:'%'},{id:'potential',name:'SPL SMTN',icon:'✨',min:1,max:5,unit:'%'},{id:'gold',name:'SPL Vàng',icon:'🪙',min:5,max:10,unit:'%'},{id:'damage',name:'SPL Sát Thương',icon:'⚔️',value:3,unit:'%'},{id:'hp',name:'SPL HP',icon:'❤️',value:5,unit:'%'}];
+function createSpl(){const t=splTypes[Math.floor(Math.random()*splTypes.length)];return {...t,roll:t.value??(Math.random()*(t.max-t.min)+t.min),value:t.value??null};}
+function splText(g){return g.name+' +'+(g.value??g.roll).toFixed(1)+g.unit;}
 function refreshEquipmentStats(){
  const baseHp=100+(hero.level-1)*18,baseKi=50+(hero.level-1)*8;
- let hpBonus=0,kiBonus=0;equipmentDamage=0;equipmentArmor=0;equipmentFlatArmor=0;
- for(const item of Object.values(equipped)){if(!item)continue;const star=item.stars||0;hpBonus+=item.hp+star*2;kiBonus+=item.ki+star*2;equipmentDamage+=item.damage+star;equipmentArmor+=(item.armor||0)+star*0.05;equipmentFlatArmor+=(item.flatArmor||0)+star*0.5;}
+ let hpBonus=0,kiBonus=0;equipmentDamage=0;equipmentArmor=0;equipmentFlatArmor=0;equipmentLifeSteal=0;equipmentKiSteal=0;equipmentPotential=0;equipmentGold=0;equipmentDamagePct=0;equipmentHpPct=0;
+ for(const item of Object.values(equipped)){if(!item)continue;const star=item.stars||0;hpBonus+=item.hp+star*2;kiBonus+=item.ki+star*2;equipmentDamage+=item.damage+star;equipmentArmor+=(item.armor||0)+star*0.05;equipmentFlatArmor+=(item.flatArmor||0)+star*0.5;for(const g of (item.spl||[])){const v=g.value??g.roll;if(g.id==='life')equipmentLifeSteal+=v;if(g.id==='ki')equipmentKiSteal+=v;if(g.id==='potential')equipmentPotential+=v;if(g.id==='gold')equipmentGold+=v;if(g.id==='damage')equipmentDamagePct+=v;if(g.id==='hp')equipmentHpPct+=v;}}
  const oldMaxHp=hero.maxHp,oldMaxKi=hero.maxKi;
- hero.maxHp=baseHp+hpBonus;hero.maxKi=baseKi+kiBonus;
+ hero.maxHp=Math.round((baseHp+hpBonus)*(1+equipmentHpPct/100));hero.maxKi=baseKi+kiBonus;
  hero.hp=Math.min(hero.maxHp,hero.hp+Math.max(0,hero.maxHp-oldMaxHp));
  hero.ki=Math.min(hero.maxKi,hero.ki+Math.max(0,hero.maxKi-oldMaxKi));
 }
@@ -105,12 +108,17 @@ function renderInventory(){
  equipmentGrid.innerHTML=equipmentSlots.map(slot=>{const item=equipped[slot];return '<div class="equip-slot"><strong>'+equipmentNames[slot]+'</strong><span>'+(item?item.icon:equipmentIcons[slot])+'</span><small>'+(item?item.name+' '+('⭐'.repeat(item.stars||0))+'<br>+'+(item.damage+(item.stars||0))+' ST · +'+(item.hp+(item.stars||0)*2)+' HP · +'+(item.ki+(item.stars||0)*2)+' KI<br>Giáp '+((item.armor||0)+(item.stars||0)*0.05).toFixed(2)+'% + '+((item.flatArmor||0)+(item.stars||0)*0.5).toFixed(1):'Chưa trang bị')+'</small>'+(item?'<small>💎 Lỗ SPL: '+(item.spl||[]).length+'/'+MAX_SPL_SOCKETS+'<br>'+((item.spl||[]).map((g,i)=>'<button type="button" data-unspl="'+slot+'|'+i+'">'+g.icon+' '+splText(g)+' ✕</button>').join(' ')||'Chưa khảm SPL')+'</small><button type="button" data-socket="'+slot+'" '+((item.spl||[]).length>=MAX_SPL_SOCKETS||selectedSplIndex<0?'disabled':'')+'>💎 Khảm SPL đã chọn</button><button type="button" data-upgrade="'+slot+'" '+((item.stars||0)>=MAX_STARS||starCrystals<(item.stars||0)+1?'disabled':'')+'>⭐ Ép sao ('+((item.stars||0)+1)+' viên)</button><button type="button" data-unequip="'+slot+'">Tháo đồ</button>':'')+'</div>'}).join('');
  bagGrid.innerHTML=Array.from({length:24},(_,i)=>{const item=inventory[i];return '<button type="button" class="bag-slot" data-item="'+i+'" '+(item?'':'disabled')+'><strong>Ô '+(i+1)+'</strong><span>'+(item?item.icon:'·')+'</span><small>'+(item?item.name+' '+('⭐'.repeat(item.stars||0))+'<br>+'+(item.damage+(item.stars||0))+' ST · '+(item.hp+(item.stars||0)*2)+' HP · '+(item.ki+(item.stars||0)*2)+' KI':'Trống')+'</small></button>'}).join('');
 }
+
+const SAVE_KEY='htvd_save_v1';
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({hero,player:{x:player.x,y:player.y},selectedPlanet,inventory,equipped,starCrystals,splInventory,mainChapter,missionState,missionProgress,worldBossDefeated,worldBossSpawned}));}catch(e){status.textContent='Không thể lưu dữ liệu trên trình duyệt này.';}}
+function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const d=JSON.parse(raw);if(!d||!d.hero)return;Object.assign(hero,d.hero);if(d.player){player.x=d.player.x;player.y=d.player.y;}if(d.selectedPlanet&&planetProfiles[d.selectedPlanet])choosePlanet(d.selectedPlanet);if(Array.isArray(d.inventory))inventory.splice(0,inventory.length,...d.inventory);if(d.equipped)for(const slot of equipmentSlots)equipped[slot]=d.equipped[slot]||null;starCrystals=Number(d.starCrystals)||0;splInventory=Array.isArray(d.splInventory)?d.splInventory:[];mainChapter=Math.max(1,Math.min(11,Number(d.mainChapter)||1));missionState=Number(d.missionState)||0;missionProgress=Number(d.missionProgress)||0;worldBossDefeated=!!d.worldBossDefeated;worldBossSpawned=!!d.worldBossSpawned;refreshEquipmentStats();}catch(e){console.warn('Save load failed',e);}}
 function openInventory(){renderInventory();inventoryPanel.classList.add('open');inventoryPanel.setAttribute('aria-hidden','false')}
 function closeInventory(){inventoryPanel.classList.remove('open');inventoryPanel.setAttribute('aria-hidden','true')}
 document.getElementById('bagBtn').addEventListener('click',openInventory);
 document.getElementById('inventoryClose').addEventListener('click',closeInventory);
 inventoryPanel.addEventListener('click',e=>{if(e.target===inventoryPanel)closeInventory()});
-document.getElementById('splGrid').addEventListener('click',e=>{const b=e.target.closest('[data-spl]');if(!b)return;selectedSplIndex=Number(b.dataset.spl);renderInventory();});\nbagGrid.addEventListener('click',e=>{const button=e.target.closest('[data-item]');if(!button)return;const index=Number(button.dataset.item),item=inventory[index];if(!item)return;const old=equipped[item.slot];equipped[item.slot]=item;inventory.splice(index,1);if(old)inventory.push(old);refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã trang bị '+item.name+'!'});
+document.getElementById('splGrid').addEventListener('click',e=>{const b=e.target.closest('[data-spl]');if(!b)return;selectedSplIndex=Number(b.dataset.spl);renderInventory();});
+bagGrid.addEventListener('click',e=>{const button=e.target.closest('[data-item]');if(!button)return;const index=Number(button.dataset.item),item=inventory[index];if(!item)return;const old=equipped[item.slot];equipped[item.slot]=item;inventory.splice(index,1);if(old)inventory.push(old);refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã trang bị '+item.name+'!'});
 equipmentGrid.addEventListener('click',e=>{const uns=e.target.closest('[data-unspl]');if(uns){const [slot,idx]=uns.dataset.unspl.split('|'),item=equipped[slot];if(!item||!item.spl||!item.spl[idx])return;splInventory.push(item.spl.splice(Number(idx),1)[0]);refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã tháo SPL khỏi '+item.name;return;}const socket=e.target.closest('[data-socket]');if(socket){const item=equipped[socket.dataset.socket];if(!item||selectedSplIndex<0||!splInventory[selectedSplIndex])return;item.spl=item.spl||[];if(item.spl.length>=MAX_SPL_SOCKETS)return;const gem=splInventory.splice(selectedSplIndex,1)[0];item.spl.push(gem);selectedSplIndex=-1;refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã khảm '+splText(gem)+' vào '+item.name;return;}const up=e.target.closest('[data-upgrade]');if(up){const slot=up.dataset.upgrade,item=equipped[slot];if(!item)return;const cost=(item.stars||0)+1;if((item.stars||0)>=MAX_STARS){status.textContent='Trang bị đã đạt tối đa 7 sao!';return}if(starCrystals<cost){status.textContent='Cần '+cost+' Sao pha lê để ép cấp tiếp theo!';return}starCrystals-=cost;item.stars=(item.stars||0)+1;refreshEquipmentStats();renderInventory();updateHud();status.textContent='Ép sao thành công! '+item.name+' đạt '+item.stars+' sao.';return}const button=e.target.closest('[data-unequip]');if(!button)return;const slot=button.dataset.unequip,item=equipped[slot];if(!item)return;if(inventory.length>=24){status.textContent='Túi đồ đã đầy!';return}inventory.push(item);equipped[slot]=null;refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã tháo '+item.name});
 function giveLoot(m){
  const chance=m.isSuper?1:m.isElite?.72:.12;
@@ -119,7 +127,8 @@ function giveLoot(m){
  const item={...pool[Math.floor(Math.random()*pool.length)],stars:0,spl:[]};
  if(inventory.length<24){inventory.push(item);status.textContent=(m.isSuper?'SIÊU QUÁI RƠI ĐỒ HIẾM: ':m.isElite?'TINH ANH RƠI ĐỒ: ':'Nhặt được: ')+item.name;}
  else status.textContent='Túi đồ đầy! Bỏ trống ô để nhặt '+item.name;
- if((m.isSuper&&Math.random()<.65)||(m.isElite&&Math.random()<.3)){const amount=m.isSuper?2:1;starCrystals+=amount;status.textContent='Nhận được ⭐ '+amount+' Sao pha lê! Tổng: '+starCrystals;}\n if((m.isSuper&&Math.random()<.6)||(m.isElite&&Math.random()<.3)){const gem=createSpl();splInventory.push(gem);status.textContent='Nhặt được '+gem.icon+' '+splText(gem)+'! Mở hành trang để khảm.';}
+ if((m.isSuper&&Math.random()<.65)||(m.isElite&&Math.random()<.3)){const amount=m.isSuper?2:1;starCrystals+=amount;status.textContent='Nhận được ⭐ '+amount+' Sao pha lê! Tổng: '+starCrystals;}
+ if((m.isSuper&&Math.random()<.6)||(m.isElite&&Math.random()<.3)){const gem=createSpl();splInventory.push(gem);status.textContent='Nhặt được '+gem.icon+' '+splText(gem)+'! Mở hành trang để khảm.';}
 }
 
 const elder={x:world.w/2,y:world.h/2-125,name:'Sư phụ'};
@@ -255,6 +264,7 @@ skillButtons[1].addEventListener('click',()=>{if(skillCooldowns[1]>0)return;if(h
 skillButtons[2].addEventListener('click',()=>{if(skillCooldowns[2]>0)return;if(hero.ki>=20){hero.ki-=20;skillCooldowns[2]=skillCooldownMax[2];transformTime=8;playAction('transform',.8);updateHud();status.textContent='Biến hình! Sức mạnh tăng trong 8 giây'}else status.textContent='Không đủ KI'});
 skillButtons[3].addEventListener('click',()=>{if(skillCooldowns[3]>0)return;if(hero.ki>=30){hero.ki-=30;skillCooldowns[3]=skillCooldownMax[3];playAction('ultimate',.8);for(const m of monsters)if(m.alive&&distance(player,m)<125)hitMonster(m,Math.round((65+equipmentDamage)*(transformTime>0?1.5:1)));updateHud();status.textContent='Tuyệt kỹ bùng nổ!'}else status.textContent='Không đủ KI'});
 function update(dt){
+ saveClock+=dt;if(saveClock>=2){saveClock=0;saveGame();}
  if(mainChapter>=8&&selectedPlanet&&!worldBossSpawned&&!worldBossDefeated){const type='worldboss_'+selectedPlanet;worldBoss=addMonster(type,world.w-230,world.h-210);worldBoss.worldBoss=true;worldBoss.leash=260;worldBossSpawned=true;status.textContent='BOSS THẾ GIỚI XUẤT HIỆN: '+monsterTypes[type].name+'!';}
  if(worldBossSpawned&&worldBoss){const bd=monsterTypes[worldBoss.type];worldBossBar.style.display='block';if(worldBossDefeated){worldBossName.textContent='⏳ '+bd.name+' ĐANG HỒI SINH';worldBossFill.style.width='0%';worldBossHp.textContent='Trở lại sau: '+Math.ceil(worldBoss.respawn)+' giây';}else{worldBossName.textContent='⚠ BOSS THẾ GIỚI: '+bd.name;worldBossFill.style.width=Math.max(0,worldBoss.hp/worldBoss.maxHp*100)+'%';worldBossHp.textContent=Math.max(0,Math.ceil(worldBoss.hp))+' / '+worldBoss.maxHp+' HP';}}else worldBossBar.style.display='none';
  let x=input.x,y=input.y;
@@ -322,9 +332,11 @@ function draw(){
 }
 // Dọn số sát thương theo thời gian thực, độc lập tốc độ khung hình
 function updateDamageTexts(dt){tickClock+=dt;for(let i=damageTexts.length-1;i>=0;i--){const fx=damageTexts[i];fx.life-=dt;fx.y+=fx.vy*dt;if(fx.life<=0)damageTexts.splice(i,1)}}
-updateHud();
+loadGame();updateHud();
+let saveClock=0;
 function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);updateDamageTexts(dt);draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+addEventListener('pagehide',saveGame);addEventListener('beforeunload',saveGame);
 })();
 </script>
 </body>
