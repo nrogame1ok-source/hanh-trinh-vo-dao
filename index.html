@@ -30,7 +30,7 @@
 (()=>{
 'use strict';
 const vegetaSprite=new Image();vegetaSprite.src='assets/vegeta.svg?v=2';
-const apeSprite=new Image();apeSprite.src='assets/vegeta-ape.svg?v=1';
+const apeSprite=new Image();apeSprite.src='assets/vegeta-ape.svg?v=2';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const pad=document.getElementById('joystick'),knob=document.getElementById('knob');
 const status=document.getElementById('status');
@@ -388,27 +388,28 @@ function draw(){
  // Nhân vật chính: hoạt ảnh chạy, đánh và thi triển kỹ năng
  const moving=Math.hypot(input.x,input.y)>.08||keys.size>0;
  ctx.fillStyle='#14203366';ctx.beginPath();ctx.ellipse(player.x,player.y+13,18,8,0,0,Math.PI*2);ctx.fill();
- if(transformTime>0||playerAction==='transform'||playerAction==='ultimate'){ctx.strokeStyle=playerAction==='ultimate'?'#ffe58b':'#70dfff';ctx.lineWidth=3;ctx.globalAlpha=.55+Math.sin(tickClock*9)*.2;ctx.beginPath();ctx.ellipse(player.x,player.y,23+Math.sin(tickClock*8)*3,32+Math.sin(tickClock*8)*3,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
+ if(transformTime>0||playerAction==='transform'||playerAction==='ultimate'){const transforming=playerAction==='transform',pulse=.5+.5*Math.sin(tickClock*(transforming?22:9));ctx.strokeStyle=playerAction==='ultimate'?'#ffe58b':apeForm?'#ff9d36':'#70dfff';ctx.lineWidth=transforming?4:3;ctx.globalAlpha=transforming?.9:.55+pulse*.2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=transforming?24:10;ctx.beginPath();ctx.ellipse(player.x,player.y,transforming?34+pulse*18:23+Math.sin(tickClock*8)*3,transforming?44+pulse*20:32+Math.sin(tickClock*8)*3,0,0,Math.PI*2);ctx.stroke();if(transforming){ctx.beginPath();ctx.ellipse(player.x,player.y,48+pulse*12,57+pulse*14,-tickClock*.7,0,Math.PI*2);ctx.stroke();}ctx.shadowBlur=0;ctx.globalAlpha=1;}
  const runBob=moving?Math.abs(Math.sin(walkTime))*3:0;
  ctx.save();ctx.translate(player.x,player.y-runBob);
  if(apeForm){
-  // Hoạt ảnh khỉ: thở khi đứng, bước nặng khi chạy, vung thân khi đánh và dồn lực khi tung chiêu.
-  const phase=walkTime*1.7;
-  const idleBreath=Math.sin(tickClock*3.2);
-  let apeBob=moving?Math.abs(Math.sin(phase))*4:idleBreath*1.5;
-  let apeTilt=moving?Math.sin(phase)*.055:Math.sin(tickClock*1.4)*.012;
-  let apeStretchX=1,apeStretchY=1,apeLunge=0;
+  // Khỉ đột: thân hình lớn, bước nặng, thở rõ và chuyển động mạnh theo từng hành động.
+  const phase=walkTime*1.7,idleBreath=Math.sin(tickClock*3.2);
+  let apeBob=moving?Math.abs(Math.sin(phase))*6:idleBreath*2.8;
+  let apeTilt=moving?Math.sin(phase)*.075:Math.sin(tickClock*1.4)*.018;
+  let apeStretchX=1,apeStretchY=1,apeLunge=0,apeLift=0;
   if(playerAction==='punch'){
-   const p=Math.max(0,Math.min(1,actionTime/.28));
-   const swing=Math.sin(p*Math.PI);
-   apeTilt-=swing*.16;apeStretchX+=swing*.09;apeStretchY-=swing*.035;apeLunge=swing*7;
+   const p=Math.max(0,Math.min(1,actionTime/.28)),swing=Math.sin(p*Math.PI);
+   apeTilt-=swing*.23;apeStretchX+=swing*.14;apeStretchY-=swing*.07;apeLunge=swing*13;apeLift=swing*3;
   }else if(playerAction==='ki'||playerAction==='ultimate'){
    const pulse=.5+.5*Math.sin(tickClock*18);
-   apeStretchX+=pulse*.025;apeStretchY+=pulse*.035;apeBob-=pulse*2;
+   apeStretchX+=pulse*.035;apeStretchY+=pulse*.045;apeBob-=pulse*4;apeTilt-=.035;
+  }else if(playerAction==='transform'){
+   const p=Math.max(0,Math.min(1,actionTime/.9)),burst=Math.sin(p*Math.PI);
+   apeStretchX+=burst*.2;apeStretchY+=burst*.12;apeLift=burst*9;apeTilt=Math.sin(tickClock*34)*burst*.045;
   }
-  ctx.translate(apeLunge,-apeBob);ctx.rotate(apeTilt);
+  ctx.translate(apeLunge,-apeBob-apeLift);ctx.rotate(apeTilt);
   ctx.scale((facingX<0?-1:1)*apeStretchX,apeStretchY);
-  if(apeSprite.complete&&apeSprite.naturalWidth)ctx.drawImage(apeSprite,-49,-66,98,105);
+  if(apeSprite.complete&&apeSprite.naturalWidth)ctx.drawImage(apeSprite,-65,-88,130,140);
  }else if(vegetaSprite.complete&&vegetaSprite.naturalWidth){
   const actionScale=playerAction==='punch'?1.07:playerAction==='ki'||playerAction==='ultimate'?1.04:1;
   ctx.scale((facingX<0?-1:1)*actionScale,actionScale);
