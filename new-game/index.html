@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#071321">
-<title>Thiên Hà Võ Đạo — Bản thử nghiệm</title>
+<title>Ngọc Rồng Offline v3.6 — Bản thử nghiệm</title>
 <style>
 :root{color-scheme:dark;--gold:#ffd76b;--cyan:#71e6ff;--panel:#0b1a2bdc}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06111e;color:#fff;font-family:system-ui,Arial,sans-serif;touch-action:none}
@@ -21,10 +21,10 @@
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="Thiên Hà Võ Đạo"></canvas>
+<canvas id="game" aria-label="Ngọc Rồng Offline v3.6"></canvas>
 <div id="hud">
  <div class="top">
-  <div class="panel stats"><div class="name">THIÊN HÀ VÕ ĐẠO <span id="level">Lv.1</span></div><div class="bar"><div class="fill hp" id="hpbar"></div></div><div class="bar"><div class="fill ki" id="kibar"></div></div><div class="bar"><div class="fill xp" id="xpbar"></div></div><div class="chip" id="stats">HP 100 · KI 100</div></div>
+  <div class="panel stats"><div class="name">NGỌC RỒNG OFFLINE v3.6 <span id="level">Lv.1</span></div><div class="bar"><div class="fill hp" id="hpbar"></div></div><div class="bar"><div class="fill ki" id="kibar"></div></div><div class="bar"><div class="fill xp" id="xpbar"></div></div><div class="chip" id="stats">HP 100 · KI 100</div></div>
   <div class="right"><div class="panel chip" id="coins">◈ 0</div><div class="panel chip" id="planet">🌍 Trái Đất</div></div>
  </div>
  <div class="panel quest"><b>NHIỆM VỤ</b><div id="quest">Hạ 5 Sinh Vật Hoang Dã</div><div id="progress">0 / 5</div></div>
@@ -35,7 +35,7 @@
  <div class="cluster"><button class="btn" data-hold="left">◀</button><button class="btn" data-hold="right">▶</button><button class="btn" data-tap="jump">⬆</button></div>
  <div class="cluster"><button class="btn attack" data-tap="punch">✦</button><button class="btn skill" data-tap="blast">⚡</button></div>
 </div>
-<div id="start"><div class="card"><div class="logo">THIÊN HÀ VÕ ĐẠO</div><div class="sub">Hành trình thức tỉnh sức mạnh giữa các hành tinh</div><div class="worlds"><button class="world selected" data-world="0">🌍 Trái Đất<small>Khởi đầu cân bằng</small></button><button class="world" data-world="1">🟢 Namek<small>Rừng tinh thể</small></button><button class="world" data-world="2">🔴 Xayda<small>Vùng đất dung nham</small></button></div><button class="startbtn" id="startbtn">BẮT ĐẦU PHIÊU LƯU</button><div class="note">Bản thử nghiệm đầu tiên · Tiến trình được lưu trên thiết bị này</div></div></div>
+<div id="start"><div class="card"><div class="logo">NGỌC RỒNG OFFLINE v3.6</div><div class="sub">Hành trình thức tỉnh sức mạnh giữa các hành tinh</div><div class="worlds"><button class="world selected" data-world="0">🌍 Trái Đất<small>Khởi đầu cân bằng</small></button><button class="world" data-world="1">🟢 Namek<small>Rừng tinh thể</small></button><button class="world" data-world="2">🔴 Xayda<small>Vùng đất dung nham</small></button></div><button class="startbtn" id="startbtn">BẮT ĐẦU PHIÊU LƯU</button><div class="note">Bản thử nghiệm đầu tiên · Tiến trình được lưu trên thiết bị này</div></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
