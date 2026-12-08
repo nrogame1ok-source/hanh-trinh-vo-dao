@@ -299,7 +299,7 @@ function update(dt){
  saveClock+=dt;if(saveClock>=2){saveClock=0;saveGame();}
  if(mainChapter>=8&&selectedPlanet&&!worldBossSpawned&&!worldBossDefeated){const type='worldboss_'+selectedPlanet;worldBoss=addMonster(type,world.w-230,world.h-210);worldBoss.worldBoss=true;worldBoss.leash=260;worldBossSpawned=true;status.textContent='BOSS THẾ GIỚI XUẤT HIỆN: '+monsterTypes[type].name+'!';}
  if(worldBossSpawned&&worldBoss){const bd=monsterTypes[worldBoss.type];worldBossBar.style.display='block';if(worldBossDefeated){worldBossName.textContent='⏳ '+bd.name+' ĐANG HỒI SINH';worldBossFill.style.width='0%';worldBossHp.textContent='Trở lại sau: '+Math.ceil(worldBoss.respawn)+' giây';}else{worldBossName.textContent='⚠ BOSS THẾ GIỚI: '+bd.name;worldBossFill.style.width=Math.max(0,worldBoss.hp/worldBoss.maxHp*100)+'%';worldBossHp.textContent=Math.max(0,Math.ceil(worldBoss.hp))+' / '+worldBoss.maxHp+' HP';}}else worldBossBar.style.display='none';
- let x=input.x,y=input.y;const autoTarget=getAutoTarget();if(autoTarget){const dx=autoTarget.x-player.x,dy=autoTarget.y-player.y,ad=Math.hypot(dx,dy)||1;const preferredRange=hero.ki>=10?150:58;if(ad>preferredRange){x=dx/ad;y=dy/ad;}else{x=0;y=0;}}
+ let x=input.x,y=input.y;const autoTarget=getAutoTarget();if(autoTarget){const dx=autoTarget.x-player.x,dy=autoTarget.y-player.y,ad=Math.hypot(dx,dy)||1;const preferredRange=hero.ki>=10&&skillCooldowns[0]<=0?145:58;if(ad>preferredRange){x=dx/ad;y=dy/ad;}else{x=0;y=0;}}
  if(keys.has('arrowleft')||keys.has('a'))x-=1;
  if(keys.has('arrowright')||keys.has('d'))x+=1;
  if(keys.has('arrowup')||keys.has('w'))y-=1;
@@ -314,7 +314,7 @@ function update(dt){
  punchCooldown=Math.max(0,punchCooldown-dt);for(let i=0;i<skillCooldowns.length;i++)skillCooldowns[i]=Math.max(0,skillCooldowns[i]-dt);
  skillButtons.forEach((b,i)=>{const left=skillCooldowns[i];b.classList.toggle('cooling',left>0);b.querySelector('.cooldown-mask').textContent=left>0?left.toFixed(1):'';});
  punchButton.classList.toggle('cooling',punchCooldown>0);punchCooldownLabel.textContent=punchCooldown>0?punchCooldown.toFixed(1):'';
- if(autoFarm){if(hero.hp<hero.maxHp*.58&&hero.ki>=15&&skillCooldowns[1]<=0){skillButtons[1].click();}else if(transformTime<=0&&hero.ki>=20&&skillCooldowns[2]<=0){skillButtons[2].click();}else if(autoTarget){const td=distance(player,autoTarget);if(td<=180&&hero.ki>=10&&skillCooldowns[0]<=0){kiBlast();}else if(td<=76&&punchCooldown<=0){attack();}else if(td<=125&&hero.ki>=30&&skillCooldowns[3]<=0){skillButtons[3].click();}}}
+ if(autoFarm){if(hero.hp<hero.maxHp*.58&&hero.ki>=15&&skillCooldowns[1]<=0){skillButtons[1].click();}else if(transformTime<=0&&hero.ki>=20&&skillCooldowns[2]<=0){skillButtons[2].click();}else if(autoTarget){const td=distance(player,autoTarget);if(td<=205&&hero.ki>=10&&skillCooldowns[0]<=0){hero.ki-=10;const xayda=selectedPlanet==='xayda',lv=xaydaSkillLevel(0);facingX=(autoTarget.x-player.x)/(td||1);facingY=(autoTarget.y-player.y)/(td||1);const sd=18+equipmentDamage;hitMonster(autoTarget,xayda?Math.round(sd*(1.1+.05*(lv-1))):Math.round((42+equipmentDamage)*(transformTime>0?1.5:1)));skillCooldowns[0]=xayda?1-.1*(lv-1):3.5;playAction(xayda?'punch':'ki',.45);updateHud();}else if(td<=76&&punchCooldown<=0){attack();}else if(td<=125&&hero.ki>=30&&skillCooldowns[3]<=0){skillButtons[3].click();}}}
  for(const m of monsters){
   if(!m.alive){m.respawn-=dt;if(m.worldBoss&&m.respawn<=0){m.alive=true;m.hp=m.maxHp;m.x=m.homeX;m.y=m.homeY;m.attack=0;worldBossDefeated=false;status.textContent='BOSS THẾ GIỚI ĐÃ HỒI SINH: '+monsterTypes[m.type].name+'!';}else if(!m.worldBoss&&m.respawn<=0){m.alive=true;m.hp=m.maxHp;m.x=m.homeX;m.y=m.homeY;}continue}
   const d=distance(player,m);
@@ -323,7 +323,7 @@ function update(dt){
   else if(d>=260||homeDistance>=m.leash){const back=Math.hypot(m.homeX-m.x,m.homeY-m.y);if(back>2){m.x+=(m.homeX-m.x)/back*Math.min(65*dt,back);m.y+=(m.homeY-m.y)/back*Math.min(65*dt,back);}}
   if(d<34&&homeDistance<m.leash+5){m.attack-=dt;if(m.attack<=0){const rawDamage=monsterTypes[m.type].damage;const reducedDamage=Math.max(0.1,Math.round((rawDamage*(1-Math.min(40,equipmentArmor)/100)-equipmentFlatArmor)*100)/100);const taken=Math.min(hero.hp,reducedDamage);hero.hp=Math.max(0,hero.hp-taken);popDamage(player.x,player.y-28,taken,'#ff7777');m.attack=1.2;updateHud();if(hero.hp<=0){hero.hp=hero.maxHp;player.x=world.w/2;player.y=world.h/2;status.textContent='Bạn đã được đưa về làng để hồi sức';updateHud()}}}
  }
- if(hero.ki<hero.maxKi)hero.ki=Math.min(hero.maxKi,hero.ki+2*dt);
+ if(hero.ki<hero.maxKi)hero.ki=Math.min(hero.maxKi,hero.ki+(autoFarm?5:2)*dt);
  if(autoFarm){if(autoTarget)status.textContent='AUTO: Đang farm '+monsterTypes[autoTarget.type].name;else status.textContent='AUTO: Không thấy quái trong bãi, hãy bật AUTO gần bãi quái';}else if(n>.08)status.textContent='Đang di chuyển';
  if(nearElder)status.textContent='Đã đến gần Sư phụ';
  if(nearScout)status.textContent='Đã đến gần Bò Mộng';
