@@ -49,9 +49,9 @@ function choosePlanet(id){
  const profile=planetProfiles[id];if(!profile)return;
  selectedPlanet=id;planetTheme=profile;heroName.textContent=profile.name;renderXaydaSkills();const skillNames=id==='xayda'?['Đấm Galick','Đạn Ki Atomic','Tái tạo','Hóa khỉ']:['Chưởng KI','Tái tạo','Biến hình','Tuyệt kỹ'];document.querySelectorAll('.skill-slot').forEach((b,i)=>{const label=b.querySelector('b');if(label)label.textContent=skillNames[i]});
  try{localStorage.setItem('htvd_planet',id)}catch(e){}
- planetSelect.classList.add('is-hidden');planetSelect.setAttribute('aria-hidden','true');saveGame();status.textContent='Đã chọn '+(id==='earth'?'Trái Đất':id==='namek'?'Namek':'Xayda')+'. Bắt đầu hành trình!';
+ planetSelect.style.display='none';planetSelect.classList.add('is-hidden');planetSelect.setAttribute('aria-hidden','true');saveGame();status.textContent='Đã chọn '+(id==='earth'?'Trái Đất':id==='namek'?'Namek':'Xayda')+'. Bắt đầu hành trình!';
 }
-planetSelect.addEventListener('click',e=>{const button=e.target.closest('.planet-choice[data-planet]');if(!button||!planetSelect.contains(button))return;e.preventDefault();choosePlanet(button.dataset.planet)});
+document.querySelectorAll('#planetSelect .planet-choice[data-planet]').forEach(button=>{button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();choosePlanet(button.dataset.planet);});});
 planetMenuBtn.addEventListener('click',openCharacterInfo);
 // Luôn hiển thị màn hình chọn hành tinh khi mở game.
 
