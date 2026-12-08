@@ -146,7 +146,8 @@ function giveLoot(m){
    const pool=itemCatalog.filter(item=>m.isSuper?item.rarity==='Hiếm':m.isElite?true:item.rarity==='Thường');
    const starCount=rollDropSplCount();
    const item={...pool[Math.floor(Math.random()*pool.length)],stars:starCount,spl:[]};
-   if(inventory.length<24){inventory.push(item);rewards.push('🎒 '+item.name+(starCount?' · '+starCount+' sao':''));}
+   if(autoFarm&&starCount<=2){const sellPrice=getSellPrice(item);hero.coins+=sellPrice;rewards.push('💰 AUTO bán '+item.name+' · '+starCount+' sao: +'+sellPrice+' vàng');}
+   else if(inventory.length<24){inventory.push(item);rewards.push('🎒 '+item.name+(starCount?' · '+starCount+' sao':''));}
    else rewards.push('🎒 Túi đầy: '+item.name+' không nhặt được');
   }
   if((m.isSuper&&Math.random()<.65)||(m.isElite&&Math.random()<.3)){const amount=m.isSuper?2:1;starCrystals+=amount;rewards.push('⭐ +'+amount+' Sao pha lê');}
@@ -273,7 +274,7 @@ function defeatMonster(m){
   missionProgress++;
   if(missionProgress>=mainMissions[mainChapter-1].need){missionProgress=mainMissions[mainChapter-1].need;missionState=2;status.textContent='Đã hoàn thành nhiệm vụ! Hãy quay lại báo cáo.';}
  }
-  updateHud();showRewardToast(['⚔️ Hạ '+d.name,...rewardLines]);if(!m.worldBoss)status.textContent='Hạ '+d.name+'! +'+expGain+' SM, +'+goldGain+' vàng';
+  updateHud();if(autoFarm)saveGame();showRewardToast(['⚔️ Hạ '+d.name,...rewardLines]);if(!m.worldBoss)status.textContent='Hạ '+d.name+'! +'+expGain+' SM, +'+goldGain+' vàng';
 }
 function xaydaSkillLevel(i){return Math.max(1,Math.min(7,Number(hero.skillLevels?.[i])||1))}
 function renderXaydaSkills(){const section=document.getElementById('xaydaSkillSection'),grid=document.getElementById('skillUpgradeGrid');if(!section||!grid)return;section.style.display=selectedPlanet==='xayda'?'block':'none';if(selectedPlanet!=='xayda')return;const names=['Đấm Galick','Đạn Ki Atomic','Tái tạo','Hóa khỉ'];grid.innerHTML=names.map((name,i)=>{const lv=xaydaSkillLevel(i),cost=lv*100;return '<div class="skill-upgrade-card"><strong>'+name+'</strong><span>Cấp '+lv+'/7</span><button type="button" data-skill-up="'+i+'" '+(lv>=7||hero.potential<cost?'disabled':'')+'>'+(lv>=7?'Đã tối đa':'Nâng · '+cost+' TN')+'</button></div>'}).join('')}
