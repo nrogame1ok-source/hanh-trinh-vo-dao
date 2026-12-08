@@ -22,7 +22,7 @@
 <body><canvas id="game" aria-label="Khu vực trò chơi"></canvas><div id="planetSelect"><div id="planetPanel"><h1>🐉 CHỌN HÀNH TINH</h1><p>Con đường chiến binh của bạn bắt đầu từ đâu?</p><div class="planet-options"><button class="planet-choice" data-planet="earth" type="button"><span class="planet-emoji">🌍</span><b>TRÁI ĐẤT</b><small>Người Trái Đất<br>Khởi đầu cân bằng</small></button><button class="planet-choice" data-planet="namek" type="button"><span class="planet-emoji">🟢</span><b>NAMEK</b><small>Chiến binh Namek<br>Hành tinh xanh</small></button><button class="planet-choice" data-planet="xayda" type="button"><span class="planet-emoji">🔥</span><b>XAYDA</b><small>Chiến binh Xayda<br>Ý chí chiến đấu</small></button></div><small id="planetHint">Chọn hành tinh để bắt đầu hành trình.</small></div></div>
 <div class="hub-top"><div class="player-card"><div class="player-name"><span id="heroName">🐉 Võ sinh</span><small id="levelText">LV. 1</small></div><div class="meter-row"><span class="meter-label">HP</span><div class="meter"><i id="hpFill"></i></div><span id="hpText">100/100</span></div><div class="meter-row"><span class="meter-label">KI</span><div class="meter"><i id="kiFill"></i></div><span id="kiText">50/50</span></div><div class="exp-row"><span class="meter-label">EXP</span><div class="meter"><i id="expFill"></i></div><span id="expText">0/100</span></div></div><div class="hub-actions" aria-label="Menu game"><button id="planetMenuBtn" type="button" title="Thông tin nhân vật" aria-label="Thông tin nhân vật">👤</button><button id="bagBtn" type="button" title="Hành trang" aria-label="Hành trang">🎒</button><button type="button" title="Kỹ năng">✨</button><button type="button" title="Bản đồ">🗺️</button></div></div>
 <div id="inventoryPanel" aria-hidden="true"><section id="inventoryWindow"><header id="inventoryHeader"><h2>🎒 HÀNH TRANG</h2><button id="inventoryClose" type="button">Đóng ✕</button></header><div id="inventoryStats"></div><b style="display:block;color:#f5d991;font-size:12px;margin-bottom:6px">TRANG BỊ</b><div id="equipmentGrid"></div><b style="display:block;color:#f5d991;font-size:12px;margin-bottom:6px">TÚI ĐỒ · 24 Ô</b><div id="bagGrid"></div><b style="display:block;color:#f5d991;font-size:12px;margin:12px 0 6px">💎 SAO PHA LÊ · CHỌN 1 VIÊN RỒI KHẢM VÀO TRANG BỊ</b><div id="splGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"></div><div id="inventoryHint">Chạm vật phẩm để trang bị. Chọn SPL bên dưới, sau đó bấm Khảm SPL trên trang bị. Mỗi món tối đa 7 lỗ; chạm SPL trong túi để chọn rồi khảm. Bấm SPL đã khảm để tháo ra.</div></section></div>
-<div id="status">Kéo cần để di chuyển</div><div id="worldBossBar"><span id="worldBossName">BOSS THẾ GIỚI</span><div id="worldBossTrack"><div id="worldBossFill"></div></div><small id="worldBossHp"></small></div><div id="questBox"><b>📜 NHIỆM VỤ CHÍNH</b><div id="questTitle">Gặp Trưởng lão</div><small id="questProgress">Tìm NPC gần làng</small></div><button id="talkBtn" type="button">NÓI CHUYỆN</button><div id="dialogBox" hidden><b id="dialogTitle">Trưởng lão</b><p id="dialogText"></p><button id="dialogNext" type="button">TIẾP TỤC</button></div><div id="joystick" aria-label="Cần điều khiển"><div id="knob"></div></div>
+<div id="status">Kéo cần để di chuyển</div><div id="rewardFeed" aria-live="polite" style="position:fixed;z-index:8;top:82px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:min(90vw,340px);pointer-events:none"></div><div id="worldBossBar"><span id="worldBossName">BOSS THẾ GIỚI</span><div id="worldBossTrack"><div id="worldBossFill"></div></div><small id="worldBossHp"></small></div><div id="questBox"><b>📜 NHIỆM VỤ CHÍNH</b><div id="questTitle">Gặp Trưởng lão</div><small id="questProgress">Tìm NPC gần làng</small></div><button id="talkBtn" type="button">NÓI CHUYỆN</button><div id="dialogBox" hidden><b id="dialogTitle">Trưởng lão</b><p id="dialogText"></p><button id="dialogNext" type="button">TIẾP TỤC</button></div><div id="joystick" aria-label="Cần điều khiển"><div id="knob"></div></div>
 <div class="bottom-hub" aria-label="Thanh kỹ năng"><button class="skill-slot" type="button"><small>1</small><span class="skill-icon">💨</span><b>Chưởng KI</b></button><button class="skill-slot" type="button"><small>2</small><span class="skill-icon">🌟</span><b>Tái tạo</b></button><button class="skill-slot" type="button"><small>3</small><span class="skill-icon">⚡</span><b>Biến hình</b></button><button class="skill-slot" type="button"><small>4</small><span class="skill-icon">💥</span><b>Tuyệt kỹ</b></button></div>
 <button class="punch" type="button" aria-label="Đấm">ĐẤM<span class="punch-cooldown"></span></button><script>
 (()=>{
@@ -30,6 +30,8 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const pad=document.getElementById('joystick'),knob=document.getElementById('knob');
 const status=document.getElementById('status');
+ const rewardFeed=document.getElementById('rewardFeed');
+ function showRewardToast(lines){if(!lines||!lines.length)return;const el=document.createElement('div');el.style.cssText='padding:7px 12px;border:1px solid #d6b66b;border-radius:7px;background:#101b2df2;color:#fff2cf;font:900 11px system-ui;text-align:center;box-shadow:0 3px 10px #0008;max-width:100%';el.textContent=lines.join('  ·  ');rewardFeed.appendChild(el);while(rewardFeed.children.length>4)rewardFeed.firstChild.remove();setTimeout(()=>el.remove(),4200)}
 const planetSelect=document.getElementById('planetSelect'),heroName=document.getElementById('heroName');
 const planetMenuBtn=document.getElementById('planetMenuBtn');
 const planetProfiles={
@@ -125,15 +127,18 @@ document.getElementById('splGrid').addEventListener('click',e=>{const b=e.target
 bagGrid.addEventListener('click',e=>{const button=e.target.closest('[data-item]');if(!button)return;const index=Number(button.dataset.item),item=inventory[index];if(!item)return;const old=equipped[item.slot];equipped[item.slot]=item;inventory.splice(index,1);if(old)inventory.push(old);refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã trang bị '+item.name+'!'});
 equipmentGrid.addEventListener('click',e=>{const uns=e.target.closest('[data-unspl]');if(uns){const [slot,idx]=uns.dataset.unspl.split('|'),item=equipped[slot];if(!item||!item.spl||!item.spl[idx])return;splInventory.push(item.spl.splice(Number(idx),1)[0]);refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã tháo SPL khỏi '+item.name;return;}const socket=e.target.closest('[data-socket]');if(socket){const item=equipped[socket.dataset.socket];if(!item||selectedSplIndex<0||!splInventory[selectedSplIndex])return;item.spl=item.spl||[];if(item.spl.length>=MAX_SPL_SOCKETS)return;const gem=splInventory.splice(selectedSplIndex,1)[0];item.spl.push(gem);selectedSplIndex=-1;refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã khảm '+splText(gem)+' vào '+item.name;return;}const up=e.target.closest('[data-upgrade]');if(up){const slot=up.dataset.upgrade,item=equipped[slot];if(!item)return;const cost=(item.stars||0)+1;if((item.stars||0)>=MAX_STARS){status.textContent='Trang bị đã đạt tối đa 7 sao!';return}if(starCrystals<cost){status.textContent='Cần '+cost+' Sao pha lê để ép cấp tiếp theo!';return}starCrystals-=cost;item.stars=(item.stars||0)+1;refreshEquipmentStats();renderInventory();updateHud();status.textContent='Ép sao thành công! '+item.name+' đạt '+item.stars+' sao.';return}const button=e.target.closest('[data-unequip]');if(!button)return;const slot=button.dataset.unequip,item=equipped[slot];if(!item)return;if(inventory.length>=24){status.textContent='Túi đồ đã đầy!';return}inventory.push(item);equipped[slot]=null;refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã tháo '+item.name});
 function giveLoot(m){
- const chance=m.isSuper?1:m.isElite?.72:.12;
- if(Math.random()>chance)return;
- const pool=itemCatalog.filter(item=>m.isSuper?item.rarity==='Hiếm':m.isElite?true:item.rarity==='Thường');
- const splCount=rollDropSplCount();
-  const item={...pool[Math.floor(Math.random()*pool.length)],stars:0,spl:Array.from({length:splCount},()=>createSpl())};
- if(inventory.length<24){inventory.push(item);status.textContent=(m.isSuper?'SIÊU QUÁI RƠI ĐỒ HIẾM: ':m.isElite?'TINH ANH RƠI ĐỒ: ':'Nhặt được: ')+item.name+' · '+splCount+' SPL gắn sẵn!';}
- else status.textContent='Túi đồ đầy! Bỏ trống ô để nhặt '+item.name;
- if((m.isSuper&&Math.random()<.65)||(m.isElite&&Math.random()<.3)){const amount=m.isSuper?2:1;starCrystals+=amount;status.textContent='Nhận được ⭐ '+amount+' Sao pha lê! Tổng: '+starCrystals;}
- if((m.isSuper&&Math.random()<.6)||(m.isElite&&Math.random()<.3)){const gem=createSpl();splInventory.push(gem);status.textContent='Nhặt được '+gem.icon+' '+splText(gem)+'! Mở hành trang để khảm.';}
+  const rewards=[];
+  const chance=m.isSuper?1:m.isElite?.72:.12;
+  if(Math.random()<=chance){
+   const pool=itemCatalog.filter(item=>m.isSuper?item.rarity==='Hiếm':m.isElite?true:item.rarity==='Thường');
+   const splCount=rollDropSplCount();
+   const item={...pool[Math.floor(Math.random()*pool.length)],stars:0,spl:Array.from({length:splCount},()=>createSpl())};
+   if(inventory.length<24){inventory.push(item);rewards.push('🎒 '+item.name+(splCount?' · '+splCount+' SPL':''));}
+   else rewards.push('🎒 Túi đầy: '+item.name+' không nhặt được');
+  }
+  if((m.isSuper&&Math.random()<.65)||(m.isElite&&Math.random()<.3)){const amount=m.isSuper?2:1;starCrystals+=amount;rewards.push('⭐ +'+amount+' Sao pha lê');}
+  if((m.isSuper&&Math.random()<.6)||(m.isElite&&Math.random()<.3)){const gem=createSpl();splInventory.push(gem);rewards.push('💎 '+splText(gem));}
+  return rewards;
 }
 
 const elder={x:world.w/2,y:world.h/2-125,name:'Sư phụ'};
@@ -239,13 +244,13 @@ function talkToElder(){interactMission('master')}
 function talkToScout(){interactMission('bo')}
 talkBtn.addEventListener('click',()=>{if(distance(player,scout)<105)talkToScout();else talkToElder()});
 function defeatMonster(m){
- m.alive=false;m.respawn=m.worldBoss?300:(m.isSuper?90:m.isElite?45:20);const d=monsterTypes[m.type];gainExp(d.exp);hero.coins+=Math.round((m.worldBoss?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5)))*(1+equipmentGold/100));if(!m.worldBoss)giveLoot(m);
+  m.alive=false;m.respawn=m.worldBoss?300:(m.isSuper?90:m.isElite?45:20);const d=monsterTypes[m.type];const expGain=Math.round(d.exp*(1+equipmentPotential/100));const goldGain=Math.round((m.worldBoss?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5)))*(1+equipmentGold/100));gainExp(d.exp);hero.coins+=goldGain;const rewardLines=['✨ +'+expGain+' EXP','🪙 +'+goldGain+' vàng'];if(!m.worldBoss)rewardLines.push(...giveLoot(m));
  if(m.worldBoss){worldBossDefeated=true;status.textContent='HẠ GỤC BOSS THẾ GIỚI! +'+d.exp+' EXP, +500 vàng';}
  if(mainChapter<=10&&missionState===1&&mainMissions[mainChapter-1].types.includes(m.type)){
   missionProgress++;
   if(missionProgress>=mainMissions[mainChapter-1].need){missionProgress=mainMissions[mainChapter-1].need;missionState=2;status.textContent='Đã hoàn thành nhiệm vụ! Hãy quay lại báo cáo.';}
  }
- updateHud();if(!m.worldBoss)status.textContent='Hạ '+d.name+'! +'+d.exp+' EXP';
+  updateHud();showRewardToast(['⚔️ Hạ '+d.name,...rewardLines]);if(!m.worldBoss)status.textContent='Hạ '+d.name+'! +'+expGain+' EXP, +'+goldGain+' vàng';
 }
 function popDamage(x,y,value,color='#fff0a6'){damageTexts.push({x,y,text:String(value),color,life:.85,maxLife:.85,vy:-34})}
 function hitMonster(m,damage){damage=Math.round(damage*(1+equipmentDamagePct/100));const dealt=Math.min(damage,m.hp);m.hp-=damage;m.hit=.18;popDamage(m.x,m.y-24,dealt,'#ffe27a');if(dealt>0){hero.hp=Math.min(hero.maxHp,hero.hp+dealt*equipmentLifeSteal/100);hero.ki=Math.min(hero.maxKi,hero.ki+dealt*equipmentKiSteal/100);updateHud();}if(m.hp<=0)defeatMonster(m)}
