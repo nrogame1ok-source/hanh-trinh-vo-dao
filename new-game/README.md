@@ -1,4 +1,4 @@
-# Thiên Hà Võ Đạo — bản thử nghiệm
+# Ngọc Rồng Offline v3.6 — bản thử nghiệm
 
 Đây là thư mục game mới, tách biệt với game cũ ở thư mục gốc.
 
@@ -19,4 +19,4 @@ Reldens là ứng viên cho giai đoạn máy chủ/multiplayer. Reldens đượ
 - Tài liệu cài đặt: https://www.reldens.com/installation
 - Demo: https://demo.reldens.com/
 
-Khi tích hợp Reldens, cần giữ thông báo bản quyền MIT và kiểm tra giấy phép riêng của mọi tài nguyên đồ họa/âm thanh được thêm vào. Nhân vật, tên gọi, bản đồ, hình ảnh và cốt truyện của Thiên Hà Võ Đạo sẽ là nội dung riêng, không sao chép tài sản độc quyền của game khác.
+Khi tích hợp Reldens, cần giữ thông báo bản quyền MIT và kiểm tra giấy phép riêng của mọi tài nguyên đồ họa/âm thanh được thêm vào. Nhân vật, tên gọi, bản đồ, hình ảnh và cốt truyện của Ngọc Rồng Offline v3.6 sẽ là nội dung riêng, không sao chép tài sản độc quyền của game khác.
