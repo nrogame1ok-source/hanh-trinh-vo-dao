@@ -61,7 +61,7 @@ planetMenuBtn.addEventListener('click',openCharacterInfo);
 
 let vw=innerWidth,vh=innerHeight,dpr=1,last=0;
 const MAP_WIDTH=1800;
- const world={w:MAP_WIDTH*10,h:1500};
+ const world={w:MAP_WIDTH*20,h:1500};
 const mapZones=[
 {name:'Làng Kakarot',short:'LÀNG KHỞI HÀNH',terrain:'#315b45',accent:'#8eaa65',desc:'Mộc nhân · Khởi đầu'},
 {name:'Sa mạc',short:'SA MẠC',terrain:'#a98a51',accent:'#e0c27b',desc:'Quái cát · Thổ phỉ'},
@@ -72,7 +72,17 @@ const mapZones=[
 {name:'Thành phố ma',short:'THÀNH PHỐ MA',terrain:'#46566a',accent:'#9ab7c7',desc:'Quái vật ma quái'},
 {name:'Pháo đài Ma Vương',short:'PHÁO ĐÀI MA VƯƠNG',terrain:'#51445f',accent:'#b99bd2',desc:'Akkuman · Tambourine · Drum'},
 {name:'Đại hội Võ thuật',short:'ĐẠI HỘI VÕ THUẬT',terrain:'#8a704b',accent:'#e0c27b',desc:'Đối thủ võ đài'},
-{name:'Doanh trại Độc Nhãn',short:'DOANH TRẠI ĐỘC NHÃN',terrain:'#59616a',accent:'#c2b9a5',desc:'Trung Úy Trắng'}
+{name:'Doanh trại Độc Nhãn',short:'DOANH TRẠI ĐỘC NHÃN',terrain:'#59616a',accent:'#c2b9a5',desc:'Trung Úy Trắng'},
+{name:'Làng Mori – Namek',short:'LÀNG MORI',terrain:'#547d67',accent:'#a4d18b',desc:'Chiến binh Namek · Lính Frieza'},
+{name:'Thung lũng Namek',short:'THUNG LŨNG NAMEK',terrain:'#638b75',accent:'#b5d78d',desc:'Dodoria · Zarbon'},
+{name:'Căn cứ Ginyu',short:'CĂN CỨ GINYU',terrain:'#625a78',accent:'#c5a6e6',desc:'Đội đặc nhiệm Ginyu'},
+{name:'Hành tinh Frieza',short:'HÀNH TINH FRIEZA',terrain:'#55465c',accent:'#d5a2d5',desc:'Frieza · Quân đoàn Frieza'},
+{name:'Đảo Kame – Android',short:'ĐẢO KAME',terrain:'#4b806c',accent:'#a6d6a2',desc:'Android 19 · Android 20'},
+{name:'Thành phố hoang',short:'THÀNH PHỐ HOANG',terrain:'#626a70',accent:'#c5c9c7',desc:'Android 17 · Android 18'},
+{name:'Đảo Xé – Tế bào',short:'ĐẢO XÉ',terrain:'#6d7950',accent:'#c6d477',desc:'Cell · Cell Junior'},
+{name:'Đấu trường Cell Games',short:'CELL GAMES',terrain:'#77715c',accent:'#e4d49a',desc:'Perfect Cell · Cell Junior'},
+{name:'Thế giới Ma Bư',short:'THẾ GIỚI MA BƯ',terrain:'#70516b',accent:'#e4a0cb',desc:'Dabura · Babidi · Ma Bư'},
+{name:'Thánh địa Kaioshin',short:'THÁNH ĐỊA KAIOSHIN',terrain:'#4e6680',accent:'#a5d8e8',desc:'Ma Bư thuần khiết · Kaioshin'}
 ];
 let activeMap=0;
 const player={x:210,y:world.h/2,speed:315,r:17};
@@ -157,6 +167,27 @@ const itemCatalog=[
  {id:"angel_boots",name:"Giày chiến binh cấp 5",slot:"boots",icon:"👢",rarity:"Thường",damage:8,hp:130,ki:75,armor:1,flatArmor:15,minTier:5},
  {id:"angel_radar",name:"Rada cấp 5",slot:"radar",icon:"📡",rarity:"Hiếm",damage:5,hp:65,ki:170,armor:1,flatArmor:15,minTier:5}
 ]
+
+// Bộ trang bị theo cốt truyện: cấp 6–15, mỗi cấp đủ 5 món.
+const storyGearSets=[
+{tier:6,set:'Namek',damage:66,hp:330,ki:205,armor:1.25,flat:19},
+{tier:7,set:'Frieza',damage:88,hp:420,ki:260,armor:1.55,flat:23},
+{tier:8,set:'Ginyu',damage:112,hp:530,ki:325,armor:1.9,flat:28},
+{tier:9,set:'Hoàng đế Frieza',damage:140,hp:660,ki:405,armor:2.3,flat:34},
+{tier:10,set:'Android',damage:172,hp:810,ki:490,armor:2.75,flat:41},
+{tier:11,set:'Sát thủ nhân tạo',damage:208,hp:980,ki:590,armor:3.25,flat:49},
+{tier:12,set:'Tế bào',damage:248,hp:1170,ki:700,armor:3.8,flat:58},
+{tier:13,set:'Perfect Cell',damage:292,hp:1380,ki:820,armor:4.4,flat:68},
+{tier:14,set:'Ma Bư',damage:340,hp:1620,ki:960,armor:5.1,flat:79},
+{tier:15,set:'Kaioshin',damage:395,hp:1900,ki:1120,armor:5.9,flat:92}];
+const storyGearSlots=[
+{slot:'weapon',part:'Quần',icon:'👖',damage:1,hp:0,ki:0,armor:0,flat:0},
+{slot:'armor',part:'Áo',icon:'🥋',damage:0,hp:.72,ki:.12,armor:.28,flat:0},
+{slot:'gloves',part:'Găng',icon:'🥊',damage:.82,hp:.08,ki:.05,armor:.12,flat:0},
+{slot:'boots',part:'Giày',icon:'👢',damage:.08,hp:.34,ki:.18,armor:.18,flat:0},
+{slot:'radar',part:'Rada',icon:'📡',damage:.04,hp:.22,ki:.55,armor:.12,flat:0}];
+for(const set of storyGearSets)for(const part of storyGearSlots){const rare=part.slot==='gloves'||part.slot==='radar';itemCatalog.push({id:'story_tier_'+set.tier+'_'+part.slot,name:part.part+' '+set.set,slot:part.slot,icon:part.icon,rarity:rare?'Hiếm':'Thường',damage:Math.round(set.damage*part.damage),hp:Math.round(set.hp*part.hp),ki:Math.round(set.ki*part.ki),armor:Number((set.armor*part.armor).toFixed(2)),flatArmor:Math.round(set.flat*part.flat),minTier:set.tier,storySet:set.set});}
+
 const inventory=[],equipped={weapon:null,armor:null,gloves:null,boots:null,radar:null};
 const inventoryPanel=document.getElementById('inventoryPanel'),bagGrid=document.getElementById('bagGrid'),equipmentGrid=document.getElementById('equipmentGrid'),inventoryStats=document.getElementById('inventoryStats');let selectedBagIndex=-1,multiSelectMode=false;const selectedBagIndices=new Set();
 let equipmentDamage=0,equipmentArmor=0,equipmentFlatArmor=0,equipmentLifeSteal=0,equipmentKiSteal=0,equipmentPotential=0,equipmentGold=0,equipmentDamagePct=0,equipmentHpPct=0;
@@ -215,7 +246,7 @@ document.getElementById('recruitDisciple').addEventListener('click',()=>{if(disc
 fusionBtn.addEventListener('click',()=>{if(!disciple)return;if(fusionTime>0){fusionTime=0;renderDisciple();saveGame();status.textContent='Đã tách hợp thể!';return;}fusionTime=potaraOwned?Infinity:600;renderDisciple();saveGame();status.textContent=potaraOwned?'Hợp thể Potara vĩnh viễn!':'Hợp thể thành công! Kéo dài 10 phút.'});potaraBtn.addEventListener('click',()=>{if(potaraOwned){status.textContent='Bạn đã có bông tai Potara.';return;}if(hero.coins<5000){status.textContent='Cần 5.000 vàng để nhận bông tai Potara.';return;}hero.coins-=5000;potaraOwned=true;renderDisciple();saveGame();status.textContent='Đã nhận bông tai Potara! Hợp thể không giới hạn thời gian.'});
 const SAVE_KEY='htvd_save_v1',BACKUP_KEY='htvd_save_backup_v1';
 function saveGame(){try{hero.transformStage=selectedTransformStage;hero.activeTransformStage=activeTransformStage;const next=JSON.stringify({hero,player:{x:player.x,y:player.y},activeMap,selectedPlanet,inventory,equipped,splInventory,mainChapter,missionState,missionProgress,worldBossDefeated,worldBossSpawned,disciple,potaraOwned,fusionTime:potaraOwned&&fusionTime>0?'permanent':Math.max(0,fusionTime)});const previous=localStorage.getItem(SAVE_KEY);if(previous){try{const check=JSON.parse(previous);if(check&&check.hero)localStorage.setItem(BACKUP_KEY,previous);}catch(e){}}localStorage.setItem(SAVE_KEY,next);}catch(e){status.textContent='Không thể lưu dữ liệu trên trình duyệt này.';}}
-function loadGame(){try{let raw=localStorage.getItem(SAVE_KEY),d=null,recovered=false;try{d=raw?JSON.parse(raw):null;}catch(e){d=null;}if(!d||!d.hero){const backup=localStorage.getItem(BACKUP_KEY);if(backup){try{const candidate=JSON.parse(backup);if(candidate&&candidate.hero){raw=backup;d=candidate;recovered=true;}}catch(e){}}}if(!d||!d.hero)return;Object.assign(hero,d.hero);disciple=d.disciple||null;potaraOwned=!!d.potaraOwned;fusionTime=d.fusionTime==='permanent'&&potaraOwned?Infinity:Math.max(0,Number(d.fusionTime)||0);renderDisciple();hero.skillLevels=Array.isArray(d.hero.skillLevels)?d.hero.skillLevels:[1,1,1,1];if(d.hero.sm==null){const legacySm=Math.max(0,Number(d.hero.exp)||0);hero.sm=legacySm;hero.potential=(Number(hero.potential)||0)+legacySm;}hero.exp=0;if(d.player){player.x=d.player.x;player.y=d.player.y;}const oldMap=Number.isFinite(Number(d.activeMap))?Math.max(0,Math.min(mapZones.length-1,Number(d.activeMap))):Math.max(0,Math.min(mapZones.length-1,Math.floor(player.x/1000)));const savedX=d.player&&Number.isFinite(Number(d.player.x))?Number(d.player.x):90;const newLocalX=savedX-oldMap*MAP_WIDTH,legacyLocalX=savedX-oldMap*1000;const localX=newLocalX>=0&&newLocalX<MAP_WIDTH?newLocalX:legacyLocalX>=0&&legacyLocalX<1000?legacyLocalX:90;activeMap=oldMap;player.x=activeMap*MAP_WIDTH+Math.max(player.r+4,Math.min(MAP_WIDTH-player.r-4,localX));if(d.selectedPlanet&&planetProfiles[d.selectedPlanet]){selectedPlanet=d.selectedPlanet;planetTheme=planetProfiles[selectedPlanet];heroName.textContent=planetTheme.name;renderXaydaSkills();const savedSkillNames=selectedPlanet==='xayda'?['Đấm Galick','Đạn Ki Atomic','Tái tạo','Biến hình']:['Chưởng KI','Tái tạo','Biến hình','Tuyệt kỹ'];document.querySelectorAll('.skill-slot').forEach((b,i)=>{const label=b.querySelector('b');if(label)label.textContent=savedSkillNames[i]});}if(Array.isArray(d.inventory))inventory.splice(0,inventory.length,...d.inventory);if(d.equipped)for(const slot of equipmentSlots)equipped[slot]=d.equipped[slot]||null;const syncGearName=item=>{if(!item)return;const base=itemCatalog.find(x=>x.id===item.id);if(base){item.name=base.name;item.icon=base.icon;item.slot=base.slot;item.minTier=base.minTier||1;}};inventory.forEach(syncGearName);for(const slot of equipmentSlots)syncGearName(equipped[slot]);splInventory=normalizeSplInventory(d.splInventory);mainChapter=Math.max(1,Math.min(11,Number(d.mainChapter)||1));missionState=Number(d.missionState)||0;missionProgress=Number(d.missionProgress)||0;selectedTransformStage=Math.max(1,Math.min(5,Number(d.hero.transformStage)||1));activeTransformStage=Math.max(0,Math.min(5,Number(d.hero.activeTransformStage)||0));if(activeTransformStage&&!transformUnlocked(activeTransformStage))activeTransformStage=0;ssj2Form=activeTransformStage>0;updateTransformSkillLabel();player.x=Math.max(activeMap*MAP_WIDTH+player.r,Math.min((activeMap+1)*MAP_WIDTH-player.r,player.x));player.y=Number.isFinite(Number(player.y))?Math.max(player.r,Math.min(world.h-player.r,player.y)):world.h/2;worldBossDefeated=false;worldBossSpawned=false;refreshEquipmentStats();if(recovered){localStorage.setItem(SAVE_KEY,raw);status.textContent='Đã khôi phục từ bản sao lưu dự phòng.';}}catch(e){console.warn('Save load failed',e);}}
+function loadGame(){try{let raw=localStorage.getItem(SAVE_KEY),d=null,recovered=false;try{d=raw?JSON.parse(raw):null;}catch(e){d=null;}if(!d||!d.hero){const backup=localStorage.getItem(BACKUP_KEY);if(backup){try{const candidate=JSON.parse(backup);if(candidate&&candidate.hero){raw=backup;d=candidate;recovered=true;}}catch(e){}}}if(!d||!d.hero)return;Object.assign(hero,d.hero);disciple=d.disciple||null;potaraOwned=!!d.potaraOwned;fusionTime=d.fusionTime==='permanent'&&potaraOwned?Infinity:Math.max(0,Number(d.fusionTime)||0);renderDisciple();hero.skillLevels=Array.isArray(d.hero.skillLevels)?d.hero.skillLevels:[1,1,1,1];if(d.hero.sm==null){const legacySm=Math.max(0,Number(d.hero.exp)||0);hero.sm=legacySm;hero.potential=(Number(hero.potential)||0)+legacySm;}hero.exp=0;if(d.player){player.x=d.player.x;player.y=d.player.y;}const oldMap=Number.isFinite(Number(d.activeMap))?Math.max(0,Math.min(mapZones.length-1,Number(d.activeMap))):Math.max(0,Math.min(mapZones.length-1,Math.floor(player.x/1000)));const savedX=d.player&&Number.isFinite(Number(d.player.x))?Number(d.player.x):90;const newLocalX=savedX-oldMap*MAP_WIDTH,legacyLocalX=savedX-oldMap*1000;const localX=newLocalX>=0&&newLocalX<MAP_WIDTH?newLocalX:legacyLocalX>=0&&legacyLocalX<1000?legacyLocalX:90;activeMap=oldMap;player.x=activeMap*MAP_WIDTH+Math.max(player.r+4,Math.min(MAP_WIDTH-player.r-4,localX));if(d.selectedPlanet&&planetProfiles[d.selectedPlanet]){selectedPlanet=d.selectedPlanet;planetTheme=planetProfiles[selectedPlanet];heroName.textContent=planetTheme.name;renderXaydaSkills();const savedSkillNames=selectedPlanet==='xayda'?['Đấm Galick','Đạn Ki Atomic','Tái tạo','Biến hình']:['Chưởng KI','Tái tạo','Biến hình','Tuyệt kỹ'];document.querySelectorAll('.skill-slot').forEach((b,i)=>{const label=b.querySelector('b');if(label)label.textContent=savedSkillNames[i]});}if(Array.isArray(d.inventory))inventory.splice(0,inventory.length,...d.inventory);if(d.equipped)for(const slot of equipmentSlots)equipped[slot]=d.equipped[slot]||null;const syncGearName=item=>{if(!item)return;const base=itemCatalog.find(x=>x.id===item.id);if(base){item.name=base.name;item.icon=base.icon;item.slot=base.slot;item.minTier=base.minTier||1;}};inventory.forEach(syncGearName);for(const slot of equipmentSlots)syncGearName(equipped[slot]);splInventory=normalizeSplInventory(d.splInventory);mainChapter=Math.max(1,Math.min(21,Number(d.mainChapter)||1));missionState=Number(d.missionState)||0;missionProgress=Number(d.missionProgress)||0;selectedTransformStage=Math.max(1,Math.min(5,Number(d.hero.transformStage)||1));activeTransformStage=Math.max(0,Math.min(5,Number(d.hero.activeTransformStage)||0));if(activeTransformStage&&!transformUnlocked(activeTransformStage))activeTransformStage=0;ssj2Form=activeTransformStage>0;updateTransformSkillLabel();player.x=Math.max(activeMap*MAP_WIDTH+player.r,Math.min((activeMap+1)*MAP_WIDTH-player.r,player.x));player.y=Number.isFinite(Number(player.y))?Math.max(player.r,Math.min(world.h-player.r,player.y)):world.h/2;worldBossDefeated=false;worldBossSpawned=false;refreshEquipmentStats();if(recovered){localStorage.setItem(SAVE_KEY,raw);status.textContent='Đã khôi phục từ bản sao lưu dự phòng.';}}catch(e){console.warn('Save load failed',e);}}
 function exportSaveFile(){try{saveGame();const raw=localStorage.getItem(SAVE_KEY);if(!raw)throw new Error('Không có dữ liệu lưu');const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hanh-trinh-vo-dao-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Đã xuất file sao lưu nhân vật.';}catch(e){status.textContent='Không thể xuất file sao lưu trên thiết bị này.';}}
 document.getElementById('exportSaveBtn').addEventListener('click',exportSaveFile);
 document.getElementById('importSaveBtn').addEventListener('click',()=>document.getElementById('importSaveFile').click());
@@ -253,7 +284,7 @@ function giveLoot(m){
   const rewards=[];
   const chance=m.worldBoss?1:m.isSuper?.45:m.isElite?.22:.04;
   if(Math.random()<=chance){
-   const tier=m.worldBoss?5:m.mapIndex===9?5:m.mapIndex===8?4:m.mapIndex===7?3:2;
+   const tier=m.worldBoss?15:m.mapIndex>=10?Math.min(15,6+(m.mapIndex-10)):m.mapIndex===9?5:m.mapIndex===8?4:m.mapIndex===7?3:2;
    const pool=itemCatalog.filter(item=>item.dropEnabled!==false&&(tier>=3?item.minTier===tier:(item.minTier||1)<=2)&&(m.worldBoss?true:m.isSuper?item.rarity==='Hiếm':m.isElite?true:item.rarity==='Thường'));
    if(pool.length){
     const starCount=rollDropSplCount();
@@ -282,7 +313,17 @@ const mainMissions=[
  {chapter:7,title:'Truyện Đôrêmon tập 1',npc:'master',types:['ghost'],need:1,brief:'Đánh bại quái mạnh để tìm Truyện Đôrêmon tập 1, sau đó báo cáo Sư phụ.',reward:180,item:'Truyện Đôrêmon tập 1'},
  {chapter:8,title:'Thử thách Boss trùm',npc:'bo',types:['serpent','dark','phoenix'],need:3,brief:'Đánh bại các Boss: Akkuman, Tambourine và Drum.',reward:260},
  {chapter:9,title:'Đại Hội Võ Thuật',npc:'bo',types:['tournament'],need:3,brief:'Vượt qua vòng đấu bằng cách đánh bại 3 đối thủ võ đài.',reward:300},
- {chapter:10,title:'Doanh Trại Độc Nhãn',npc:'bo',types:['dragon'],need:1,brief:'Đột nhập doanh trại và đánh bại Trung Úy Trắng.',reward:400}
+ {chapter:10,title:'Doanh Trại Độc Nhãn',npc:'bo',types:['dragon'],need:1,brief:'Đột nhập doanh trại và đánh bại Trung Úy Trắng.',reward:400},
+ {chapter:11,title:'Đặt chân đến Namek',npc:'master',types:['namek_warrior'],need:5,brief:'Khám phá Làng Mori và đánh bại 5 Chiến binh Namek bị kích động.',reward:520},
+ {chapter:12,title:'Hai thuộc hạ của Frieza',npc:'bo',types:['dodoria','zarbon'],need:2,brief:'Đánh bại Dodoria và Zarbon để mở đường tiến vào căn cứ Frieza.',reward:700},
+ {chapter:13,title:'Đội đặc nhiệm Ginyu',npc:'master',types:['ginyu_soldier','ginyu'],need:5,brief:'Đánh bại lính đặc nhiệm và Đội trưởng Ginyu.',reward:900},
+ {chapter:14,title:'Hoàng đế vũ trụ',npc:'bo',types:['frieza_guard','frieza'],need:4,brief:'Vượt qua hộ vệ và đánh bại Frieza.',reward:1250},
+ {chapter:15,title:'Mối đe dọa từ tương lai',npc:'master',types:['android19','android20'],need:3,brief:'Điều tra và đánh bại Android 19 và Android 20.',reward:1500},
+ {chapter:16,title:'Cặp song sinh Android',npc:'bo',types:['android17','android18'],need:2,brief:'Ngăn Android 17 và 18 phá hoại thành phố.',reward:1850},
+ {chapter:17,title:'Tế bào hoàn hảo',npc:'master',types:['cell_jr','cell'],need:5,brief:'Đánh bại Cell Junior và truy tìm Cell.',reward:2300},
+ {chapter:18,title:'Giải đấu Cell Games',npc:'bo',types:['cell_jr','perfect_cell'],need:4,brief:'Vượt qua Cell Games và đánh bại Perfect Cell.',reward:3000},
+ {chapter:19,title:'Ma thuật của Babidi',npc:'master',types:['babidi','dabura'],need:2,brief:'Phá kế hoạch của Babidi và đánh bại Dabura.',reward:3800},
+ {chapter:20,title:'Trận chiến cuối với Ma Bư',npc:'bo',types:['majin_buu','kid_buu'],need:2,brief:'Đánh bại Ma Bư và Ma Bư thuần khiết để bảo vệ Trái Đất.',reward:5000}
 ];
 function positionMissionNpcs(){const start=(Math.min(10,Math.max(1,mainChapter))-1)*MAP_WIDTH;elder.x=start+250;scout.x=start+430;elder.y=world.h/2-125;scout.y=world.h/2-70;}
 let facingX=1,facingY=0,walkTime=0,playerAction='',actionTime=0,transformTime=0,tickClock=0,ssj2Form=false,xaydaDamageBuffTime=0,xaydaDamageBuffPct=0;
@@ -325,14 +366,33 @@ const monsterTypes={
  worldboss_earth:{name:'Đại Ma Vương Piccolo',emoji:'👿',hp:6000,damage:52,exp:1000,color:'#70b85b'},
  worldboss_namek:{name:'Frieza',emoji:'👾',hp:7000,damage:58,exp:1200,color:'#c68bdc'},
  worldboss_xayda:{name:'Vegeta',emoji:'🦹',hp:6500,damage:55,exp:1100,color:'#5c9bd7'},
- tournament:{name:'Đối thủ võ đài',emoji:'🥋',hp:475,damage:27,exp:80,color:'#c7a35c'}
+ tournament:{name:'Đối thủ võ đài',emoji:'🥋',hp:475,damage:27,exp:80,color:'#c7a35c'},
+ namek_warrior:{name:'Chiến binh Namek',emoji:'🟢',hp:850,damage:46,exp:210,color:'#64b77a'},
+ frieza_soldier:{name:'Lính Frieza',emoji:'👾',hp:980,damage:52,exp:235,color:'#8d83b8'},
+ dodoria:{name:'Dodoria',emoji:'👹',hp:4200,damage:88,exp:850,color:'#d77b87'},
+ zarbon:{name:'Zarbon',emoji:'🧝',hp:4700,damage:94,exp:950,color:'#65b79a'},
+ ginyu_soldier:{name:'Đặc nhiệm Ginyu',emoji:'🪖',hp:1450,damage:65,exp:300,color:'#b76b72'},
+ ginyu:{name:'Đội trưởng Ginyu',emoji:'🦸',hp:6200,damage:112,exp:1300,color:'#9c668c'},
+ frieza_guard:{name:'Hộ vệ Frieza',emoji:'👾',hp:1900,damage:76,exp:390,color:'#b9a0d8'},
+ frieza:{name:'Frieza',emoji:'👿',hp:9000,damage:145,exp:2200,color:'#c58cdb'},
+ android19:{name:'Android 19',emoji:'🤖',hp:3100,damage:88,exp:520,color:'#b9a8a0'},
+ android20:{name:'Android 20',emoji:'🧑‍🔬',hp:3700,damage:98,exp:650,color:'#a9a7a2'},
+ android17:{name:'Android 17',emoji:'🧑',hp:4800,damage:112,exp:820,color:'#8fa6a0'},
+ android18:{name:'Android 18',emoji:'👩',hp:5200,damage:118,exp:900,color:'#d0b08d'},
+ cell_jr:{name:'Cell Junior',emoji:'🟢',hp:2300,damage:100,exp:600,color:'#82ad65'},
+ cell:{name:'Cell',emoji:'🦖',hp:7200,damage:145,exp:1450,color:'#78a75e'},
+ perfect_cell:{name:'Perfect Cell',emoji:'🦖',hp:10500,damage:178,exp:2600,color:'#719b54'},
+ babidi:{name:'Babidi',emoji:'🧙',hp:4200,damage:120,exp:900,color:'#9b82b5'},
+ dabura:{name:'Dabura',emoji:'😈',hp:7800,damage:165,exp:1900,color:'#9b4f65'},
+ majin_buu:{name:'Ma Bư',emoji:'🩷',hp:9800,damage:175,exp:2400,color:'#d77eae'},
+ kid_buu:{name:'Ma Bư thuần khiết',emoji:'💗',hp:14500,damage:215,exp:3600,color:'#e78bb9'}
 };
-function addMonster(type,x,y){const d=monsterTypes[type];const mapIndex=Math.max(0,Math.min(9,Math.floor(x/MAP_WIDTH)));const hpScale=1.35+mapIndex*.08,damageScale=1.25+mapIndex*.07;const maxHp=Math.round(d.hp*hpScale);const m={type,x,y,homeX:x,homeY:y,mapIndex,leash:115,hp:maxHp,maxHp,damage:Math.round(d.damage*damageScale),alive:true,respawn:0,hit:0,attack:0};monsters.push(m);return m}
+function addMonster(type,x,y){const d=monsterTypes[type];const mapIndex=Math.max(0,Math.min(mapZones.length-1,Math.floor(x/MAP_WIDTH)));const hpScale=1.35+mapIndex*.08,damageScale=1.25+mapIndex*.07;const maxHp=Math.round(d.hp*hpScale);const m={type,x,y,homeX:x,homeY:y,mapIndex,leash:115,hp:maxHp,maxHp,damage:Math.round(d.damage*damageScale),alive:true,respawn:0,hit:0,attack:0};monsters.push(m);return m}
 function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonster(type,zone*MAP_WIDTH+dx,y);m.mapIndex=zone;}}
  // Mỗi chương có nhiều bãi quái gần nhau, bố trí thành cụm để dễ nhìn và dễ farm.
  // Bãi farm thử thách riêng cho từng bản đồ: 4 tinh anh + 1 siêu quái.
  const eliteFarmSpots=[[920,570],[970,625],[1020,560],[1070,620],[995,690]];
- const eliteFarmTypes=['wolf','sand','bandit','scorpion','golem','bandit','ghost','dark','tournament','dragon'];
+ const eliteFarmTypes=['wolf','sand','bandit','scorpion','golem','bandit','ghost','dark','tournament','dragon','namek_warrior','namek_warrior','frieza_soldier','ginyu_soldier','frieza_guard','android19','android17','cell_jr','dabura','majin_buu'];
  eliteFarmTypes.forEach((type,zone)=>addEliteFarmCamp(type,zone,eliteFarmSpots));
 
  spawnCamp('wolf',0,[[245,570],[300,625],[355,555],[430,610],[690,880],[750,930],[810,860],[870,920],[1120,540],[1180,600],[1240,530],[1300,590],[1480,880],[1540,940],[1600,870]]);
@@ -353,6 +413,17 @@ function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonste
  spawnCamp('phoenix',7,[[1280,510],[1340,570],[1400,505],[1460,565]]);
  spawnCamp('tournament',8,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955],[1180,530],[1240,590],[1300,525],[1360,585]]);
  spawnCamp('dragon',9,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955],[1180,530],[1240,590],[1300,525],[1360,585],[1500,900],[1560,960],[1620,895]]);
+ // Mười khu vực tiếp theo: Namek, Frieza, Android, Cell và Ma Bư.
+ spawnCamp('namek_warrior',10,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955],[1180,530],[1240,590]]);spawnCamp('dodoria',10,[[1450,870]]);spawnCamp('zarbon',10,[[1580,960]]);
+ spawnCamp('frieza_soldier',11,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955],[1180,530],[1240,590]]);spawnCamp('dodoria',11,[[1450,870]]);spawnCamp('zarbon',11,[[1580,960]]);
+ spawnCamp('ginyu_soldier',12,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955],[1180,530],[1240,590]]);spawnCamp('ginyu',12,[[1500,900]]);
+ spawnCamp('frieza_guard',13,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955],[1180,530],[1240,590]]);spawnCamp('frieza',13,[[1500,900]]);
+ spawnCamp('android19',14,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955]]);spawnCamp('android20',14,[[1500,900]]);
+ spawnCamp('android17',15,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955]]);spawnCamp('android18',15,[[1500,900]]);
+ spawnCamp('cell_jr',16,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955],[1180,530],[1240,590]]);spawnCamp('cell',16,[[1500,900]]);
+ spawnCamp('cell_jr',17,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955]]);spawnCamp('perfect_cell',17,[[1500,900]]);
+ spawnCamp('babidi',18,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955]]);spawnCamp('dabura',18,[[1500,900]]);
+ spawnCamp('majin_buu',19,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955]]);spawnCamp('kid_buu',19,[[1500,900]]);
  function addEliteFarmCamp(baseType,zone,spots){
  const base=monsterTypes[baseType];
  for(let i=0;i<spots.length;i++){
@@ -369,7 +440,7 @@ function updateEffectPanel(){const panel=document.getElementById('effectPanel'),
 function updateHud(){
  hpFill.style.width=(hero.hp/hero.maxHp*100)+'%';kiFill.style.width=(hero.ki/hero.maxKi*100)+'%';expFill.style.width=((hero.sm||0)%100)+'%';
  hpText.textContent=Math.ceil(hero.hp)+'/'+hero.maxHp;kiText.textContent=Math.floor(hero.ki)+'/'+hero.maxKi;expText.textContent=Math.floor(hero.sm||0);levelText.textContent='SM '+Math.floor(hero.sm||0);
- if(mainChapter>10){questTitle.textContent='Hoàn thành 10 chương NRO';questProgress.textContent='Con đường chiến binh đã mở ra!';return;}
+ if(mainChapter>20){questTitle.textContent='Hoàn thành 20 chương NRO';questProgress.textContent='Con đường chiến binh đã mở ra!';return;}
  const m=mainMissions[mainChapter-1];questTitle.textContent='Chương '+m.chapter+': '+m.title;
  if(missionState===0)questProgress.textContent='Đến gặp '+(m.npc==='master'?'Sư phụ':'Bò Mộng')+' để nhận nhiệm vụ';
  else if(missionState===1)questProgress.textContent=(m.item?'Thu thập '+m.item:m.brief)+' ('+Math.min(missionProgress,m.need)+'/'+m.need+')';
@@ -380,7 +451,7 @@ function showDialog(title,message,action){dialogTitle.textContent=title;dialogTe
 function closeDialog(){dialogBox.hidden=true;if(dialogAction){const fn=dialogAction;dialogAction=null;fn()}}
 dialogNext.addEventListener('click',closeDialog);
 function interactMission(npc){
- if(mainChapter>10){showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Con đã hoàn thành chuỗi nhiệm vụ chính tuyến. Hãy tiếp tục rèn luyện sức mạnh!',null);return;}
+ if(mainChapter>20){showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Con đã hoàn thành 20 chương chính tuyến. Hãy tiếp tục rèn luyện sức mạnh!',null);return;}
  const m=mainMissions[mainChapter-1];
  if(m.npc!==npc){showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Nhiệm vụ tiếp theo của con đang do '+(m.npc==='master'?'Sư phụ':'Bò Mộng')+' hướng dẫn. Hãy đến gặp đúng người nhé!',null);return;}
  if(missionState===0)showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Nhiệm vụ '+m.chapter+': '+m.title+'. '+m.brief,()=>{missionState=1;missionProgress=0;updateHud();});
@@ -390,7 +461,7 @@ function interactMission(npc){
 function talkToElder(){interactMission('master')}
 function talkToScout(){interactMission('bo')}
 const mapPanel=document.getElementById('mapPanel'),mapList=document.getElementById('mapList'),mapStatus=document.getElementById('mapStatus');
-function renderMap(){const current=activeMap;mapStatus.textContent='Đang ở: '+mapZones[current].name+' · Đã mở '+Math.min(10,mainChapter)+'/10 khu vực';mapList.innerHTML=mapZones.map((z,i)=>'<button type="button" class="map-card '+(i===current?'current':'')+'" data-map="'+i+'" '+(i>=mainChapter?'disabled':'')+'><b>'+(i<mainChapter?'🔓 ':'🔒 ')+(i+1)+'. '+z.name+(i===current?' · ĐANG Ở':'')+'</b><small>'+z.desc+(i>=mainChapter?' · Cần hoàn thành chương '+i:'')+'</small></button>').join('');}
+function renderMap(){const current=activeMap;mapStatus.textContent='Đang ở: '+mapZones[current].name+' · Đã mở '+Math.min(mapZones.length,mainChapter)+'/'+mapZones.length+' khu vực';mapList.innerHTML=mapZones.map((z,i)=>'<button type="button" class="map-card '+(i===current?'current':'')+'" data-map="'+i+'" '+(i>=mainChapter?'disabled':'')+'><b>'+(i<mainChapter?'🔓 ':'🔒 ')+(i+1)+'. '+z.name+(i===current?' · ĐANG Ở':'')+'</b><small>'+z.desc+(i>=mainChapter?' · Cần hoàn thành chương '+i:'')+'</small></button>').join('');}
 function openMap(){renderMap();mapPanel.classList.add('open');mapPanel.setAttribute('aria-hidden','false')}
 function closeMap(){mapPanel.classList.remove('open');mapPanel.setAttribute('aria-hidden','true')}
 document.getElementById('mapBtn').addEventListener('click',openMap);document.getElementById('mapClose').addEventListener('click',closeMap);mapPanel.addEventListener('click',e=>{if(e.target===mapPanel)closeMap()});mapList.addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;const i=Number(b.dataset.map);if(i>=mainChapter)return;activeMap=i;player.x=i*MAP_WIDTH+90;player.y=world.h/2;input.x=0;input.y=0;resetStick();damageTexts.length=0;kiBlastEffects.length=0;closeMap();saveGame();status.textContent='Đã tải map: '+mapZones[i].name;});
@@ -405,7 +476,7 @@ talkBtn.addEventListener('click',()=>{if(distance(player,shopkeeper)<105)openSho
 function defeatMonster(m){
   m.alive=false;m.respawn=m.worldBoss?180:(m.isSuper?90:m.isElite?30:8);const d=monsterTypes[m.type];if(disciple)grantDiscipleExp(d.exp);const expGain=Math.round(d.exp*(1+equipmentPotential/100));const goldGain=Math.round((m.worldBoss?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5)))*(1+equipmentGold/100));gainExp(d.exp);hero.coins+=goldGain;const rewardLines=['💪 +'+expGain+' SM','🪙 +'+goldGain+' vàng'];if(selectedPlanet==='xayda'){const unlockStage=m.worldBoss?5:(['serpent','dark','phoenix'].includes(m.type)?4:m.type==='boss'?3:0);if(unlockStage&&!transformUnlocked(unlockStage)){hero.transformUnlocks=[...new Set([...(Array.isArray(hero.transformUnlocks)?hero.transformUnlocks:[]),unlockStage])];rewardLines.push('⚡ Mở khóa '+transformForms[unlockStage-1].name);saveGame();}}if(!m.worldBoss)rewardLines.push(...giveLoot(m));
  if(m.worldBoss){worldBossDefeated=true;}
- if(mainChapter<=10&&missionState===1&&mainMissions[mainChapter-1].types.includes(m.baseType||m.type)){
+ if(mainChapter<=20&&missionState===1&&mainMissions[mainChapter-1].types.includes(m.baseType||m.type)){
   missionProgress++;
   if(missionProgress>=mainMissions[mainChapter-1].need){missionProgress=mainMissions[mainChapter-1].need;missionState=2;status.textContent='Đã hoàn thành nhiệm vụ! Hãy quay lại báo cáo.';}
  }
@@ -593,11 +664,11 @@ function draw(){
  
  for(const t of trees){if(t.x<mapStart||t.x>=mapEnd)continue;ctx.fillStyle='#1c392e';ctx.beginPath();ctx.arc(t.x+4,t.y+7,t.r+3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#477d50';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#67945c';ctx.beginPath();ctx.arc(t.x-5,t.y-6,t.r*.48,0,Math.PI*2);ctx.fill()}
  // NPC Trưởng lão
- if(elder.x>=mapStart&&elder.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(elder.x,elder.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(elder.x,elder.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d7b65d';ctx.fillRect(elder.x-11,elder.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText((mainChapter<=10&&mainMissions[mainChapter-1].npc==='master'?'❗ ':'')+elder.name,elder.x,elder.y-34);}
+ if(elder.x>=mapStart&&elder.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(elder.x,elder.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(elder.x,elder.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d7b65d';ctx.fillRect(elder.x-11,elder.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText((mainChapter<=20&&mainMissions[mainChapter-1].npc==='master'?'❗ ':'')+elder.name,elder.x,elder.y-34);}
  // NPC Cửa hàng làng
  if(shopkeeper.x>=mapStart&&shopkeeper.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(shopkeeper.x,shopkeeper.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(shopkeeper.x,shopkeeper.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8b633f';ctx.fillRect(shopkeeper.x-11,shopkeeper.y-4,22,22);ctx.fillStyle='#ffe08a';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('🛒 '+shopkeeper.name,shopkeeper.x,shopkeeper.y-34);ctx.textAlign='left';}
  // NPC Đội trưởng tuần tra
- if(scout.x>=mapStart&&scout.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(scout.x,scout.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(scout.x,scout.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#547c9f';ctx.fillRect(scout.x-11,scout.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText((mainChapter<=10&&mainMissions[mainChapter-1].npc==='bo'?'❗ ':'')+scout.name,scout.x,scout.y-34);ctx.textAlign='left';}
+ if(scout.x>=mapStart&&scout.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(scout.x,scout.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(scout.x,scout.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#547c9f';ctx.fillRect(scout.x-11,scout.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText((mainChapter<=20&&mainMissions[mainChapter-1].npc==='bo'?'❗ ':'')+scout.name,scout.x,scout.y-34);ctx.textAlign='left';}
  // Monsters: vòng mờ biểu thị ranh giới bãi quái
  for(const m of monsters){if(Math.floor(m.homeX/MAP_WIDTH)!==activeMap||!m.alive)continue;const d=monsterTypes[m.type];ctx.fillStyle='#10182066';ctx.beginPath();ctx.ellipse(m.x,m.y+12,m.worldBoss?25:17,5,0,0,Math.PI*2);ctx.fill();
  if(m.hit>0){ctx.save();ctx.globalAlpha=Math.min(1,m.hit/.18);ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(m.x,m.y-5,m.worldBoss?24:18,0,Math.PI*2);ctx.fill();ctx.restore();}drawMonsterSprite(m,d);if(m.isSuper||m.isElite){ctx.font='bold 10px system-ui';ctx.fillStyle=m.isSuper?'#ff8cf1':'#ffe08a';ctx.fillText(m.isSuper?'SIÊU QUÁI':'TINH ANH',m.x,m.y-29);}ctx.textAlign='left';drawBar(m.x-(m.worldBoss?34:(m.isSuper||m.isElite?23:18)),m.y-(m.worldBoss?34:(m.isSuper||m.isElite?24:17)),m.worldBoss?68:(m.isSuper||m.isElite?46:36),m.worldBoss?7:(m.isSuper||m.isElite?6:5),m.hp/m.maxHp,m.worldBoss?'#ff514d':(m.isSuper?'#d94bce':(m.isElite?'#f2b84b':'#e65b55')));}
