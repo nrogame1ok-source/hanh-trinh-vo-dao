@@ -346,8 +346,9 @@ document.getElementById('discipleBtn').addEventListener('click',()=>{renderDisci
 document.getElementById('recruitDisciple').addEventListener('click',()=>{renderDisciple();status.textContent='Chọn một trong 6 loại đệ ở danh sách phía trên.'});
 discipleInfo.addEventListener('click',e=>{const release=e.target.closest('[data-release-disciple]');if(release){const slot=release.dataset.releaseDisciple,leaving=slot==='support'?discipleSupport:disciple;if(!leaving)return;if(!confirm('Cho '+leaving.name+' rời đội để trống vị trí chiêu mộ đệ mới? Trang bị của đệ sẽ được trả lại túi đồ.'))return;if(slot==='fighter'&&fusionTime>0)endDiscipleFusion();for(const item of Object.values(leaving.gear||{})){if(item)inventory.push(item);}if(slot==='support'){discipleSupport=null;supportSkillClock=0;supportBuffTime=0;supportDamagePct=0;}else{disciple=null;discipleAttackClock=0;}if(discipleEditTarget===slot)discipleEditTarget='fighter';discipleGearPickerSlot=null;renderDisciple();renderInventory();saveGame();status.textContent=leaving.name+' đã rời đội. Bạn có thể chiêu mộ đệ mới!';return;}const btn=e.target.closest('[data-recruit-disciple]');if(!btn)return;const t=discipleType(btn.dataset.recruitDisciple);if(!t||((disciple?1:0)+(discipleSupport?1:0))>=2)return;if((disciple&&disciple.id===t.id)||(discipleSupport&&discipleSupport.id===t.id))return;let role=btn.dataset.role||t.role;if(role==='flex')role=!disciple?'fighter':'support';if(role==='fighter'){if(disciple){status.textContent='Bạn đã có đệ chiến đấu. Whis có thể chọn làm hỗ trợ.';return;}disciple=makeDisciple(t,'fighter');}else{if(discipleSupport){status.textContent='Bạn đã có đệ hỗ trợ. Whis có thể chọn làm chiến đấu.';return;}discipleSupport=makeDisciple(t,'support');}renderDisciple();saveGame();status.textContent='Đã chiêu mộ '+t.name+'!';});
 fusionBtn.addEventListener('click',()=>{if(!disciple)return;if(fusionTime>0){endDiscipleFusion();renderDisciple();saveGame();status.textContent='Đã tách hợp thể!';return;}startDiscipleFusion(false);renderDisciple();saveGame();status.textContent='Hợp thể thường thành công! Kéo dài 10 phút.'});potaraBtn.addEventListener('click',()=>{if(potaraOwned){status.textContent='Bạn đã có bông tai Potara.';return;}if(hero.coins<5000){status.textContent='Cần 5.000 vàng để nhận bông tai Potara.';return;}hero.coins-=5000;potaraOwned=true;renderDisciple();saveGame();status.textContent='Đã nhận bông tai Potara! Hợp thể không giới hạn thời gian.'});
-const SAVE_KEY='htvd_save_v1',BACKUP_KEY='htvd_save_backup_v1';
-let cloudUserId=null,cloudReady=false,cloudInitRunning=false,cloudSaveTimer=null,cloudPendingSave=null,cloudLastWrite=0;
+let SAVE_KEY='htvd_save_v1',BACKUP_KEY='htvd_save_backup_v1';
+function useAccountSaveNamespace(userId){const safe=String(userId||'').replace(/[^a-zA-Z0-9_-]/g,'');SAVE_KEY='htvd_save_v1_'+safe;BACKUP_KEY='htvd_save_backup_v1_'+safe;}
+let cloudUserId=null,cloudReady=false,cloudInitRunning=false,cloudInitUserId=null,cloudInitGeneration=0,cloudSaveTimer=null,cloudPendingSave=null,cloudLastWrite=0;
 let worldChannel=null,worldChannelKey='',worldJoined=false,worldStarting=false,worldRealtimeClock=0,worldPresenceClock=0,worldRetryAt=0,worldRetryDelay=1000;
 const remotePlayers=new Map();
 function worldRoomName(){return 'nro-world-'+(selectedPlanet||'unselected')+'-'+activeMap;}
@@ -430,30 +431,42 @@ function drawRemotePlayers(){
  if(!cloudReady||!cloudUserId)return;
  cloudPendingSave=snapshot;
  if(cloudSaveTimer)return;
+ const targetUserId=cloudUserId;
  const wait=Math.max(1000,30000-(Date.now()-cloudLastWrite));
  cloudSaveTimer=setTimeout(async()=>{
   cloudSaveTimer=null;
   const pending=cloudPendingSave;cloudPendingSave=null;
-  if(!pending||!cloudReady||!cloudUserId)return;
+  if(!pending||!cloudReady||!targetUserId||cloudUserId!==targetUserId)return;
   let saveData;try{saveData=JSON.parse(pending);}catch(e){return;}
-  const {error}=await window.nroSupabase.from('game_saves').upsert({user_id:cloudUserId,save_data:saveData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  const {error}=await window.nroSupabase.from('game_saves').upsert({user_id:targetUserId,save_data:saveData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(cloudUserId!==targetUserId)return;
   if(error){status.textContent='Lưu cloud bị lỗi: '+String(error.message||'Không xác định').slice(0,100);return;}
   cloudLastWrite=Date.now();
   if(cloudPendingSave)queueCloudSave(cloudPendingSave);
  },wait);
 }
 async function initializeCloudSave(sessionOverride){
- if(cloudReady||cloudInitRunning||!window.nroSupabase)return;
- cloudInitRunning=true;window.nroCloudLoading=true;
+ if(!window.nroSupabase)return;
+ let activeSession=sessionOverride||null;
+ if(!activeSession){const {data:sessionData,error:sessionError}=await window.nroSupabase.auth.getSession();if(sessionError||!sessionData.session||!sessionData.session.user)return;activeSession=sessionData.session;}
+ if(!activeSession||!activeSession.user)return;
+ const nextUserId=String(activeSession.user.id);
+ if(cloudReady&&cloudUserId===nextUserId)return;
+ if(cloudInitRunning&&cloudInitUserId===nextUserId)return;
+ if((cloudUserId&&cloudUserId!==nextUserId)||(cloudInitRunning&&cloudInitUserId!==nextUserId))stopCloudSync();
+ if(cloudReady&&cloudUserId===nextUserId)return;
+ cloudInitRunning=true;cloudInitUserId=nextUserId;const initToken=++cloudInitGeneration;window.nroCloudLoading=true;window.nroCloudLoaded=false;
+ useAccountSaveNamespace(nextUserId);cloudUserId=nextUserId;cloudReady=false;cloudPendingSave=null;
+ // Reset runtime state before loading this account so the previous account's character cannot leak into a new session.
+ try{localStorage.setItem(SAVE_KEY,freshStartSave);loadGame();syncPlanetSelectVisibility();}catch(e){console.warn('Could not reset local account state',e);}
  const accountLine=document.getElementById('planetAccountStatus');
  if(accountLine)accountLine.textContent='Đang kết nối và đọc save cloud...';
  try{
-  let activeSession=sessionOverride||null;
-  if(!activeSession){const {data:sessionData,error:sessionError}=await window.nroSupabase.auth.getSession();if(sessionError||!sessionData.session||!sessionData.session.user)return;activeSession=sessionData.session;}
-  if(!activeSession.user)return;
-  cloudUserId=activeSession.user.id;
   if(accountLine)accountLine.textContent='Đã đăng nhập · Đang tìm save cloud...';
-  const {data:row,error}=await window.nroSupabase.from('game_saves').select('save_data').eq('user_id',cloudUserId).maybeSingle();
+  const {data:row,error}=await window.nroSupabase.from('game_saves').select('save_data').eq('user_id',nextUserId).maybeSingle();
+  if(initToken!==cloudInitGeneration)return;
+  const {data:verifyData,error:verifyError}=await window.nroSupabase.auth.getSession();
+  if(initToken!==cloudInitGeneration||verifyError||!verifyData.session||String(verifyData.session.user.id)!==nextUserId)return;
   if(error){status.textContent='Chưa tải được save cloud: '+String(error.message||'Kiểm tra bảng game_saves').slice(0,110);if(accountLine)accountLine.textContent='Lỗi đọc save cloud: '+String(error.message||'').slice(0,90);cloudUserId=null;return;}
   if(accountLine){const cloudData=row&&row.save_data;accountLine.textContent=cloudData&&cloudData.hero?'Save tìm thấy: '+String(cloudData.hero.name||'Chưa đặt tên')+' · Hành tinh: '+String(cloudData.selectedPlanet||'KHÔNG CÓ TRONG SAVE'):'Tài khoản này chưa có save nhân vật trên cloud.';}
   // Giữ thao tác chọn hành tinh/tên nhân vật nếu người chơi bấm trong lúc cloud đang tải.
@@ -484,15 +497,16 @@ async function initializeCloudSave(sessionOverride){
    if(accountLine)accountLine.textContent='Chưa có save cloud · Đang tạo nhân vật mới cho tài khoản này';
    positionMissionNpcs();updateHud();
    const localData=JSON.parse(freshStartSave);
-   const {error:uploadError}=await window.nroSupabase.from('game_saves').upsert({user_id:cloudUserId,save_data:localData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+   const {error:uploadError}=await window.nroSupabase.from('game_saves').upsert({user_id:nextUserId,save_data:localData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+   if(initToken!==cloudInitGeneration)return;
    if(uploadError){status.textContent='Chưa tạo được save cloud: '+String(uploadError.message||'Không xác định').slice(0,110);cloudUserId=null;return;}
   }
   cloudReady=true;cloudLastWrite=Date.now();
   startWorldRealtime();
   queueCloudSave(JSON.stringify(buildSaveData()));
   status.textContent='Đã đồng bộ nhân vật lên cloud.';
- }catch(e){cloudUserId=null;status.textContent='Đồng bộ cloud gặp lỗi mạng. Save trên máy vẫn được giữ.';console.warn('Cloud save init failed',e);}
- finally{cloudInitRunning=false;window.nroCloudLoading=false;if(cloudReady)window.nroCloudLoaded=true;}
+ }catch(e){if(initToken===cloudInitGeneration){cloudUserId=null;cloudReady=false;}status.textContent='Đồng bộ cloud gặp lỗi mạng. Save trên máy vẫn được giữ.';console.warn('Cloud save init failed',e);}
+ finally{if(initToken===cloudInitGeneration){cloudInitRunning=false;cloudInitUserId=null;window.nroCloudLoading=false;if(cloudReady)window.nroCloudLoaded=true;}}
 }
 function syncPlanetSelectVisibility(){
  const hasPlanet=!!(selectedPlanet&&planetProfiles[selectedPlanet]);
@@ -507,7 +521,7 @@ function syncPlanetSelectVisibility(){
  }
 }
 function stopCloudSync(){
- cloudReady=false;cloudUserId=null;cloudPendingSave=null;
+ cloudInitGeneration++;cloudInitRunning=false;cloudInitUserId=null;cloudReady=false;cloudUserId=null;cloudPendingSave=null;window.nroCloudLoading=false;window.nroCloudLoaded=false;
  const oldWorldChannel=worldChannel;worldChannel=null;worldChannelKey='';worldJoined=false;worldStarting=false;remotePlayers.clear();if(oldWorldChannel){try{oldWorldChannel.unsubscribe();}catch(e){}}
  if(cloudSaveTimer){clearTimeout(cloudSaveTimer);cloudSaveTimer=null;}
 }
