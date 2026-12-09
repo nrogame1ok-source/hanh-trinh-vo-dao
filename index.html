@@ -511,9 +511,7 @@ function draw(){
   ctx.shadowBlur=0;ctx.fillStyle='#fff0bf';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(label,0,-62);
   ctx.restore();
  }
- if(activeMap>0)drawGate(sx+72,'VỀ MAP TRƯỚC',true);
- const gateOpen=activeMap+1<mainChapter;
- drawGate(sx+MAP_WIDTH-72,activeMap===mapZones.length-1?'ĐÍCH ĐẾN':(gateOpen?'SANG MAP':'CHƯA MỞ'),gateOpen);
+ // Cổng được vẽ ở lớp trên cùng để không bị cảnh vật che.
  
  for(const t of trees){if(t.x<mapStart||t.x>=mapEnd)continue;ctx.fillStyle='#1c392e';ctx.beginPath();ctx.arc(t.x+4,t.y+7,t.r+3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#477d50';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#67945c';ctx.beginPath();ctx.arc(t.x-5,t.y-6,t.r*.48,0,Math.PI*2);ctx.fill()}
  // NPC Trưởng lão
@@ -538,6 +536,10 @@ function draw(){
  if(playerAction==='ki'||playerAction==='ultimate'){const cast=playerAction==='ki',pulse=.5+.5*Math.sin(tickClock*24),charge=Math.max(0,Math.min(1,actionTime/1.12)),hx=player.x+facingX*(cast?43:23),hy=player.y-(cast?31:13)+facingY*18;if(cast){ctx.save();ctx.globalAlpha=.95;ctx.strokeStyle='#75dcff';ctx.lineWidth=4;ctx.shadowColor='#42caff';ctx.shadowBlur=30;for(let n=0;n<3;n++){ctx.beginPath();ctx.ellipse(hx,hy,19+n*8+charge*5,13+n*6+charge*4,tickClock*5+n*2,0,Math.PI*2);ctx.stroke();}ctx.strokeStyle='#e5fbff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(player.x+facingX*8,player.y-8);ctx.lineTo(hx,hy);ctx.stroke();ctx.fillStyle='#55cfff';ctx.beginPath();ctx.arc(hx,hy,15+pulse*9+charge*7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hx-3,hy-3,7+pulse*3+charge*3,0,Math.PI*2);ctx.fill();ctx.restore();}else{ctx.fillStyle='#ffe17a';ctx.shadowColor='#ffe17a';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(hx,hy,17,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}}
  for(let i=kiBlastEffects.length-1;i>=0;i--){const b=kiBlastEffects[i];if(b.delay>0)continue;const p=1-b.life/b.maxLife,x=b.sx+(b.ex-b.sx)*p,y=b.sy+(b.ey-b.sy)*p;ctx.save();ctx.globalAlpha=Math.min(1,b.life/.07);ctx.strokeStyle='#a8edff';ctx.lineWidth=8;ctx.shadowColor='#65dfff';ctx.shadowBlur=24;ctx.beginPath();ctx.moveTo(x-(b.ex-b.sx)*.08,y-(b.ey-b.sy)*.08);ctx.lineTo(x,y);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-(b.ex-b.sx)*.08,y-(b.ey-b.sy)*.08);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle='#e7fbff';ctx.beginPath();ctx.arc(x,y,9+Math.sin(tickClock*35)*3,0,Math.PI*2);ctx.fill();ctx.restore();}
  if(playerAction==='heal'){ctx.strokeStyle='#85ffbb';ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y-7,24+Math.sin(tickClock*12)*4,0,Math.PI*2);ctx.stroke();}
+ // Vẽ cổng sau cùng để luôn nổi trên nền, cây, NPC và quái.
+ const gateOpen=activeMap+1<mainChapter;
+ if(activeMap>0)drawGate(sx+72,'VỀ MAP TRƯỚC',true);
+ drawGate(sx+MAP_WIDTH-72,activeMap===mapZones.length-1?'ĐÍCH ĐẾN':(gateOpen?'SANG MAP':'CHƯA MỞ'),gateOpen);
  ctx.restore();
 }
 // Dọn số sát thương theo thời gian thực, độc lập tốc độ khung hình
