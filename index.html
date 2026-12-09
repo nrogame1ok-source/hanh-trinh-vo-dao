@@ -305,6 +305,11 @@ const monsterTypes={
 function addMonster(type,x,y){const d=monsterTypes[type];const mapIndex=Math.max(0,Math.min(9,Math.floor(x/MAP_WIDTH)));const hpScale=1.35+mapIndex*.08,damageScale=1.25+mapIndex*.07;const maxHp=Math.round(d.hp*hpScale);const m={type,x,y,homeX:x,homeY:y,mapIndex,leash:115,hp:maxHp,maxHp,damage:Math.round(d.damage*damageScale),alive:true,respawn:0,hit:0,attack:0};monsters.push(m);return m}
 function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonster(type,zone*MAP_WIDTH+dx,y);m.mapIndex=zone;}}
  // Mỗi chương có nhiều bãi quái gần nhau, bố trí thành cụm để dễ nhìn và dễ farm.
+ // Bãi farm thử thách riêng cho từng bản đồ: 4 tinh anh + 1 siêu quái.
+ const eliteFarmSpots=[[920,570],[970,625],[1020,560],[1070,620],[995,690]];
+ const eliteFarmTypes=['wolf','sand','bandit','scorpion','golem','bandit','ghost','dark','tournament','dragon'];
+ eliteFarmTypes.forEach((type,zone)=>addEliteFarmCamp(type,zone,eliteFarmSpots));
+
  spawnCamp('wolf',0,[[245,570],[300,625],[355,555],[430,610],[690,880],[750,930],[810,860],[870,920],[1120,540],[1180,600],[1240,530],[1300,590],[1480,880],[1540,940],[1600,870]]);
  spawnCamp('sand',1,[[220,520],[280,575],[340,510],[400,570],[690,900],[750,960],[810,890],[870,950],[1160,520],[1220,580],[1280,510],[1340,570]]);
  spawnCamp('bandit',1,[[1460,880],[1520,940],[1580,870],[1640,930]]);
@@ -323,7 +328,16 @@ function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonste
  spawnCamp('phoenix',7,[[1280,510],[1340,570],[1400,505],[1460,565]]);
  spawnCamp('tournament',8,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955],[1180,530],[1240,590],[1300,525],[1360,585]]);
  spawnCamp('dragon',9,[[230,520],[290,580],[350,515],[410,575],[700,900],[760,960],[820,895],[880,955],[1180,530],[1240,590],[1300,525],[1360,585],[1500,900],[1560,960],[1620,895]]);
- function addCampChampions(baseType,x,y){const base=monsterTypes[baseType];for(const rank of ['elite','super']){const key=baseType+'_'+rank,isSuper=rank==='super';monsterTypes[key]={...base,name:(isSuper?'Siêu quái ':'Tinh anh ')+base.name,hp:Math.round(base.hp*(isSuper?6:3)),damage:Math.round(base.damage*(isSuper?2:1.5)),exp:Math.round(base.exp*(isSuper?6:3)),color:isSuper?'#d94bce':'#f2b84b'};const m=addMonster(key,x+(isSuper?28:-28),y+(isSuper?22:-22));m.baseType=baseType;m.isElite=!isSuper;m.isSuper=isSuper;m.leash=185;}}
+ function addEliteFarmCamp(baseType,zone,spots){
+ const base=monsterTypes[baseType];
+ for(let i=0;i<spots.length;i++){
+  const isSuper=i===spots.length-1,rank=isSuper?'super':'elite',key=baseType+'_'+rank;
+  if(!monsterTypes[key])monsterTypes[key]={...base,name:(isSuper?'Siêu quái ':'Tinh anh ')+base.name,hp:Math.round(base.hp*(isSuper?6:3)),damage:Math.round(base.damage*(isSuper?2:1.5)),exp:Math.round(base.exp*(isSuper?6:3)),color:isSuper?'#d94bce':'#f2b84b'};
+  const m=addMonster(key,zone*MAP_WIDTH+spots[i][0],spots[i][1]);
+  m.baseType=baseType;m.isElite=!isSuper;m.isSuper=isSuper;m.leash=185;
+ }
+}
+function addCampChampions(baseType,x,y){const base=monsterTypes[baseType];for(const rank of ['elite','super']){const key=baseType+'_'+rank,isSuper=rank==='super';monsterTypes[key]={...base,name:(isSuper?'Siêu quái ':'Tinh anh ')+base.name,hp:Math.round(base.hp*(isSuper?6:3)),damage:Math.round(base.damage*(isSuper?2:1.5)),exp:Math.round(base.exp*(isSuper?6:3)),color:isSuper?'#d94bce':'#f2b84b'};const m=addMonster(key,x+(isSuper?28:-28),y+(isSuper?22:-22));m.baseType=baseType;m.isElite=!isSuper;m.isSuper=isSuper;m.leash=185;}}
  for(const type of ['wolf','sand','bandit','scorpion','golem','boss','ghost','serpent','dark','phoenix','tournament','dragon']){const camp=monsters.filter(m=>m.type===type&&!m.isElite&&!m.isSuper);if(!camp.length)continue;const cx=camp.reduce((sum,p)=>sum+p.x,0)/camp.length,cy=camp.reduce((sum,p)=>sum+p.y,0)/camp.length;addCampChampions(type,cx,cy+35);}
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function updateHud(){
