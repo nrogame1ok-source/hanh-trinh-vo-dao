@@ -437,12 +437,14 @@ async function initializeCloudSave(sessionOverride){
    localStorage.setItem(SAVE_KEY,cloudRaw);
    loadGame();
    restorePendingPlanetChoice();
+   syncPlanetSelectVisibility();
    positionMissionNpcs();updateHud();
   }else{
    // Tài khoản chưa có save riêng: khởi tạo nhân vật mới, tuyệt đối không lấy localStorage của tài khoản khác.
    localStorage.setItem(SAVE_KEY,freshStartSave);
    loadGame();
    restorePendingPlanetChoice();
+   syncPlanetSelectVisibility();
    positionMissionNpcs();updateHud();
    const localData=JSON.parse(freshStartSave);
    const {error:uploadError}=await window.nroSupabase.from('game_saves').upsert({user_id:cloudUserId,save_data:localData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
@@ -454,6 +456,18 @@ async function initializeCloudSave(sessionOverride){
   status.textContent='Đã đồng bộ nhân vật lên cloud.';
  }catch(e){cloudUserId=null;status.textContent='Đồng bộ cloud gặp lỗi mạng. Save trên máy vẫn được giữ.';console.warn('Cloud save init failed',e);}
  finally{cloudInitRunning=false;}
+}
+function syncPlanetSelectVisibility(){
+ const hasPlanet=!!(selectedPlanet&&planetProfiles[selectedPlanet]);
+ if(hasPlanet){
+  planetSelect.classList.add('is-hidden');
+  planetSelect.style.display='none';
+  planetSelect.setAttribute('aria-hidden','true');
+ }else{
+  planetSelect.classList.remove('is-hidden');
+  planetSelect.style.display='flex';
+  planetSelect.setAttribute('aria-hidden','false');
+ }
 }
 function stopCloudSync(){
  cloudReady=false;cloudUserId=null;cloudPendingSave=null;
