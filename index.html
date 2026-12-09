@@ -48,23 +48,40 @@
  const message=document.getElementById('accountMessage'),login=document.getElementById('accountLogin');
  const badge=document.getElementById('accountBadge'),label=document.getElementById('accountLabel');
  const client=window.supabase.createClient('https://zuausqkogsocoajvthdz.supabase.co','sb_publishable_fMvsRT4HWA2nuqMnOqVfzQ_DCjI2mzf');
+ function requestCloudSync(session){
+  if(!session||!session.user)return;
+  let attempts=0;
+  const tryStart=()=>{
+   if(window.nroStartCloudSync){try{window.nroStartCloudSync(session);return;}catch(e){const line=document.getElementById('planetAccountStatus');if(line)line.textContent='Lỗi khởi động đồng bộ: '+String(e.message||e).slice(0,90);return;}}
+   attempts++;
+   const line=document.getElementById('planetAccountStatus');
+   if(line)line.textContent='Đã đăng nhập · Đang khởi động game ('+attempts+'/40)...';
+   if(attempts<40)setTimeout(tryStart,250);
+   else if(line)line.textContent='Game chưa khởi động được phần nạp save. Hãy gửi mình dòng này.';
+  };
+  tryStart();
+ }
+ window.addEventListener('error',e=>{
+  const line=document.getElementById('planetAccountStatus');
+  if(line&&!window.nroCloudLoaded)line.textContent='Lỗi khởi động game: '+String(e.message||'JavaScript').slice(0,100);
+ });
  function showSession(session){
   const planetAccountStatus=document.getElementById('planetAccountStatus');
   if(session&&session.user){gate.style.display='none';badge.style.display='block';label.textContent=session.user.email||'Đã đăng nhập';if(planetAccountStatus&&!window.nroCloudLoading&&!window.nroCloudLoaded)planetAccountStatus.textContent='✓ Đang đăng nhập: '+(session.user.email||'Tài khoản người chơi');}
   else{gate.style.display='flex';badge.style.display='none';if(planetAccountStatus)planetAccountStatus.textContent='Chưa đăng nhập tài khoản';}
  }
- client.auth.onAuthStateChange((event,session)=>{showSession(session);if(session&&session.user){setTimeout(()=>{if(window.nroStartCloudSync)window.nroStartCloudSync(session);},0);}else if(event==='SIGNED_OUT'&&window.nroStopCloudSync){window.nroStopCloudSync();}});
+ client.auth.onAuthStateChange((event,session)=>{showSession(session);if(session&&session.user){requestCloudSync(session);}else if(event==='SIGNED_OUT'&&window.nroStopCloudSync){window.nroStopCloudSync();}});
  client.auth.getSession().then(({data,error})=>{
   if(error){message.textContent='Không kiểm tra được phiên đăng nhập. Hãy đăng nhập lại.';return;}
   showSession(data.session);
-  if(data.session&&data.session.user){setTimeout(()=>{if(window.nroStartCloudSync)window.nroStartCloudSync(data.session);},0);}
+  if(data.session&&data.session.user){requestCloudSync(data.session);}
  }).catch(()=>{message.textContent='Không kết nối được máy chủ đăng nhập. Kiểm tra mạng rồi tải lại.';});
  form.addEventListener('submit',async e=>{
   e.preventDefault();login.disabled=true;login.textContent='ĐANG ĐĂNG NHẬP...';message.textContent='Đang kiểm tra tài khoản...';
   const {data,error}=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});
   login.disabled=false;login.textContent='ĐĂNG NHẬP';
   if(error){message.textContent='Lỗi đăng nhập: '+String(error.message||'Không xác định').slice(0,150);return;}
-  showSession(data.session);password.value='';
+  showSession(data.session);if(data.session&&data.session.user)requestCloudSync(data.session);password.value='';
  });
  document.getElementById('accountLogout').addEventListener('click',async()=>{
   const {error}=await client.auth.signOut();
