@@ -57,6 +57,7 @@
  client.auth.getSession().then(({data,error})=>{
   if(error){message.textContent='Không kiểm tra được phiên đăng nhập. Hãy đăng nhập lại.';return;}
   showSession(data.session);
+  if(data.session&&data.session.user){setTimeout(()=>{if(window.nroStartCloudSync)window.nroStartCloudSync(data.session);},0);}
  }).catch(()=>{message.textContent='Không kết nối được máy chủ đăng nhập. Kiểm tra mạng rồi tải lại.';});
  form.addEventListener('submit',async e=>{
   e.preventDefault();login.disabled=true;login.textContent='ĐANG ĐĂNG NHẬP...';message.textContent='Đang kiểm tra tài khoản...';
