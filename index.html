@@ -55,7 +55,7 @@
   if(session&&session.user){gate.style.display='none';badge.style.display='block';label.textContent=session.user.email||'Đã đăng nhập';}
   else{gate.style.display='flex';badge.style.display='none';}
  }
- client.auth.onAuthStateChange((_event,session)=>showSession(session));
+ client.auth.onAuthStateChange((event,session)=>{showSession(session);if(session&&session.user){if(window.nroStartCloudSync)window.nroStartCloudSync();}else if(event==='SIGNED_OUT'&&window.nroStopCloudSync){window.nroStopCloudSync();}});
  client.auth.getSession().then(({data,error})=>{
   if(error){message.textContent='Không kiểm tra được phiên đăng nhập. Hãy đăng nhập lại.';return;}
   showSession(data.session);
@@ -317,7 +317,56 @@ document.getElementById('recruitDisciple').addEventListener('click',()=>{renderD
 discipleInfo.addEventListener('click',e=>{const release=e.target.closest('[data-release-disciple]');if(release){const slot=release.dataset.releaseDisciple,leaving=slot==='support'?discipleSupport:disciple;if(!leaving)return;if(!confirm('Cho '+leaving.name+' rời đội để trống vị trí chiêu mộ đệ mới? Trang bị của đệ sẽ được trả lại túi đồ.'))return;if(slot==='fighter'&&fusionTime>0)endDiscipleFusion();for(const item of Object.values(leaving.gear||{})){if(item)inventory.push(item);}if(slot==='support'){discipleSupport=null;supportSkillClock=0;supportBuffTime=0;supportDamagePct=0;}else{disciple=null;discipleAttackClock=0;}if(discipleEditTarget===slot)discipleEditTarget='fighter';discipleGearPickerSlot=null;renderDisciple();renderInventory();saveGame();status.textContent=leaving.name+' đã rời đội. Bạn có thể chiêu mộ đệ mới!';return;}const btn=e.target.closest('[data-recruit-disciple]');if(!btn)return;const t=discipleType(btn.dataset.recruitDisciple);if(!t||((disciple?1:0)+(discipleSupport?1:0))>=2)return;if((disciple&&disciple.id===t.id)||(discipleSupport&&discipleSupport.id===t.id))return;let role=btn.dataset.role||t.role;if(role==='flex')role=!disciple?'fighter':'support';if(role==='fighter'){if(disciple){status.textContent='Bạn đã có đệ chiến đấu. Whis có thể chọn làm hỗ trợ.';return;}disciple=makeDisciple(t,'fighter');}else{if(discipleSupport){status.textContent='Bạn đã có đệ hỗ trợ. Whis có thể chọn làm chiến đấu.';return;}discipleSupport=makeDisciple(t,'support');}renderDisciple();saveGame();status.textContent='Đã chiêu mộ '+t.name+'!';});
 fusionBtn.addEventListener('click',()=>{if(!disciple)return;if(fusionTime>0){endDiscipleFusion();renderDisciple();saveGame();status.textContent='Đã tách hợp thể!';return;}startDiscipleFusion(false);renderDisciple();saveGame();status.textContent='Hợp thể thường thành công! Kéo dài 10 phút.'});potaraBtn.addEventListener('click',()=>{if(potaraOwned){status.textContent='Bạn đã có bông tai Potara.';return;}if(hero.coins<5000){status.textContent='Cần 5.000 vàng để nhận bông tai Potara.';return;}hero.coins-=5000;potaraOwned=true;renderDisciple();saveGame();status.textContent='Đã nhận bông tai Potara! Hợp thể không giới hạn thời gian.'});
 const SAVE_KEY='htvd_save_v1',BACKUP_KEY='htvd_save_backup_v1';
-function saveGame(){try{hero.transformStage=selectedTransformStage;hero.activeTransformStage=activeTransformStage;const next=JSON.stringify({hero,player:{x:player.x,y:player.y},activeMap,selectedPlanet,inventory,equipped,splInventory,mainChapter,missionState,missionProgress,worldBossDefeated,worldBossSpawned,disciple,discipleSupport,potaraOwned,fusionTime:fusionMode==='potara'?'permanent':Math.max(0,fusionTime),fusionMode});const previous=localStorage.getItem(SAVE_KEY);if(previous){try{const check=JSON.parse(previous);if(check&&check.hero)localStorage.setItem(BACKUP_KEY,previous);}catch(e){}}localStorage.setItem(SAVE_KEY,next);}catch(e){status.textContent='Không thể lưu dữ liệu trên trình duyệt này.';}}
+let cloudUserId=null,cloudReady=false,cloudInitRunning=false,cloudSaveTimer=null,cloudPendingSave=null,cloudLastWrite=0;
+function queueCloudSave(snapshot){
+ if(!cloudReady||!cloudUserId)return;
+ cloudPendingSave=snapshot;
+ if(cloudSaveTimer)return;
+ const wait=Math.max(1000,30000-(Date.now()-cloudLastWrite));
+ cloudSaveTimer=setTimeout(async()=>{
+  cloudSaveTimer=null;
+  const pending=cloudPendingSave;cloudPendingSave=null;
+  if(!pending||!cloudReady||!cloudUserId)return;
+  let saveData;try{saveData=JSON.parse(pending);}catch(e){return;}
+  const {error}=await window.nroSupabase.from('game_saves').upsert({user_id:cloudUserId,save_data:saveData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error){status.textContent='Lưu cloud bị lỗi: '+String(error.message||'Không xác định').slice(0,100);return;}
+  cloudLastWrite=Date.now();
+  if(cloudPendingSave)queueCloudSave(cloudPendingSave);
+ },wait);
+}
+async function initializeCloudSave(){
+ if(cloudReady||cloudInitRunning||!window.nroSupabase)return;
+ cloudInitRunning=true;
+ try{
+  const {data:sessionData,error:sessionError}=await window.nroSupabase.auth.getSession();
+  if(sessionError||!sessionData.session||!sessionData.session.user)return;
+  cloudUserId=sessionData.session.user.id;
+  const {data:row,error}=await window.nroSupabase.from('game_saves').select('save_data').eq('user_id',cloudUserId).maybeSingle();
+  if(error){status.textContent='Chưa tải được save cloud: '+String(error.message||'Kiểm tra bảng game_saves').slice(0,110);cloudUserId=null;return;}
+  if(row&&row.save_data&&row.save_data.hero){
+   const cloudRaw=JSON.stringify(row.save_data);
+   localStorage.setItem(SAVE_KEY,cloudRaw);
+   loadGame();
+   positionMissionNpcs();updateHud();
+  }else{
+   let localRaw=localStorage.getItem(SAVE_KEY);
+   let localData=null;try{localData=localRaw?JSON.parse(localRaw):null;}catch(e){localData=null;}
+   if(!localData||!localData.hero){saveGame();localRaw=localStorage.getItem(SAVE_KEY);localData=localRaw?JSON.parse(localRaw):null;}
+   const {error:uploadError}=await window.nroSupabase.from('game_saves').upsert({user_id:cloudUserId,save_data:localData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+   if(uploadError){status.textContent='Chưa tạo được save cloud: '+String(uploadError.message||'Không xác định').slice(0,110);cloudUserId=null;return;}
+  }
+  cloudReady=true;cloudLastWrite=Date.now();
+  status.textContent='Đã đồng bộ nhân vật lên cloud.';
+ }catch(e){cloudUserId=null;status.textContent='Đồng bộ cloud gặp lỗi mạng. Save trên máy vẫn được giữ.';console.warn('Cloud save init failed',e);}
+ finally{cloudInitRunning=false;}
+}
+function stopCloudSync(){
+ cloudReady=false;cloudUserId=null;cloudPendingSave=null;
+ if(cloudSaveTimer){clearTimeout(cloudSaveTimer);cloudSaveTimer=null;}
+}
+window.nroStartCloudSync=initializeCloudSave;
+window.nroStopCloudSync=stopCloudSync;
+function saveGame(){try{hero.transformStage=selectedTransformStage;hero.activeTransformStage=activeTransformStage;const next=JSON.stringify({hero,player:{x:player.x,y:player.y},activeMap,selectedPlanet,inventory,equipped,splInventory,mainChapter,missionState,missionProgress,worldBossDefeated,worldBossSpawned,disciple,discipleSupport,potaraOwned,fusionTime:fusionMode==='potara'?'permanent':Math.max(0,fusionTime),fusionMode});const previous=localStorage.getItem(SAVE_KEY);if(previous){try{const check=JSON.parse(previous);if(check&&check.hero)localStorage.setItem(BACKUP_KEY,previous);}catch(e){}}localStorage.setItem(SAVE_KEY,next);queueCloudSave(next);}catch(e){status.textContent='Không thể lưu dữ liệu trên trình duyệt này.';}}
 function loadGame(){try{let raw=localStorage.getItem(SAVE_KEY),d=null,recovered=false;try{d=raw?JSON.parse(raw):null;}catch(e){d=null;}if(!d||!d.hero){const backup=localStorage.getItem(BACKUP_KEY);if(backup){try{const candidate=JSON.parse(backup);if(candidate&&candidate.hero){raw=backup;d=candidate;recovered=true;}}catch(e){}}}if(!d||!d.hero)return;Object.assign(hero,d.hero);disciple=d.disciple||null;discipleSupport=d.discipleSupport||null;if(disciple&&!disciple.type){disciple.type='blackgoku';disciple.id='blackgoku';disciple.name='Đệ tử cũ';disciple.role='fighter';}normalizeDiscipleRoles();potaraOwned=!!d.potaraOwned;fusionMode=d.fusionMode==='potara'&&potaraOwned?'potara':d.fusionMode==='regular'?'regular':'none';fusionTime=fusionMode==='potara'?Infinity:d.fusionTime==='permanent'?(d.fusionMode==='potara'&&potaraOwned?Infinity:0):Math.max(0,Number(d.fusionTime)||0);if(fusionTime>0&&fusionMode==='none')fusionMode='regular';renderDisciple();hero.skillLevels=Array.isArray(d.hero.skillLevels)?d.hero.skillLevels:[1,1,1,1];if(d.hero.sm==null){const legacySm=Math.max(0,Number(d.hero.exp)||0);hero.sm=legacySm;hero.potential=(Number(hero.potential)||0)+legacySm;}hero.exp=0;if(d.player){player.x=d.player.x;player.y=d.player.y;}const oldMap=Number.isFinite(Number(d.activeMap))?Math.max(0,Math.min(mapZones.length-1,Number(d.activeMap))):Math.max(0,Math.min(mapZones.length-1,Math.floor(player.x/1000)));const savedX=d.player&&Number.isFinite(Number(d.player.x))?Number(d.player.x):90;const newLocalX=savedX-oldMap*MAP_WIDTH,legacyLocalX=savedX-oldMap*1000;const localX=newLocalX>=0&&newLocalX<MAP_WIDTH?newLocalX:legacyLocalX>=0&&legacyLocalX<1000?legacyLocalX:90;activeMap=oldMap;player.x=activeMap*MAP_WIDTH+Math.max(player.r+4,Math.min(MAP_WIDTH-player.r-4,localX));if(d.selectedPlanet&&planetProfiles[d.selectedPlanet]){selectedPlanet=d.selectedPlanet;planetTheme=planetProfiles[selectedPlanet];heroName.textContent=planetTheme.name;renderXaydaSkills();const savedSkillNames=selectedPlanet==='xayda'?['Đấm Galick','Đạn Ki Atomic','Tái tạo','Biến hình']:['Chưởng KI','Tái tạo','Biến hình','Tuyệt kỹ'];document.querySelectorAll('.skill-slot').forEach((b,i)=>{const label=b.querySelector('b');if(label)label.textContent=savedSkillNames[i]});}if(Array.isArray(d.inventory))inventory.splice(0,inventory.length,...d.inventory);if(d.equipped)for(const slot of equipmentSlots)equipped[slot]=d.equipped[slot]||null;const syncGearName=item=>{if(!item)return;const base=itemCatalog.find(x=>x.id===item.id);if(base){item.name=base.name;item.icon=base.icon;item.slot=base.slot;item.minTier=base.minTier||1;for(const key of ['damage','hp','ki','armor','flatArmor','hpRegen','kiRegen','damageReduction','crit'])if(base[key]!=null)item[key]=base[key];}};inventory.forEach(syncGearName);for(const slot of equipmentSlots)syncGearName(equipped[slot]);splInventory=normalizeSplInventory(d.splInventory);mainChapter=Math.max(1,Math.min(21,Number(d.mainChapter)||1));missionState=Number(d.missionState)||0;missionProgress=Number(d.missionProgress)||0;selectedTransformStage=Math.max(1,Math.min(5,Number(d.hero.transformStage)||1));activeTransformStage=Math.max(0,Math.min(5,Number(d.hero.activeTransformStage)||0));if(activeTransformStage&&!transformUnlocked(activeTransformStage))activeTransformStage=0;ssj2Form=activeTransformStage>0;updateTransformSkillLabel();player.x=Math.max(activeMap*MAP_WIDTH+player.r,Math.min((activeMap+1)*MAP_WIDTH-player.r,player.x));player.y=Number.isFinite(Number(player.y))?Math.max(player.r,Math.min(world.h-player.r,player.y)):world.h/2;worldBossDefeated=false;worldBossSpawned=false;refreshEquipmentStats();if(fusionTime>0&&disciple){const totals=discipleFusionTotals();fusionStatBonus={hp:totals.hp,ki:totals.ki,damage:totals.damage};refreshEquipmentStats();}if(recovered){localStorage.setItem(SAVE_KEY,raw);status.textContent='Đã khôi phục từ bản sao lưu dự phòng.';}}catch(e){console.warn('Save load failed',e);}}
 function exportSaveFile(){try{saveGame();const raw=localStorage.getItem(SAVE_KEY);if(!raw)throw new Error('Không có dữ liệu lưu');const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hanh-trinh-vo-dao-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Đã xuất file sao lưu nhân vật.';}catch(e){status.textContent='Không thể xuất file sao lưu trên thiết bị này.';}}
 document.getElementById('exportSaveBtn').addEventListener('click',exportSaveFile);
@@ -790,6 +839,7 @@ function draw(){
 // Dọn số sát thương theo thời gian thực, độc lập tốc độ khung hình
 function updateDamageTexts(dt){tickClock+=dt;for(let i=damageTexts.length-1;i>=0;i--){const fx=damageTexts[i];fx.life-=dt;fx.y+=fx.vy*dt;if(fx.life<=0)damageTexts.splice(i,1)}for(let i=kiBlastEffects.length-1;i>=0;i--){const b=kiBlastEffects[i];if(b.delay>0)b.delay=Math.max(0,b.delay-dt);else b.life-=dt;if(b.life<=0)kiBlastEffects.splice(i,1)}}
 loadGame();
+initializeCloudSave();
 try{const savedPlanet=localStorage.getItem('htvd_planet');if(!selectedPlanet&&planetProfiles[savedPlanet])selectedPlanet=savedPlanet;}catch(e){}
 if(selectedPlanet&&planetProfiles[selectedPlanet])choosePlanet(selectedPlanet);
 else{planetSelect.classList.remove('is-hidden');planetSelect.style.display='flex';planetSelect.setAttribute('aria-hidden','false');}
