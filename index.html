@@ -50,7 +50,7 @@
  const client=window.supabase.createClient('https://zuausqkogsocoajvthdz.supabase.co','sb_publishable_fMvsRT4HWA2nuqMnOqVfzQ_DCjI2mzf');
  function showSession(session){
   const planetAccountStatus=document.getElementById('planetAccountStatus');
-  if(session&&session.user){gate.style.display='none';badge.style.display='block';label.textContent=session.user.email||'Đã đăng nhập';if(planetAccountStatus)planetAccountStatus.textContent='✓ Đang đăng nhập: '+(session.user.email||'Tài khoản người chơi');}
+  if(session&&session.user){gate.style.display='none';badge.style.display='block';label.textContent=session.user.email||'Đã đăng nhập';if(planetAccountStatus&&!window.nroCloudLoading&&!window.nroCloudLoaded)planetAccountStatus.textContent='✓ Đang đăng nhập: '+(session.user.email||'Tài khoản người chơi');}
   else{gate.style.display='flex';badge.style.display='none';if(planetAccountStatus)planetAccountStatus.textContent='Chưa đăng nhập tài khoản';}
  }
  client.auth.onAuthStateChange((event,session)=>{showSession(session);if(session&&session.user){setTimeout(()=>{if(window.nroStartCloudSync)window.nroStartCloudSync(session);},0);}else if(event==='SIGNED_OUT'&&window.nroStopCloudSync){window.nroStopCloudSync();}});
@@ -415,13 +415,14 @@ function updateWorldRealtime(dt){
 }
 async function initializeCloudSave(sessionOverride){
  if(cloudReady||cloudInitRunning||!window.nroSupabase)return;
- cloudInitRunning=true;
+ cloudInitRunning=true;window.nroCloudLoading=true;
+ const accountLine=document.getElementById('planetAccountStatus');
+ if(accountLine)accountLine.textContent='Đang kết nối và đọc save cloud...';
  try{
   let activeSession=sessionOverride||null;
   if(!activeSession){const {data:sessionData,error:sessionError}=await window.nroSupabase.auth.getSession();if(sessionError||!sessionData.session||!sessionData.session.user)return;activeSession=sessionData.session;}
   if(!activeSession.user)return;
   cloudUserId=activeSession.user.id;
-  const accountLine=document.getElementById('planetAccountStatus');
   if(accountLine)accountLine.textContent='Đã đăng nhập · Đang tìm save cloud...';
   const {data:row,error}=await window.nroSupabase.from('game_saves').select('save_data').eq('user_id',cloudUserId).maybeSingle();
   if(error){status.textContent='Chưa tải được save cloud: '+String(error.message||'Kiểm tra bảng game_saves').slice(0,110);if(accountLine)accountLine.textContent='Lỗi đọc save cloud: '+String(error.message||'').slice(0,90);cloudUserId=null;return;}
@@ -462,7 +463,7 @@ async function initializeCloudSave(sessionOverride){
   queueCloudSave(JSON.stringify(buildSaveData()));
   status.textContent='Đã đồng bộ nhân vật lên cloud.';
  }catch(e){cloudUserId=null;status.textContent='Đồng bộ cloud gặp lỗi mạng. Save trên máy vẫn được giữ.';console.warn('Cloud save init failed',e);}
- finally{cloudInitRunning=false;}
+ finally{cloudInitRunning=false;window.nroCloudLoading=false;if(cloudReady)window.nroCloudLoaded=true;}
 }
 function syncPlanetSelectVisibility(){
  const hasPlanet=!!(selectedPlanet&&planetProfiles[selectedPlanet]);
