@@ -421,8 +421,11 @@ async function initializeCloudSave(sessionOverride){
   if(!activeSession){const {data:sessionData,error:sessionError}=await window.nroSupabase.auth.getSession();if(sessionError||!sessionData.session||!sessionData.session.user)return;activeSession=sessionData.session;}
   if(!activeSession.user)return;
   cloudUserId=activeSession.user.id;
+  const accountLine=document.getElementById('planetAccountStatus');
+  if(accountLine)accountLine.textContent='Đã đăng nhập · Đang tìm save cloud...';
   const {data:row,error}=await window.nroSupabase.from('game_saves').select('save_data').eq('user_id',cloudUserId).maybeSingle();
-  if(error){status.textContent='Chưa tải được save cloud: '+String(error.message||'Kiểm tra bảng game_saves').slice(0,110);cloudUserId=null;return;}
+  if(error){status.textContent='Chưa tải được save cloud: '+String(error.message||'Kiểm tra bảng game_saves').slice(0,110);if(accountLine)accountLine.textContent='Lỗi đọc save cloud: '+String(error.message||'').slice(0,90);cloudUserId=null;return;}
+  if(accountLine){const cloudData=row&&row.save_data;accountLine.textContent=cloudData&&cloudData.hero?'Save tìm thấy: '+String(cloudData.hero.name||'Chưa đặt tên')+' · Hành tinh: '+String(cloudData.selectedPlanet||'KHÔNG CÓ TRONG SAVE'):'Tài khoản này chưa có save nhân vật trên cloud.';}
   // Giữ thao tác chọn hành tinh/tên nhân vật nếu người chơi bấm trong lúc cloud đang tải.
   const pendingPlanet=selectedPlanet;
   const pendingHeroName=hero.name;
@@ -440,6 +443,7 @@ async function initializeCloudSave(sessionOverride){
    loadGame();
    restorePendingPlanetChoice();
    syncPlanetSelectVisibility();
+   if(accountLine)accountLine.textContent='Đã nạp save: '+String(hero.name||'Chưa đặt tên')+' · Hành tinh: '+String(selectedPlanet||'CHƯA ĐƯỢC LƯU')+(selectedPlanet?' · Đang vào game':' · Vẫn cần chọn hành tinh');
    positionMissionNpcs();updateHud();
   }else{
    // Tài khoản chưa có save riêng: khởi tạo nhân vật mới, tuyệt đối không lấy localStorage của tài khoản khác.
@@ -447,6 +451,7 @@ async function initializeCloudSave(sessionOverride){
    loadGame();
    restorePendingPlanetChoice();
    syncPlanetSelectVisibility();
+   if(accountLine)accountLine.textContent='Chưa có save cloud · Đang tạo nhân vật mới cho tài khoản này';
    positionMissionNpcs();updateHud();
    const localData=JSON.parse(freshStartSave);
    const {error:uploadError}=await window.nroSupabase.from('game_saves').upsert({user_id:cloudUserId,save_data:localData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
