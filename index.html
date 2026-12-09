@@ -351,6 +351,7 @@ async function startWorldRealtime(){
   channel.on('broadcast',{event:'monster_hit_request'},({payload})=>{if(worldChannel===channel&&getWorldCombatHostId()===cloudUserId)handleMonsterHitRequest(payload);});
   channel.on('broadcast',{event:'monster_hp'},({payload})=>{if(worldChannel===channel)applyMonsterNetworkState(payload);});
   channel.on('broadcast',{event:'monster_snapshot'},({payload})=>{if(worldChannel===channel)applyMonsterSnapshot(payload);});
+  channel.on('broadcast',{event:'monster_reward'},({payload})=>{if(worldChannel!==channel||!payload||String(payload.attackerId||'')===String(cloudUserId||''))return;const lines=Array.isArray(payload.lines)?payload.lines.filter(line=>typeof line==='string').slice(0,8):[];if(lines.length)showRewardToast(['🎁 '+String(payload.attackerName||'Người chơi')+' nhận thưởng: '+lines.join(' · ')]);});
   worldChannel=channel;worldStarting=false;
   channel.subscribe(async (state,err)=>{
    if(worldChannel!==channel)return;
@@ -702,7 +703,7 @@ function defeatMonster(m){
   missionProgress++;
   if(missionProgress>=mainMissions[mainChapter-1].need){missionProgress=mainMissions[mainChapter-1].need;missionState=2;status.textContent='Đã hoàn thành nhiệm vụ! Hãy quay lại báo cáo.';}
  }
-  updateHud();if(autoFarm)saveGame();showRewardToast(rewardLines);
+  updateHud();if(autoFarm)saveGame();showRewardToast(rewardLines);if(cloudReady&&worldJoined&&worldChannel){worldChannel.send({type:'broadcast',event:'monster_reward',payload:{key:monsterNetworkKey(m),attackerId:String(cloudUserId||''),attackerName:String(hero.name||'Võ sinh'),lines:rewardLines.slice(0,8)}}).catch(()=>{});}
 }
 function xaydaSkillLevel(i){return Math.max(1,Math.min(7,Number(hero.skillLevels?.[i])||1))}
 function renderXaydaSkills(){const section=document.getElementById('xaydaSkillSection'),grid=document.getElementById('skillUpgradeGrid');if(!section||!grid)return;section.style.display=selectedPlanet==='xayda'?'block':'none';if(selectedPlanet!=='xayda')return;const names=['Đấm Galick','Đạn Ki Atomic','Tái tạo'];grid.innerHTML=names.map((name,i)=>{const lv=xaydaSkillLevel(i),cost=lv*100,detail=i===2?'Hồi '+(5*lv)+'% HP/KI mỗi giây · SD +'+(2+lv)+'% · HP tối đa +35%':' ';return '<div class="skill-upgrade-card"><strong>'+name+'</strong><span>Cấp '+lv+'/7</span>'+(i===2?'<small style="display:block;color:#c9d9e9;margin:4px 0;font-size:10px">'+detail+'</small>':'')+'<button type="button" data-skill-up="'+i+'" '+(lv>=7||hero.potential<cost?'disabled':'')+'>'+(lv>=7?'Đã tối đa':'Nâng · '+cost+' TN')+'</button></div>'}).join('')}
