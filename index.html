@@ -321,7 +321,7 @@ discipleInfo.addEventListener('click',e=>{const release=e.target.closest('[data-
 fusionBtn.addEventListener('click',()=>{if(!disciple)return;if(fusionTime>0){endDiscipleFusion();renderDisciple();saveGame();status.textContent='Đã tách hợp thể!';return;}startDiscipleFusion(false);renderDisciple();saveGame();status.textContent='Hợp thể thường thành công! Kéo dài 10 phút.'});potaraBtn.addEventListener('click',()=>{if(potaraOwned){status.textContent='Bạn đã có bông tai Potara.';return;}if(hero.coins<5000){status.textContent='Cần 5.000 vàng để nhận bông tai Potara.';return;}hero.coins-=5000;potaraOwned=true;renderDisciple();saveGame();status.textContent='Đã nhận bông tai Potara! Hợp thể không giới hạn thời gian.'});
 const SAVE_KEY='htvd_save_v1',BACKUP_KEY='htvd_save_backup_v1';
 let cloudUserId=null,cloudReady=false,cloudInitRunning=false,cloudSaveTimer=null,cloudPendingSave=null,cloudLastWrite=0;
-let worldChannel=null,worldChannelKey='',worldJoined=false,worldStarting=false,worldRealtimeClock=0,worldPresenceClock=0;
+let worldChannel=null,worldChannelKey='',worldJoined=false,worldStarting=false,worldRealtimeClock=0,worldPresenceClock=0,worldRetryAt=0,worldRetryDelay=1000;
 const remotePlayers=new Map();
 function worldRoomName(){return 'nro-world-'+(selectedPlanet||'unselected')+'-'+activeMap;}
 function worldPlayerPayload(){return {userId:cloudUserId,name:String(hero.name||'Võ sinh').slice(0,24),x:Math.round(player.x),y:Math.round(player.y),map:activeMap,planet:selectedPlanet||'',form:activeTransformStage||0};}
@@ -351,12 +351,12 @@ async function startWorldRealtime(){
   channel.subscribe(async (state,err)=>{
    if(worldChannel!==channel)return;
    if(state==='SUBSCRIBED'){
-    worldJoined=true;
+    worldJoined=true;worldRetryAt=0;worldRetryDelay=1000;
     try{await channel.track(worldPlayerPayload());status.textContent='Đã kết nối online · '+(planetProfiles[selectedPlanet]?.name||'Hành tinh')+' · '+(mapZones[activeMap]?.short||('Map '+activeMap));}catch(e){status.textContent='Online đã vào phòng nhưng chưa gửi được vị trí.';}
    }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
-    worldJoined=false;
+    worldJoined=false;worldChannel=null;worldChannelKey='';worldRetryAt=Date.now()+worldRetryDelay;worldRetryDelay=Math.min(worldRetryDelay*2,15000);
     const detail=err&&(err.message||err.code||err.name)?String(err.message||err.code||err.name):'';
-    status.textContent='Mất kết nối online ('+state+')'+(detail?' · '+detail.slice(0,90):' · kiểm tra kết nối Realtime')+'. Đang thử kết nối lại...';
+    status.textContent='Mất kết nối online ('+state+')'+(detail?' · '+detail.slice(0,90):' · sẽ tự thử lại sau '+Math.round(worldRetryDelay/1000)+' giây')+'.';
    }
   });
  }catch(e){worldStarting=false;worldJoined=false;console.warn('World realtime init failed',e);}
@@ -364,7 +364,7 @@ async function startWorldRealtime(){
 function updateWorldRealtime(dt){
  if(!cloudReady||!cloudUserId)return;
  worldRealtimeClock+=dt;worldPresenceClock+=dt;
- if(!worldChannel||worldChannelKey!==worldRoomName())startWorldRealtime();
+ if((!worldChannel||worldChannelKey!==worldRoomName())&&Date.now()>=worldRetryAt)startWorldRealtime();
  if(!worldChannel||!worldJoined)return;
  if(worldRealtimeClock>=.3){
   worldRealtimeClock=0;
