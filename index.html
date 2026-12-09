@@ -837,12 +837,12 @@ function update(dt){
   discipleSupport.command=discipleSupport.command||'follow';
   if(discipleSupport.command!=='home'){
    supportSkillClock-=dt;supportBuffTime=Math.max(0,supportBuffTime-dt);
-   const st=discipleType(discipleSupport.type||discipleSupport.id);
+   const st=discipleType(discipleSupport.type||discipleSupport.id),sl=specialLevel(discipleSupport),sid=st?.id;
    if(supportSkillClock<=0){
-    if(st?.id==='namek'){const heal=hero.maxHp*.06;hero.hp=Math.min(hero.maxHp,hero.hp+heal);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*.08);supportSkillClock=13;status.textContent='Đệ Namek dùng Trị thương Namek!';}
-    else if(st?.id==='mabu'){const heal=hero.maxHp*.08;hero.hp=Math.min(hero.maxHp,hero.hp+heal);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*.05);supportSkillClock=14;status.textContent='Đệ Mabư dùng Hồi phục!';}
-    else if(st?.id==='cell'){supportDamagePct=12;supportBuffTime=7;supportSkillClock=18;status.textContent='Đệ Cell dùng Cường hóa!';}
-    else if(st?.id==='whis'){const heal=hero.maxHp*.04;hero.hp=Math.min(hero.maxHp,hero.hp+hero.maxHp*.04);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*.04);supportDamagePct=8;supportBuffTime=5;supportSkillClock=12;status.textContent='Whis dùng Thiên sứ gia hộ!';}
+    if(sid==='namek'){const hp=sl>=5?15:6+sl*1.5,ki=sl>=5?15:8+sl*1.2;hero.hp=Math.min(hero.maxHp,hero.hp+hero.maxHp*hp/100);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*ki/100);if(sl>=5)discipleShieldHP=Math.max(discipleShieldHP,hero.maxHp*.10);supportSkillClock=sl>=5?30:Math.max(8,13-sl);status.textContent=sl>=5?'Sinh Mệnh Namek!':'Đệ Namek dùng Trị thương Namek!';}
+    else if(sid==='mabu'){const hp=sl>=5?20:8+sl*1.5,ki=sl>=5?15:5+sl;hero.hp=Math.min(hero.maxHp,hero.hp+hero.maxHp*hp/100);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*ki/100);if(sl>=5){if(disciple)disciple.hp=Math.min(disciple.maxHp,disciple.hp+disciple.maxHp*.10);if(discipleSupport)discipleSupport.hp=Math.min(discipleSupport.maxHp,discipleSupport.hp+discipleSupport.maxHp*.10);}supportSkillClock=sl>=5?35:Math.max(9,14-sl);status.textContent=sl>=5?'Ma Thuật Phục Sinh!':'Đệ Mabư dùng Hồi phục!';}
+    else if(sid==='cell'){supportDamagePct=sl>=5?20:12+sl*2;supportBuffTime=sl>=5?10:7+sl*.5;supportSkillClock=sl>=5?35:Math.max(10,18-sl);status.textContent=sl>=5?'Hoàn Hảo Tuyệt Đối!':'Đệ Cell dùng Cường hóa!';}
+    else if(sid==='whis'){const hp=sl>=5?25:4+sl*2,ki=sl>=5?25:4+sl*2;hero.hp=Math.min(hero.maxHp,hero.hp+hero.maxHp*hp/100);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*ki/100);supportDamagePct=sl>=5?25:8+sl*3;supportBuffTime=sl>=5?8:5+sl*.5;supportSkillClock=sl>=5?40:Math.max(8,12-sl);status.textContent=sl>=5?'Thiên Sứ Hội!':'Whis dùng Thiên sứ gia hộ!';}
     updateHud();
    }
    if(supportBuffTime<=0)supportDamagePct=0;
