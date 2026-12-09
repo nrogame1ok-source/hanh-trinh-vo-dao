@@ -94,49 +94,49 @@ const hpText=document.getElementById('hpText'),kiText=document.getElementById('k
 const questTitle=document.getElementById('questTitle'),questProgress=document.getElementById('questProgress'),talkBtn=document.getElementById('talkBtn'),dialogBox=document.getElementById('dialogBox'),dialogTitle=document.getElementById('dialogTitle'),dialogText=document.getElementById('dialogText'),dialogNext=document.getElementById('dialogNext');
 const hero={sm:0,level:1,exp:0,next:100,hp:100,maxHp:100,ki:50,maxKi:50,coins:0,potential:0,statHp:0,statKi:0,statDamage:0,statArmor:0,skillLevels:[1,1,1,1]};
 const equipmentSlots=['weapon','armor','gloves','boots','radar'];
-const equipmentNames={weapon:'Vũ khí',armor:'Áo',gloves:'Găng',boots:'Giày',radar:'Rada'};
-const equipmentIcons={weapon:'⚔️',armor:'🥋',gloves:'🥊',boots:'👢',radar:'📡'};
+const equipmentNames={weapon:'Quần',armor:'Áo',gloves:'Găng',boots:'Giày',radar:'Rada'};
+const equipmentIcons={weapon:'👖',armor:'🥋',gloves:'🥊',boots:'👢',radar:'📡'};
 const itemCatalog=[
- {id:'wood_sword',name:'Kiếm gỗ',slot:'weapon',icon:'🗡️',rarity:'Thường',damage:3,hp:0,ki:0,armor:0.1,flatArmor:1},
+ {id:'wood_sword',name:'Quần vải thô',slot:'weapon',icon:'🗡️',rarity:'Thường',damage:3,hp:0,ki:0,armor:0.1,flatArmor:1},
  {id:'warrior_armor',name:'Áo võ sinh',slot:'armor',icon:'🥋',rarity:'Thường',damage:0,hp:15,ki:0,armor:0.1,flatArmor:2},
  {id:'training_gloves',name:'Găng tập luyện',slot:'gloves',icon:'🥊',rarity:'Thường',damage:5,hp:0,ki:0,armor:0.1,flatArmor:1},
  {id:'wind_boots',name:'Giày gió',slot:'boots',icon:'👢',rarity:'Thường',damage:0,hp:5,ki:5,armor:0.1,flatArmor:1},
  {id:'scouter',name:'Rada cũ',slot:'radar',icon:'📡',rarity:'Thường',damage:0,hp:0,ki:12,armor:0.1,flatArmor:1},
- {id:'saiyan_blade',name:'Kiếm chiến binh',slot:'weapon',icon:'⚔️',rarity:'Hiếm',damage:12,hp:0,ki:0,armor:0.3,flatArmor:3},
+ {id:'saiyan_blade',name:'Quần sợi len',slot:'weapon',icon:'⚔️',rarity:'Hiếm',damage:12,hp:0,ki:0,armor:0.3,flatArmor:3},
  {id:'elite_armor',name:'Áo giáp tinh anh',slot:'armor',icon:'🛡️',rarity:'Hiếm',damage:0,hp:55,ki:10,armor:0.5,flatArmor:5},
  {id:'super_gloves',name:'Găng siêu cấp',slot:'gloves',icon:'🥊',rarity:'Hiếm',damage:18,hp:10,ki:0,armor:0.3,flatArmor:3},
  {id:'cosmic_boots',name:'Giày vũ trụ',slot:'boots',icon:'👢',rarity:'Hiếm',damage:5,hp:25,ki:15,armor:0.3,flatArmor:3},
  {id:'dragon_radar',name:'Rada rồng',slot:'radar',icon:'📡',rarity:'Hiếm',damage:0,hp:10,ki:35,armor:0.3,flatArmor:3},
- {id:'iron_sword',name:'Kiếm Thổ Phỉ',slot:'weapon',icon:'⚔️',rarity:'Thường',damage:7,hp:0,ki:0,armor:0.15,flatArmor:2,minTier:2},
- {id:'desert_armor',name:'Áo Thổ Phỉ',slot:'armor',icon:'🛡️',rarity:'Thường',damage:0,hp:28,ki:5,armor:0.2,flatArmor:3,minTier:2},
- {id:'scorpion_gloves',name:'Găng Bọ Cạp',slot:'gloves',icon:'🥊',rarity:'Thường',damage:9,hp:5,ki:0,armor:0.15,flatArmor:2,minTier:2},
- {id:'sand_boots',name:'Giày Quái Bay',slot:'boots',icon:'🥾',rarity:'Thường',damage:1,hp:15,ki:8,armor:0.15,flatArmor:2,minTier:2},
- {id:'scout_radar',name:'Rada Sao Băng',slot:'radar',icon:'📡',rarity:'Thường',damage:0,hp:8,ki:22,armor:0.15,flatArmor:2,minTier:2},
- {id:'dark_blade',name:'Kiếm Pảy Pảy',slot:'weapon',icon:'🌑',rarity:'Thường',damage:13,hp:0,ki:5,armor:0.2,flatArmor:3,minTier:3},
- {id:'phoenix_armor',name:'Giáp Pảy Pảy',slot:'armor',icon:'🔥',rarity:'Thường',damage:0,hp:48,ki:12,armor:0.25,flatArmor:4,minTier:3},
- {id:'storm_gloves',name:'Găng Ma Vương',slot:'gloves',icon:'⚡',rarity:'Thường',damage:15,hp:8,ki:5,armor:0.2,flatArmor:3,minTier:3},
- {id:'swift_boots',name:'Giày Akkuman',slot:'boots',icon:'💨',rarity:'Thường',damage:2,hp:25,ki:15,armor:0.2,flatArmor:3,minTier:3},
- {id:'advanced_radar',name:'Rada Dò Tìm',slot:'radar',icon:'📡',rarity:'Thường',damage:1,hp:15,ki:32,armor:0.2,flatArmor:3,minTier:3},
- {id:'dragon_slayer',name:'Kiếm Võ Đài',slot:'weapon',icon:'🐉',rarity:'Thường',damage:24,hp:5,ki:8,armor:0.4,flatArmor:5,minTier:4},
- {id:'commander_armor',name:'Giáp Trung Úy',slot:'armor',icon:'🪖',rarity:'Hiếm',damage:2,hp:85,ki:20,armor:0.65,flatArmor:7,minTier:4},
- {id:'dragon_fist',name:'Găng Trung Úy',slot:'gloves',icon:'🐲',rarity:'Hiếm',damage:28,hp:15,ki:10,armor:0.4,flatArmor:5,minTier:4},
- {id:'wind_runner',name:'Giày Võ Đài',slot:'boots',icon:'🌪️',rarity:'Thường',damage:4,hp:42,ki:25,armor:0.4,flatArmor:5,minTier:4},
- {id:'dragon_eye',name:'Rada Doanh Trại',slot:'radar',icon:'🔮',rarity:'Hiếm',damage:3,hp:25,ki:48,armor:0.4,flatArmor:5,minTier:4},
- {id:'desert_spear',name:'Thương Sa Mạc',slot:'weapon',icon:'🔱',rarity:'Thường',damage:11,hp:3,ki:2,armor:0.2,flatArmor:3,minTier:2},
- {id:'desert_guard',name:'Áo Giáp Cát',slot:'armor',icon:'🟤',rarity:'Thường',damage:1,hp:38,ki:7,armor:0.25,flatArmor:4,minTier:2},
- {id:'sand_striker',name:'Găng Cát Đỏ',slot:'gloves',icon:'🥊',rarity:'Thường',damage:13,hp:8,ki:2,armor:0.2,flatArmor:3,minTier:2},
- {id:'dune_runner',name:'Ủng Sa Mạc',slot:'boots',icon:'🥾',rarity:'Thường',damage:2,hp:20,ki:12,armor:0.2,flatArmor:3,minTier:2},
- {id:'desert_scouter',name:'Rada Cồn Cát',slot:'radar',icon:'📡',rarity:'Thường',damage:1,hp:12,ki:28,armor:0.2,flatArmor:3,minTier:2},
- {id:'night_edge',name:'Kiếm Hắc Nguyệt',slot:'weapon',icon:'🌙',rarity:'Thường',damage:20,hp:5,ki:8,armor:0.3,flatArmor:4,minTier:3},
- {id:'night_armor',name:'Áo Bóng Đêm',slot:'armor',icon:'🌑',rarity:'Thường',damage:2,hp:65,ki:18,armor:0.35,flatArmor:5,minTier:3},
- {id:'night_fists',name:'Găng Hắc Ám',slot:'gloves',icon:'🖤',rarity:'Thường',damage:23,hp:12,ki:8,armor:0.3,flatArmor:4,minTier:3},
- {id:'shadow_steps',name:'Giày Ảnh Bộ',slot:'boots',icon:'💨',rarity:'Thường',damage:3,hp:34,ki:20,armor:0.3,flatArmor:4,minTier:3},
- {id:'night_radar',name:'Rada Hắc Tinh',slot:'radar',icon:'🔮',rarity:'Thường',damage:2,hp:20,ki:40,armor:0.3,flatArmor:4,minTier:3},
- {id:'galaxy_blade',name:'Kiếm Thiên Hà',slot:'weapon',icon:'🌌',rarity:'Hiếm',damage:38,hp:12,ki:18,armor:0.55,flatArmor:7,minTier:4},
- {id:'galaxy_armor',name:'Giáp Thiên Hà',slot:'armor',icon:'✨',rarity:'Hiếm',damage:5,hp:125,ki:35,armor:0.75,flatArmor:9,minTier:4},
- {id:'galaxy_gauntlets',name:'Găng Tinh Vân',slot:'gloves',icon:'💫',rarity:'Hiếm',damage:42,hp:24,ki:16,armor:0.55,flatArmor:7,minTier:4},
- {id:'galaxy_boots',name:'Giày Lướt Sao',slot:'boots',icon:'🌠',rarity:'Hiếm',damage:7,hp:62,ki:38,armor:0.55,flatArmor:7,minTier:4},
- {id:'galaxy_radar',name:'Rada Thiên Hà',slot:'radar',icon:'🔭',rarity:'Hiếm',damage:5,hp:38,ki:75,armor:0.55,flatArmor:7,minTier:4}
+ {id:'iron_sword',name:'Quần Thần Linh',slot:'weapon',icon:'⚔️',rarity:'Thường',damage:7,hp:0,ki:0,armor:0.15,flatArmor:2,minTier:2},
+ {id:'desert_armor',name:'Áo Thần Linh',slot:'armor',icon:'🛡️',rarity:'Thường',damage:0,hp:28,ki:5,armor:0.2,flatArmor:3,minTier:2},
+ {id:'scorpion_gloves',name:'Găng Thần Linh',slot:'gloves',icon:'🥊',rarity:'Thường',damage:9,hp:5,ki:0,armor:0.15,flatArmor:2,minTier:2},
+ {id:'sand_boots',name:'Giày Thần Linh',slot:'boots',icon:'🥾',rarity:'Thường',damage:1,hp:15,ki:8,armor:0.15,flatArmor:2,minTier:2},
+ {id:'scout_radar',name:'Rada Thần Linh',slot:'radar',icon:'📡',rarity:'Thường',damage:0,hp:8,ki:22,armor:0.15,flatArmor:2,minTier:2},
+ {id:'dark_blade',name:'Quần Hủy Diệt',slot:'weapon',icon:'🌑',rarity:'Thường',damage:13,hp:0,ki:5,armor:0.2,flatArmor:3,minTier:3},
+ {id:'phoenix_armor',name:'Áo Hủy Diệt',slot:'armor',icon:'🔥',rarity:'Thường',damage:0,hp:48,ki:12,armor:0.25,flatArmor:4,minTier:3},
+ {id:'storm_gloves',name:'Găng Hủy Diệt',slot:'gloves',icon:'⚡',rarity:'Thường',damage:15,hp:8,ki:5,armor:0.2,flatArmor:3,minTier:3},
+ {id:'swift_boots',name:'Giày Hủy Diệt',slot:'boots',icon:'💨',rarity:'Thường',damage:2,hp:25,ki:15,armor:0.2,flatArmor:3,minTier:3},
+ {id:'advanced_radar',name:'Rada Hủy Diệt',slot:'radar',icon:'📡',rarity:'Thường',damage:1,hp:15,ki:32,armor:0.2,flatArmor:3,minTier:3},
+ {id:'dragon_slayer',name:'Quần Thiên Sứ',slot:'weapon',icon:'🐉',rarity:'Thường',damage:24,hp:5,ki:8,armor:0.4,flatArmor:5,minTier:4},
+ {id:'commander_armor',name:'Áo Thiên Sứ',slot:'armor',icon:'🪖',rarity:'Hiếm',damage:2,hp:85,ki:20,armor:0.65,flatArmor:7,minTier:4},
+ {id:'dragon_fist',name:'Găng Thiên Sứ',slot:'gloves',icon:'🐲',rarity:'Hiếm',damage:28,hp:15,ki:10,armor:0.4,flatArmor:5,minTier:4},
+ {id:'wind_runner',name:'Giày Thiên Sứ',slot:'boots',icon:'🌪️',rarity:'Thường',damage:4,hp:42,ki:25,armor:0.4,flatArmor:5,minTier:4},
+ {id:'dragon_eye',name:'Rada Thiên Sứ',slot:'radar',icon:'🔮',rarity:'Hiếm',damage:3,hp:25,ki:48,armor:0.4,flatArmor:5,minTier:4},
+ {id:'desert_spear',name:'Quần Thần Linh Sa Mạc',slot:'weapon',icon:'🔱',rarity:'Thường',damage:11,hp:3,ki:2,armor:0.2,flatArmor:3,minTier:2},
+ {id:'desert_guard',name:'Áo Thần Linh Sa Mạc',slot:'armor',icon:'🟤',rarity:'Thường',damage:1,hp:38,ki:7,armor:0.25,flatArmor:4,minTier:2},
+ {id:'sand_striker',name:'Găng Thần Linh Sa Mạc',slot:'gloves',icon:'🥊',rarity:'Thường',damage:13,hp:8,ki:2,armor:0.2,flatArmor:3,minTier:2},
+ {id:'dune_runner',name:'Giày Thần Linh Sa Mạc',slot:'boots',icon:'🥾',rarity:'Thường',damage:2,hp:20,ki:12,armor:0.2,flatArmor:3,minTier:2},
+ {id:'desert_scouter',name:'Rada Thần Linh Sa Mạc',slot:'radar',icon:'📡',rarity:'Thường',damage:1,hp:12,ki:28,armor:0.2,flatArmor:3,minTier:2},
+ {id:'night_edge',name:'Quần Hủy Diệt Hắc Ám',slot:'weapon',icon:'🌙',rarity:'Thường',damage:20,hp:5,ki:8,armor:0.3,flatArmor:4,minTier:3},
+ {id:'night_armor',name:'Áo Hủy Diệt Hắc Ám',slot:'armor',icon:'🌑',rarity:'Thường',damage:2,hp:65,ki:18,armor:0.35,flatArmor:5,minTier:3},
+ {id:'night_fists',name:'Găng Hủy Diệt Hắc Ám',slot:'gloves',icon:'🖤',rarity:'Thường',damage:23,hp:12,ki:8,armor:0.3,flatArmor:4,minTier:3},
+ {id:'shadow_steps',name:'Giày Hủy Diệt Hắc Ám',slot:'boots',icon:'💨',rarity:'Thường',damage:3,hp:34,ki:20,armor:0.3,flatArmor:4,minTier:3},
+ {id:'night_radar',name:'Rada Hủy Diệt Hắc Ám',slot:'radar',icon:'🔮',rarity:'Thường',damage:2,hp:20,ki:40,armor:0.3,flatArmor:4,minTier:3},
+ {id:'galaxy_blade',name:'Quần Thiên Sứ Tinh Vân',slot:'weapon',icon:'🌌',rarity:'Hiếm',damage:38,hp:12,ki:18,armor:0.55,flatArmor:7,minTier:4},
+ {id:'galaxy_armor',name:'Áo Thiên Sứ Tinh Vân',slot:'armor',icon:'✨',rarity:'Hiếm',damage:5,hp:125,ki:35,armor:0.75,flatArmor:9,minTier:4},
+ {id:'galaxy_gauntlets',name:'Găng Thiên Sứ Tinh Vân',slot:'gloves',icon:'💫',rarity:'Hiếm',damage:42,hp:24,ki:16,armor:0.55,flatArmor:7,minTier:4},
+ {id:'galaxy_boots',name:'Giày Thiên Sứ Tinh Vân',slot:'boots',icon:'🌠',rarity:'Hiếm',damage:7,hp:62,ki:38,armor:0.55,flatArmor:7,minTier:4},
+ {id:'galaxy_radar',name:'Rada Thiên Sứ Tinh Vân',slot:'radar',icon:'🔭',rarity:'Hiếm',damage:5,hp:38,ki:75,armor:0.55,flatArmor:7,minTier:4}
 ];
 const inventory=[],equipped={weapon:null,armor:null,gloves:null,boots:null,radar:null};
 const inventoryPanel=document.getElementById('inventoryPanel'),bagGrid=document.getElementById('bagGrid'),equipmentGrid=document.getElementById('equipmentGrid'),inventoryStats=document.getElementById('inventoryStats');let selectedBagIndex=-1,multiSelectMode=false;const selectedBagIndices=new Set();
@@ -195,7 +195,7 @@ document.getElementById('recruitDisciple').addEventListener('click',()=>{if(disc
 fusionBtn.addEventListener('click',()=>{if(!disciple)return;if(fusionTime>0){fusionTime=0;renderDisciple();saveGame();status.textContent='Đã tách hợp thể!';return;}fusionTime=potaraOwned?Infinity:600;renderDisciple();saveGame();status.textContent=potaraOwned?'Hợp thể Potara vĩnh viễn!':'Hợp thể thành công! Kéo dài 10 phút.'});potaraBtn.addEventListener('click',()=>{if(potaraOwned){status.textContent='Bạn đã có bông tai Potara.';return;}if(hero.coins<5000){status.textContent='Cần 5.000 vàng để nhận bông tai Potara.';return;}hero.coins-=5000;potaraOwned=true;renderDisciple();saveGame();status.textContent='Đã nhận bông tai Potara! Hợp thể không giới hạn thời gian.'});
 const SAVE_KEY='htvd_save_v1';
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({hero,player:{x:player.x,y:player.y},activeMap,selectedPlanet,inventory,equipped,splInventory,mainChapter,missionState,missionProgress,worldBossDefeated,worldBossSpawned,disciple,potaraOwned,fusionTime:potaraOwned&&fusionTime>0?'permanent':Math.max(0,fusionTime)}));}catch(e){status.textContent='Không thể lưu dữ liệu trên trình duyệt này.';}}
-function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const d=JSON.parse(raw);if(!d||!d.hero)return;Object.assign(hero,d.hero);disciple=d.disciple||null;potaraOwned=!!d.potaraOwned;fusionTime=d.fusionTime==='permanent'&&potaraOwned?Infinity:Math.max(0,Number(d.fusionTime)||0);renderDisciple();hero.skillLevels=Array.isArray(d.hero.skillLevels)?d.hero.skillLevels:[1,1,1,1];if(d.hero.sm==null){const legacySm=Math.max(0,Number(d.hero.exp)||0);hero.sm=legacySm;hero.potential=(Number(hero.potential)||0)+legacySm;}hero.exp=0;if(d.player){player.x=d.player.x;player.y=d.player.y;}const oldMap=Number.isFinite(Number(d.activeMap))?Math.max(0,Math.min(mapZones.length-1,Number(d.activeMap))):Math.max(0,Math.min(mapZones.length-1,Math.floor(player.x/1000)));const localX=d.player?d.player.x-oldMap*1000:90;activeMap=oldMap;player.x=activeMap*MAP_WIDTH+Math.max(40,Math.min(960,localX));if(d.selectedPlanet&&planetProfiles[d.selectedPlanet]){selectedPlanet=d.selectedPlanet;planetTheme=planetProfiles[selectedPlanet];heroName.textContent=planetTheme.name;renderXaydaSkills();const savedSkillNames=selectedPlanet==='xayda'?['Đấm Galick','Đạn Ki Atomic','Tái tạo','Super Saiyan 2']:['Chưởng KI','Tái tạo','Biến hình','Tuyệt kỹ'];document.querySelectorAll('.skill-slot').forEach((b,i)=>{const label=b.querySelector('b');if(label)label.textContent=savedSkillNames[i]});}if(Array.isArray(d.inventory))inventory.splice(0,inventory.length,...d.inventory);if(d.equipped)for(const slot of equipmentSlots)equipped[slot]=d.equipped[slot]||null;splInventory=normalizeSplInventory(d.splInventory);mainChapter=Math.max(1,Math.min(11,Number(d.mainChapter)||1));missionState=Number(d.missionState)||0;missionProgress=Number(d.missionProgress)||0;player.x=Math.min(player.x,mainChapter*1000-player.r);worldBossDefeated=false;worldBossSpawned=false;refreshEquipmentStats();}catch(e){console.warn('Save load failed',e);}}
+function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const d=JSON.parse(raw);if(!d||!d.hero)return;Object.assign(hero,d.hero);disciple=d.disciple||null;potaraOwned=!!d.potaraOwned;fusionTime=d.fusionTime==='permanent'&&potaraOwned?Infinity:Math.max(0,Number(d.fusionTime)||0);renderDisciple();hero.skillLevels=Array.isArray(d.hero.skillLevels)?d.hero.skillLevels:[1,1,1,1];if(d.hero.sm==null){const legacySm=Math.max(0,Number(d.hero.exp)||0);hero.sm=legacySm;hero.potential=(Number(hero.potential)||0)+legacySm;}hero.exp=0;if(d.player){player.x=d.player.x;player.y=d.player.y;}const oldMap=Number.isFinite(Number(d.activeMap))?Math.max(0,Math.min(mapZones.length-1,Number(d.activeMap))):Math.max(0,Math.min(mapZones.length-1,Math.floor(player.x/1000)));const localX=d.player?d.player.x-oldMap*1000:90;activeMap=oldMap;player.x=activeMap*MAP_WIDTH+Math.max(40,Math.min(960,localX));if(d.selectedPlanet&&planetProfiles[d.selectedPlanet]){selectedPlanet=d.selectedPlanet;planetTheme=planetProfiles[selectedPlanet];heroName.textContent=planetTheme.name;renderXaydaSkills();const savedSkillNames=selectedPlanet==='xayda'?['Đấm Galick','Đạn Ki Atomic','Tái tạo','Super Saiyan 2']:['Chưởng KI','Tái tạo','Biến hình','Tuyệt kỹ'];document.querySelectorAll('.skill-slot').forEach((b,i)=>{const label=b.querySelector('b');if(label)label.textContent=savedSkillNames[i]});}if(Array.isArray(d.inventory))inventory.splice(0,inventory.length,...d.inventory);if(d.equipped)for(const slot of equipmentSlots)equipped[slot]=d.equipped[slot]||null;const syncGearName=item=>{if(!item)return;const base=itemCatalog.find(x=>x.id===item.id);if(base){item.name=base.name;item.icon=base.icon;item.slot=base.slot;}};inventory.forEach(syncGearName);for(const slot of equipmentSlots)syncGearName(equipped[slot]);splInventory=normalizeSplInventory(d.splInventory);mainChapter=Math.max(1,Math.min(11,Number(d.mainChapter)||1));missionState=Number(d.missionState)||0;missionProgress=Number(d.missionProgress)||0;player.x=Math.min(player.x,mainChapter*1000-player.r);worldBossDefeated=false;worldBossSpawned=false;refreshEquipmentStats();}catch(e){console.warn('Save load failed',e);}}
 function renderSkillMenu(){const planet=planetProfiles[selectedPlanet]||planetProfiles.earth;document.getElementById('skillPlanetName').textContent='Hành tinh: '+planet.name+' · Kỹ năng đang trang bị';const names=selectedPlanet==='xayda'?['Đấm Galick','Đạn Ki Atomic','Tái tạo','Super Saiyan 2']:['Chưởng KI','Tái tạo','Biến hình','Tuyệt kỹ'];const details=selectedPlanet==='xayda'?['Đòn đánh nhanh, gây sát thương theo sức đánh.','Bắn đạn KI Atomic gây sát thương lớn.','Hồi HP/KI và tăng sát thương tạm thời.','Biến hình SSJ2: sát thương ×2,2; tốn 60 KI lúc bật và duy trì hao 5 KI/giây. Hết KI tự về dạng thường. Chạm lại để tắt.']:['Phóng chưởng KI tấn công mục tiêu phía trước.','Tiêu hao KI để hồi HP.','Biến hình tăng sức mạnh trong thời gian ngắn.','Thi triển tuyệt kỹ gây sát thương lên quái ở gần.'];document.getElementById('skillList').innerHTML=names.map((name,i)=>'<article class="skill-info-card"><strong>'+(i+1)+'. '+name+'</strong><small>'+details[i]+'</small></article>').join('');renderXaydaSkills();}
 function openSkillMenu(){renderSkillMenu();skillPanel.classList.add('open');skillPanel.setAttribute('aria-hidden','false')}
 function closeSkillMenu(){skillPanel.classList.remove('open');skillPanel.setAttribute('aria-hidden','true')}
