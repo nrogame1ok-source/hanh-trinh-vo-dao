@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
+<defs>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#236be0"/><stop offset="1" stop-color="#102c85"/></linearGradient>
+ <linearGradient id="armor" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c9d5e7"/></linearGradient>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffd0a2"/><stop offset="1" stop-color="#d98b62"/></linearGradient>
+ </defs>
+<!-- boots and legs -->
+<path d="M43 104 L38 135 L27 145 Q25 149 31 151 L57 151 Q62 148 57 143 L55 135 L64 111Z" fill="url(#blue)" stroke="#10172b" stroke-width="3"/>
+<path d="M72 105 L79 132 L91 143 Q97 148 91 151 L66 151 Q61 148 66 142 L62 132 L58 111Z" fill="url(#blue)" stroke="#10172b" stroke-width="3"/>
+<path d="M27 141 L56 141 L61 151 L28 153 Q20 151 27 141Z M69 141 L94 139 L103 151 Q102 155 94 154 L66 153Z" fill="#f4f6ff" stroke="#10172b" stroke-width="3"/>
+<path d="M29 149 L55 149 L55 153 L27 154Z M72 150 L99 149 L101 154 L71 154Z" fill="#e8b64c"/>
+<!-- Vegito gi: deep-blue outer tunic, orange undershirt, sash -->
+<path d="M42 57 Q62 49 82 58 L91 103 Q78 114 61 112 Q43 113 34 103Z" fill="#1644a2" stroke="#10172b" stroke-width="3"/>
+<path d="M49 57 Q62 52 75 57 L82 78 L64 94 L45 78Z" fill="#e87524" stroke="#7d3518" stroke-width="2.5"/>
+<path d="M42 62 L54 72 L48 91 L37 101 L33 87Z M82 62 L70 72 L76 91 L87 101 L92 87Z" fill="#1644a2" stroke="#10172b" stroke-width="2.5"/>
+<path d="M43 91 Q62 98 80 91 L77 103 Q62 110 47 103Z" fill="#f0bd42" stroke="#8b5b17" stroke-width="2.5"/>
+<path d="M48 96 L76 96" stroke="#fff0a8" stroke-width="2"/>
+<!-- blue gi sleeves -->
+<path d="M32 72 Q22 81 26 101 L34 112 Q41 113 42 105 L39 86 L46 77Z M88 72 Q99 81 96 100 L89 112 Q81 113 80 104 L83 85 L77 77Z" fill="#1644a2" stroke="#10172b" stroke-width="3"/>
+<path d="M26 101 Q18 103 20 115 L28 123 Q37 124 39 116 L34 105Z M87 103 Q97 101 101 111 L96 123 Q87 126 82 117Z" fill="#f6f7ff" stroke="#17213a" stroke-width="3"/>
+<path d="M24 111 Q31 106 37 114 L35 122 Q27 127 21 118Z M87 113 Q94 106 100 113 L97 122 Q89 128 84 119Z" fill="#d9e1f1"/>
+<!-- neck and face -->
+<path d="M53 49 L75 48 L77 63 Q65 72 51 61Z" fill="url(#skin)" stroke="#482b25" stroke-width="2"/>
+<path d="M43 23 Q55 12 77 22 Q90 34 82 55 Q76 67 62 67 Q46 64 39 49 Q34 34 43 23Z" fill="url(#skin)" stroke="#281b22" stroke-width="3"/>
+<!-- ear -->
+<path d="M39 39 Q29 35 32 47 Q36 55 43 49" fill="#e7a078" stroke="#281b22" stroke-width="2"/>
+<!-- hair silhouette spikes -->
+<path d="M39 43 L23 31 L35 31 L25 12 L47 24 L45 4 L59 20 L69 2 L76 22 L91 10 L86 31 L105 25 L91 43 L82 48 L78 34 L69 43 L61 31 L52 45 L45 36Z" fill="#10131c" stroke="#080b12" stroke-width="3" stroke-linejoin="round"/>
+<path d="M38 28 L29 17 L43 26 M51 26 L49 13 L58 27 M70 25 L75 12 L77 29 M85 32 L97 28 L84 39" fill="none" stroke="#343847" stroke-width="3"/>
+<!-- eyebrows, eyes, nose, mouth -->
+<path d="M43 40 L57 37 L54 42 L43 44Z M65 37 L80 40 L78 44 L65 42Z" fill="#16151b"/>
+<path d="M45 45 Q51 42 57 46 L55 49 L46 49Z M66 46 Q73 42 79 46 L77 50 L67 49Z" fill="#fff"/>
+<circle cx="52" cy="47" r="2.4" fill="#171c2a"/><circle cx="72" cy="47" r="2.4" fill="#171c2a"/>
+<path d="M62 47 L59 55 L64 56" fill="none" stroke="#9d5e49" stroke-width="2"/>
+<path d="M53 60 Q63 64 73 59" fill="none" stroke="#692f32" stroke-width="2.5"/>
+<!-- Potara earrings: unmistakable fusion markers -->
+<path d="M34 47 Q26 53 32 61" fill="none" stroke="#e8b94e" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="31" cy="62" r="5.5" fill="#18c7a4" stroke="#f6d56e" stroke-width="2.5"/>
+<circle cx="31" cy="62" r="2" fill="#b9fff0"/>
+<path d="M91 47 Q99 53 93 61" fill="none" stroke="#e8b94e" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="94" cy="62" r="5.5" fill="#18c7a4" stroke="#f6d56e" stroke-width="2.5"/>
+<circle cx="94" cy="62" r="2" fill="#b9fff0"/>
+<!-- Vegito gi folds -->
+<path d="M42 76 L51 86 M84 76 L75 86" fill="none" stroke="#8db7ff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
