@@ -321,7 +321,7 @@ discipleInfo.addEventListener('click',e=>{const release=e.target.closest('[data-
 fusionBtn.addEventListener('click',()=>{if(!disciple)return;if(fusionTime>0){endDiscipleFusion();renderDisciple();saveGame();status.textContent='Đã tách hợp thể!';return;}startDiscipleFusion(false);renderDisciple();saveGame();status.textContent='Hợp thể thường thành công! Kéo dài 10 phút.'});potaraBtn.addEventListener('click',()=>{if(potaraOwned){status.textContent='Bạn đã có bông tai Potara.';return;}if(hero.coins<5000){status.textContent='Cần 5.000 vàng để nhận bông tai Potara.';return;}hero.coins-=5000;potaraOwned=true;renderDisciple();saveGame();status.textContent='Đã nhận bông tai Potara! Hợp thể không giới hạn thời gian.'});
 const SAVE_KEY='htvd_save_v1',BACKUP_KEY='htvd_save_backup_v1';
 let cloudUserId=null,cloudReady=false,cloudInitRunning=false,cloudSaveTimer=null,cloudPendingSave=null,cloudLastWrite=0;
-let worldChannel=null,worldChannelKey='',worldJoined=false,worldRealtimeClock=0,worldPresenceClock=0;
+let worldChannel=null,worldChannelKey='',worldJoined=false,worldStarting=false,worldRealtimeClock=0,worldPresenceClock=0;
 const remotePlayers=new Map();
 function worldRoomName(){return 'nro-world-'+(selectedPlanet||'unselected')+'-'+activeMap;}
 function worldPlayerPayload(){return {userId:cloudUserId,name:String(hero.name||'Võ sinh').slice(0,24),x:Math.round(player.x),y:Math.round(player.y),map:activeMap,planet:selectedPlanet||'',form:activeTransformStage||0};}
@@ -331,10 +331,12 @@ function acceptWorldPlayer(p){
  remotePlayers.set(String(p.userId),{userId:String(p.userId),name:String(p.name||'Võ sinh').slice(0,24),x,y,form:Math.max(0,Number(p.form)||0)});
 }
 async function startWorldRealtime(){
- if(!cloudReady||!cloudUserId||!window.nroSupabase)return;
+ if(!cloudReady||!cloudUserId||!window.nroSupabase||worldStarting)return;
+ worldStarting=true;
  const room=worldRoomName();if(worldChannel&&worldChannelKey===room)return;
  const old=worldChannel;worldChannel=null;worldJoined=false;worldChannelKey=room;remotePlayers.clear();
  if(old){try{await old.unsubscribe();}catch(e){}}
+ if(!cloudReady||!cloudUserId){worldStarting=false;return;}
  try{
   const channel=window.nroSupabase.channel(room,{config:{presence:{key:cloudUserId},broadcast:{self:false}}});
   channel.on('presence',{event:'sync'},()=>{
@@ -344,7 +346,7 @@ async function startWorldRealtime(){
    Object.keys(state).forEach(key=>{const entries=state[key]||[];const latest=entries[entries.length-1];if(latest)acceptWorldPlayer(latest);});
   });
   channel.on('broadcast',{event:'position'},({payload})=>{if(worldChannel===channel)acceptWorldPlayer(payload);});
-  worldChannel=channel;
+  worldChannel=channel;worldStarting=false;
   channel.subscribe(async state=>{
    if(worldChannel!==channel)return;
    if(state==='SUBSCRIBED'){
@@ -354,7 +356,7 @@ async function startWorldRealtime(){
     worldJoined=false;
    }
   });
- }catch(e){worldJoined=false;console.warn('World realtime init failed',e);}
+ }catch(e){worldStarting=false;worldJoined=false;console.warn('World realtime init failed',e);}
 }
 function updateWorldRealtime(dt){
  if(!cloudReady||!cloudUserId)return;
@@ -433,7 +435,7 @@ async function initializeCloudSave(sessionOverride){
 }
 function stopCloudSync(){
  cloudReady=false;cloudUserId=null;cloudPendingSave=null;
- const oldWorldChannel=worldChannel;worldChannel=null;worldChannelKey='';worldJoined=false;remotePlayers.clear();if(oldWorldChannel){try{oldWorldChannel.unsubscribe();}catch(e){}}
+ const oldWorldChannel=worldChannel;worldChannel=null;worldChannelKey='';worldJoined=false;worldStarting=false;remotePlayers.clear();if(oldWorldChannel){try{oldWorldChannel.unsubscribe();}catch(e){}}
  if(cloudSaveTimer){clearTimeout(cloudSaveTimer);cloudSaveTimer=null;}
 }
 window.nroStartCloudSync=initializeCloudSave;
