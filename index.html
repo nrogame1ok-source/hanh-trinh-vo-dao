@@ -241,7 +241,7 @@ document.getElementById('bagDetail').addEventListener('click',e=>{const sell=e.t
 equipmentGrid.addEventListener('click',e=>{const uns=e.target.closest('[data-unspl]');if(uns){const [slot,idx]=uns.dataset.unspl.split('|'),item=equipped[slot];if(!item||!item.spl||!item.spl[idx])return;addSplToInventory(item.spl.splice(Number(idx),1)[0]);refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã tháo SPL khỏi '+item.name;return;}const socket=e.target.closest('[data-socket]');if(socket){const item=equipped[socket.dataset.socket];if(!item||selectedSplIndex<0||!splInventory[selectedSplIndex])return;item.spl=item.spl||[];if(item.spl.length>=Math.min(MAX_SPL_SOCKETS,item.stars||0)){status.textContent='Món đồ cần có thêm sao để mở lỗ SPL!';return;}const gem=takeSplFromInventory(selectedSplIndex,1);item.spl.push(gem);selectedSplIndex=-1;refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã khảm '+splText(gem)+' vào '+item.name;return;}const button=e.target.closest('[data-unequip]');if(!button)return;const slot=button.dataset.unequip,item=equipped[slot];if(!item)return;if(inventory.length>=24){status.textContent='Túi đồ đã đầy!';return}inventory.push(item);equipped[slot]=null;refreshEquipmentStats();renderInventory();updateHud();status.textContent='Đã tháo '+item.name});
 function giveLoot(m){
   const rewards=[];
-  const chance=m.worldBoss?1:m.isSuper?1:m.isElite?.72:.12;
+  const chance=m.worldBoss?1:m.isSuper?.45:m.isElite?.22:.04;
   if(Math.random()<=chance){
    const tier=m.worldBoss?5:m.mapIndex===9?5:m.mapIndex===8?4:m.mapIndex===7?3:2;
    const pool=itemCatalog.filter(item=>item.dropEnabled!==false&&(tier>=3?item.minTier===tier:(item.minTier||1)<=2)&&(m.worldBoss?true:m.isSuper?item.rarity==='Hiếm':m.isElite?true:item.rarity==='Thường'));
@@ -302,7 +302,7 @@ const monsterTypes={
  worldboss_xayda:{name:'Vegeta',emoji:'🦹',hp:6500,damage:55,exp:1100,color:'#5c9bd7'},
  tournament:{name:'Đối thủ võ đài',emoji:'🥋',hp:475,damage:27,exp:80,color:'#c7a35c'}
 };
-function addMonster(type,x,y){const d=monsterTypes[type];const m={type,x,y,homeX:x,homeY:y,leash:115,hp:d.hp,maxHp:d.hp,alive:true,respawn:0,hit:0,attack:0};monsters.push(m);return m}
+function addMonster(type,x,y){const d=monsterTypes[type];const mapIndex=Math.max(0,Math.min(9,Math.floor(x/MAP_WIDTH)));const hpScale=1.35+mapIndex*.08,damageScale=1.25+mapIndex*.07;const maxHp=Math.round(d.hp*hpScale);const m={type,x,y,homeX:x,homeY:y,mapIndex,leash:115,hp:maxHp,maxHp,damage:Math.round(d.damage*damageScale),alive:true,respawn:0,hit:0,attack:0};monsters.push(m);return m}
 function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonster(type,zone*MAP_WIDTH+dx,y);m.mapIndex=zone;}}
  // Mỗi chương có nhiều bãi quái gần nhau, bố trí thành cụm để dễ nhìn và dễ farm.
  spawnCamp('wolf',0,[[245,570],[300,625],[355,555],[430,610],[690,880],[750,930],[810,860],[870,920],[1120,540],[1180,600],[1240,530],[1300,590],[1480,880],[1540,940],[1600,870]]);
@@ -449,7 +449,7 @@ function update(dt){
   if(d<aggroRange&&d>38&&homeDistance<m.leash){const speed=m.isSuper?1.35:m.isElite?1.16:1;const step=Math.min((m.worldBoss?48:34)*speed*dt,Math.max(0,m.leash-homeDistance));m.x+=(player.x-m.x)/d*step;m.y+=(player.y-m.y)/d*step;}
   else if(d>=aggroRange||homeDistance>=m.leash){const back=Math.hypot(m.homeX-m.x,m.homeY-m.y);if(back>2){const step=Math.min(58*dt,back);m.x+=(m.homeX-m.x)/back*step;m.y+=(m.homeY-m.y)/back*step;}}
   d=distance(player,m);
-  if(d<39&&homeDistance<m.leash+8){m.attack-=dt;if(m.attack<=0){const rank=m.isSuper?1.55:m.isElite?1.22:1;const rawDamage=Math.round(monsterTypes[m.type].damage*rank);const reducedDamage=Math.max(1,Math.round((rawDamage*(1-Math.min(40,equipmentArmor)/100)-equipmentFlatArmor)*100)/100);const taken=Math.min(hero.hp,reducedDamage);hero.hp=Math.max(0,hero.hp-taken);popDamage(player.x,player.y-28,taken,'#ff7777');m.attack=m.isSuper?.9:m.isElite?1.05:1.2;updateHud();if(hero.hp<=0){hero.hp=hero.maxHp;activeMap=0;player.x=90;player.y=world.h/2;status.textContent='Bạn đã được đưa về làng để hồi sức';updateHud();}}}
+  if(d<39&&homeDistance<m.leash+8){m.attack-=dt;if(m.attack<=0){const rank=m.isSuper?1.55:m.isElite?1.22:1;const rawDamage=Math.round((m.damage||monsterTypes[m.type].damage)*rank);const reducedDamage=Math.max(1,Math.round((rawDamage*(1-Math.min(40,equipmentArmor)/100)-equipmentFlatArmor)*100)/100);const taken=Math.min(hero.hp,reducedDamage);hero.hp=Math.max(0,hero.hp-taken);popDamage(player.x,player.y-28,taken,'#ff7777');m.attack=m.isSuper?.9:m.isElite?1.05:1.2;updateHud();if(hero.hp<=0){hero.hp=hero.maxHp;activeMap=0;player.x=90;player.y=world.h/2;status.textContent='Bạn đã được đưa về làng để hồi sức';updateHud();}}}
  }
  if(ssj2Form){hero.ki=Math.max(0,hero.ki-5*dt);if(hero.ki<=0){ssj2Form=false;status.textContent='Đã cạn KI! Trở về dạng thường.';}}else if(hero.ki<hero.maxKi)hero.ki=Math.min(hero.maxKi,hero.ki+(autoFarm?5:2)*dt);
  if(autoFarm){if(autoTarget)status.textContent='AUTO: Đang farm '+monsterTypes[autoTarget.type].name;else status.textContent='AUTO: Không thấy quái trong bãi, hãy bật AUTO gần bãi quái';}else if(n>.08)status.textContent='Đang di chuyển';
