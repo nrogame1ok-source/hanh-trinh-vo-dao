@@ -321,6 +321,69 @@ discipleInfo.addEventListener('click',e=>{const release=e.target.closest('[data-
 fusionBtn.addEventListener('click',()=>{if(!disciple)return;if(fusionTime>0){endDiscipleFusion();renderDisciple();saveGame();status.textContent='Đã tách hợp thể!';return;}startDiscipleFusion(false);renderDisciple();saveGame();status.textContent='Hợp thể thường thành công! Kéo dài 10 phút.'});potaraBtn.addEventListener('click',()=>{if(potaraOwned){status.textContent='Bạn đã có bông tai Potara.';return;}if(hero.coins<5000){status.textContent='Cần 5.000 vàng để nhận bông tai Potara.';return;}hero.coins-=5000;potaraOwned=true;renderDisciple();saveGame();status.textContent='Đã nhận bông tai Potara! Hợp thể không giới hạn thời gian.'});
 const SAVE_KEY='htvd_save_v1',BACKUP_KEY='htvd_save_backup_v1';
 let cloudUserId=null,cloudReady=false,cloudInitRunning=false,cloudSaveTimer=null,cloudPendingSave=null,cloudLastWrite=0;
+let worldChannel=null,worldChannelKey='',worldJoined=false,worldRealtimeClock=0,worldPresenceClock=0;
+const remotePlayers=new Map();
+function worldRoomName(){return 'nro-world-'+(selectedPlanet||'unselected')+'-'+activeMap;}
+function worldPlayerPayload(){return {userId:cloudUserId,name:String(hero.name||'Võ sinh').slice(0,24),x:Math.round(player.x),y:Math.round(player.y),map:activeMap,planet:selectedPlanet||'',form:activeTransformStage||0};}
+function acceptWorldPlayer(p){
+ if(!p||!p.userId||p.userId===cloudUserId||p.planet!==(selectedPlanet||'')||Number(p.map)!==activeMap)return;
+ const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y))return;
+ remotePlayers.set(String(p.userId),{userId:String(p.userId),name:String(p.name||'Võ sinh').slice(0,24),x,y,form:Math.max(0,Number(p.form)||0)});
+}
+async function startWorldRealtime(){
+ if(!cloudReady||!cloudUserId||!window.nroSupabase)return;
+ const room=worldRoomName();if(worldChannel&&worldChannelKey===room)return;
+ const old=worldChannel;worldChannel=null;worldJoined=false;worldChannelKey=room;remotePlayers.clear();
+ if(old){try{await old.unsubscribe();}catch(e){}}
+ try{
+  const channel=window.nroSupabase.channel(room,{config:{presence:{key:cloudUserId},broadcast:{self:false}}});
+  channel.on('presence',{event:'sync'},()=>{
+   if(worldChannel!==channel)return;
+   remotePlayers.clear();
+   const state=channel.presenceState();
+   Object.keys(state).forEach(key=>{const entries=state[key]||[];const latest=entries[entries.length-1];if(latest)acceptWorldPlayer(latest);});
+  });
+  channel.on('broadcast',{event:'position'},({payload})=>{if(worldChannel===channel)acceptWorldPlayer(payload);});
+  worldChannel=channel;
+  channel.subscribe(async state=>{
+   if(worldChannel!==channel)return;
+   if(state==='SUBSCRIBED'){
+    worldJoined=true;
+    try{await channel.track(worldPlayerPayload());}catch(e){}
+   }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
+    worldJoined=false;
+   }
+  });
+ }catch(e){worldJoined=false;console.warn('World realtime init failed',e);}
+}
+function updateWorldRealtime(dt){
+ if(!cloudReady||!cloudUserId)return;
+ worldRealtimeClock+=dt;worldPresenceClock+=dt;
+ if(!worldChannel||worldChannelKey!==worldRoomName())startWorldRealtime();
+ if(!worldChannel||!worldJoined)return;
+ if(worldRealtimeClock>=.15){
+  worldRealtimeClock=0;
+  worldChannel.send({type:'broadcast',event:'position',payload:worldPlayerPayload()}).catch(()=>{});
+ }
+ if(worldPresenceClock>=1){
+  worldPresenceClock=0;
+  worldChannel.track(worldPlayerPayload()).catch(()=>{});
+ }
+}
+function drawRemotePlayers(){
+ for(const p of remotePlayers.values()){
+  if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
+  const color=p.form>0?'#ffe477':'#75d9ff';
+  ctx.save();ctx.translate(p.x,p.y);ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.fillStyle='#10182788';ctx.beginPath();ctx.ellipse(0,13,17,6,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=color;ctx.lineWidth=4;ctx.shadowColor=color;ctx.shadowBlur=p.form>0?15:5;
+  ctx.beginPath();ctx.moveTo(0,-3);ctx.lineTo(0,12);ctx.moveTo(0,1);ctx.lineTo(-10,8);ctx.moveTo(0,1);ctx.lineTo(10,8);ctx.moveTo(0,12);ctx.lineTo(-7,22);ctx.moveTo(0,12);ctx.lineTo(7,22);ctx.stroke();
+  ctx.fillStyle='#f0d4b5';ctx.beginPath();ctx.arc(0,-13,8,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-8,-18);ctx.lineTo(-5,-28);ctx.lineTo(0,-22);ctx.lineTo(6,-29);ctx.lineTo(9,-15);ctx.closePath();ctx.fill();
+  ctx.shadowBlur=4;ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(p.name,0,-36);
+  ctx.restore();
+ }
+}
 function queueCloudSave(snapshot){
  if(!cloudReady||!cloudUserId)return;
  cloudPendingSave=snapshot;
@@ -362,6 +425,7 @@ async function initializeCloudSave(sessionOverride){
    if(uploadError){status.textContent='Chưa tạo được save cloud: '+String(uploadError.message||'Không xác định').slice(0,110);cloudUserId=null;return;}
   }
   cloudReady=true;cloudLastWrite=Date.now();
+  startWorldRealtime();
   queueCloudSave(JSON.stringify(buildSaveData()));
   status.textContent='Đã đồng bộ nhân vật lên cloud.';
  }catch(e){cloudUserId=null;status.textContent='Đồng bộ cloud gặp lỗi mạng. Save trên máy vẫn được giữ.';console.warn('Cloud save init failed',e);}
@@ -369,6 +433,7 @@ async function initializeCloudSave(sessionOverride){
 }
 function stopCloudSync(){
  cloudReady=false;cloudUserId=null;cloudPendingSave=null;
+ const oldWorldChannel=worldChannel;worldChannel=null;worldChannelKey='';worldJoined=false;remotePlayers.clear();if(oldWorldChannel){try{oldWorldChannel.unsubscribe();}catch(e){}}
  if(cloudSaveTimer){clearTimeout(cloudSaveTimer);cloudSaveTimer=null;}
 }
 window.nroStartCloudSync=initializeCloudSave;
@@ -657,6 +722,7 @@ skillButtons[2].addEventListener('click',()=>{if(skillCooldowns[2]>0)return;if(s
 skillButtons[3].addEventListener('click',()=>{if(selectedPlanet==='xayda'){if(activeTransformStage>0){activeTransformStage=0;ssj2Form=false;updateTransformSkillLabel();status.textContent='Đã trở về dạng thường.';saveGame();updateHud();return;}const stage=selectedTransformStage;if(!transformUnlocked(stage)){status.textContent='Cấp biến hình này chưa được mở khóa.';return;}const f=transformForms[stage-1];const transformCost=Math.ceil(hero.maxKi*.5);if(hero.ki<transformCost){status.textContent='Không đủ KI! Cần ít nhất '+transformCost+' KI (50% KI tối đa) để biến hình.';return;}hero.ki-=transformCost;transformTime=0;activeTransformStage=stage;ssj2Form=true;updateTransformSkillLabel();playAction('transform',.9);saveGame();updateHud();status.textContent='⚡ '+f.name+'! Hao '+f.drain+' KI/giây. Hết KI tự về dạng thường.';return;}if(skillCooldowns[3]>0)return;if(hero.ki>=30){hero.ki-=30;skillCooldowns[3]=12;playAction('ultimate',.8);for(const m of monsters)if(m.alive&&distance(player,m)<125)hitMonster(m,Math.round((65+equipmentDamage)*(transformTime>0?1.5:1)));updateHud();status.textContent='Tuyệt kỹ bùng nổ!'}else status.textContent='Không đủ KI'});
 
 function update(dt){
+ updateWorldRealtime(dt);
  saveClock+=dt;if(saveClock>=2){saveClock=0;saveGame();}
  comboWindow=Math.max(0,comboWindow-dt);if(comboWindow===0)comboStep=0;
  if(fusionTime>0&&Number.isFinite(fusionTime)){fusionTime=Math.max(0,fusionTime-dt);if(fusionTime===0){endDiscipleFusion();status.textContent='Hết 10 phút hợp thể, đã trở về bình thường.';renderDisciple();saveGame();}}
@@ -827,6 +893,7 @@ function draw(){
  if(disciple&&fusionTime<=0&&disciple.command!=='home')drawDiscipleSprite(disciple,'⚔️ '+(discipleType(disciple.type||disciple.id)?.name||'Đệ chiến đấu'));
  if(discipleSupport&&discipleSupport.command!=='home')drawDiscipleSprite(discipleSupport,'🛡️ '+(discipleType(discipleSupport.type||discipleSupport.id)?.name||'Đệ hỗ trợ'));
  if(fusionTime>0&&!ssj2Form){const pulse=.5+.5*Math.sin(tickClock*6),cy=player.y-40;ctx.save();ctx.lineWidth=4;ctx.globalAlpha=.58+pulse*.24;ctx.shadowBlur=24;ctx.shadowColor='#f5c84c';ctx.strokeStyle='#ffe77a';ctx.beginPath();ctx.ellipse(player.x,cy,43+pulse*3,59+pulse*3,tickClock*.72,0,Math.PI*2);ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle='#66f0dc';ctx.shadowColor='#43e6d0';ctx.globalAlpha=.65+pulse*.2;ctx.beginPath();ctx.ellipse(player.x,cy,36+pulse*2,53+pulse*2,-tickClock*1.05,0,Math.PI*2);ctx.stroke();for(let k=0;k<8;k++){const a=tickClock*2.4+k*Math.PI/4,rx=Math.cos(a)*(41+pulse*3),ry=Math.sin(a)*(56+pulse*3);ctx.fillStyle=k%2?'#8ffff0':'#fff4a6';ctx.globalAlpha=.75+pulse*.2;ctx.beginPath();ctx.arc(player.x+rx,cy+ry,2.5+pulse*1.3,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ drawRemotePlayers();
  // Nhân vật chính: hoạt ảnh chạy, đánh và thi triển kỹ năng
  const moving=xaydaRegenTime<=0&&(Math.hypot(input.x,input.y)>.08||keys.size>0);
  ctx.fillStyle='#14203366';ctx.beginPath();ctx.ellipse(player.x,player.y+13,18,8,0,0,Math.PI*2);ctx.fill();
