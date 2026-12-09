@@ -1,11 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
-<defs><linearGradient id="green" x2="0" y2="1"><stop stop-color="#65e34f"/><stop offset="1" stop-color="#15923e"/></linearGradient><linearGradient id="purple" x2="0" y2="1"><stop stop-color="#873bd0"/><stop offset="1" stop-color="#40157f"/></linearGradient><linearGradient id="cape" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#bdc9e5"/></linearGradient></defs>
-<!-- legs and boots --><path d="M45 101 40 135 30 145Q24 151 33 154H58Q63 150 57 142L60 111ZM76 101 82 134 96 145Q102 151 94 154H69Q63 150 69 142L65 111Z" fill="url(#purple)" stroke="#17152a" stroke-width="3"/><path d="M30 143h29l5 10H29Q23 151 30 143ZM70 143h27l9 10H69Z" fill="#a86a35" stroke="#211b22" stroke-width="3"/><path d="M32 148h28v5H30Zm40 0h30v5H72Z" fill="#e1b45e"/>
-<!-- cape flowing behind --><path d="M42 60Q25 65 19 91L5 137Q20 151 39 139L50 105 78 104 94 139Q111 147 123 135L105 86Q99 65 83 60Z" fill="url(#cape)" stroke="#20263b" stroke-width="3"/><path d="M22 91 14 132 31 137 43 102M101 91 116 132 100 137 86 102" fill="none" stroke="#9daac7" stroke-width="3"/>
-<!-- torso purple --><path d="M43 60Q63 53 84 60L91 107Q77 115 63 113 45 115 35 105Z" fill="url(#purple)" stroke="#17152a" stroke-width="3"/><path d="M40 94h49l-2 10H39Z" fill="#ececf8" stroke="#35334b" stroke-width="2"/><path d="M57 94h14l-4 12H56Z" fill="#fff"/>
-<!-- arms green --><path d="M37 68Q26 72 27 91L31 111 41 113 45 104 40 84 49 78ZM88 68Q100 72 101 91L97 111 87 113 83 104 88 84 79 78Z" fill="url(#green)" stroke="#14251e" stroke-width="3"/><path d="M29 91 41 91 44 100 31 103ZM87 91 100 91 98 103 85 100Z" fill="#e94e62"/><path d="M30 104Q22 107 26 119L34 125Q43 123 44 114L39 106ZM89 106Q99 103 103 115L97 125Q88 127 84 117Z" fill="url(#green)" stroke="#14251e" stroke-width="3"/>
-<!-- neck and head --><path d="M52 48h25l-1 16Q64 72 51 62Z" fill="url(#green)" stroke="#14251e" stroke-width="2"/><path d="M43 22Q55 12 78 20 91 31 84 52 78 67 63 67 46 65 39 49 35 34 43 22Z" fill="url(#green)" stroke="#10251b" stroke-width="3"/><path d="M40 35Q26 25 22 40L39 53M84 35Q101 25 106 40L86 53" fill="#39bd48" stroke="#10251b" stroke-width="3"/>
-<!-- antennae --><path d="M56 22Q48 4 40 8M73 21Q82 3 91 8" fill="none" stroke="#137b37" stroke-width="5" stroke-linecap="round"/><path d="M56 22Q48 4 40 8M73 21Q82 3 91 8" fill="none" stroke="#77ed57" stroke-width="2" stroke-linecap="round"/>
-<!-- face --><path d="m43 41 14-3-3 5-12 2m22-5 15 2-3 4-12-1" fill="#17321e"/><path d="M44 46q7-5 13 0l-2 4h-10Zm21 0q7-5 13 0l-2 4h-10Z" fill="#fff"/><circle cx="52" cy="47" r="2.4" fill="#111827"/><circle cx="72" cy="47" r="2.4" fill="#111827"/><path d="m62 48-3 8 5 1m-11 4q10 5 19-1" stroke="#176b32" stroke-width="2" fill="none"/>
-<!-- cape collar --><path d="M37 59Q63 48 90 59L84 76Q63 84 42 76Z" fill="url(#cape)" stroke="#22263a" stroke-width="3"/><path d="M44 62q19 9 39 0" fill="none" stroke="#aab6d0" stroke-width="2"/>
+<defs>
+ <linearGradient id="greenN" x2="0" y2="1"><stop stop-color="#82ed58"/><stop offset="1" stop-color="#159746"/></linearGradient>
+ <linearGradient id="purpleN" x2="0" y2="1"><stop stop-color="#873bd0"/><stop offset="1" stop-color="#401477"/></linearGradient>
+ <linearGradient id="capeN" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c4cce2"/></linearGradient>
+</defs>
+<!-- legs and boots -->
+<path d="M44 100 40 134 29 145Q24 151 32 154H59Q64 151 58 143L62 111 67 111 70 143Q64 151 71 154H97Q105 151 99 145L88 134 84 100Z" fill="url(#purpleN)" stroke="#17152a" stroke-width="3" stroke-linejoin="round"/>
+<path d="M29 143h30l4 11H30Q23 151 29 143ZM70 143h28l8 11H69Z" fill="#a96836" stroke="#211b22" stroke-width="3"/>
+<path d="m31 149 29 1m11-1 31 1" stroke="#e8b65e" stroke-width="3"/>
+<!-- cape behind body -->
+<path d="M43 58Q25 63 19 91L5 137Q20 151 39 140L51 105 78 105 94 140Q111 148 123 135L105 87Q99 64 83 58Z" fill="url(#capeN)" stroke="#20263b" stroke-width="3" stroke-linejoin="round"/>
+<path d="m21 94-7 38 17 5 13-34m57-9 15 38-17 5-13-34" fill="none" stroke="#aab5cf" stroke-width="3"/>
+<!-- purple gi -->
+<path d="M43 59Q63 52 84 59L92 107Q77 116 63 114 45 116 35 106Z" fill="url(#purpleN)" stroke="#17152a" stroke-width="3"/>
+<path d="M39 94h50l-2 11H39Z" fill="#f3f1ff" stroke="#35334b" stroke-width="2"/>
+<path d="M57 94h14l-4 13H56Z" fill="#fff"/>
+<!-- arms with segmented pink muscle patches -->
+<path d="M38 66Q26 70 27 91L31 111 41 115 46 105 40 84 49 77ZM88 66Q100 70 101 91L97 111 87 115 82 105 88 84 79 77Z" fill="url(#greenN)" stroke="#14251e" stroke-width="3"/>
+<path d="M30 88Q37 84 43 91L45 103Q38 109 31 103ZM85 91Q93 84 99 89L98 103Q90 109 84 103Z" fill="#f18b9a" stroke="#9e3e54" stroke-width="2"/>
+<path d="M30 104Q22 107 26 119L34 126Q43 124 44 115L39 106ZM89 106Q99 103 103 115L97 126Q88 127 84 117Z" fill="url(#greenN)" stroke="#14251e" stroke-width="3"/>
+<path d="m25 109 16-2 2 7-15 4m62-11 15 2-2 8-15-3" fill="none" stroke="#e94e62" stroke-width="4"/>
+<!-- neck and head -->
+<path d="M52 48h25l-1 17Q64 72 51 63Z" fill="url(#greenN)" stroke="#14251e" stroke-width="2"/>
+<path d="M43 22Q55 11 78 20 92 30 85 52 79 68 63 68 46 66 39 50 35 34 43 22Z" fill="url(#greenN)" stroke="#10251b" stroke-width="3"/>
+<path d="M41 37Q26 25 21 40L39 55M85 37Q101 25 107 40L87 55" fill="#48c94e" stroke="#10251b" stroke-width="3" stroke-linejoin="round"/>
+<!-- antennae -->
+<path d="M55 23Q47 3 39 7M74 22Q83 2 93 7" fill="none" stroke="#147b37" stroke-width="5" stroke-linecap="round"/>
+<path d="M55 23Q47 3 39 7M74 22Q83 2 93 7" fill="none" stroke="#a1ff69" stroke-width="2" stroke-linecap="round"/>
+<!-- stern face -->
+<path d="m42 41 15-3-3 5-12 2m21-5 16 2-3 4-12-1" fill="#17321e"/>
+<path d="M44 46q7-5 13 0l-2 5H45Zm21 0q7-5 13 0l-2 5H66Z" fill="#fff"/>
+<path d="m45 44 11 2m10-1 11 2" stroke="#14251e" stroke-width="2"/>
+<circle cx="52" cy="48" r="2.5" fill="#111827"/><circle cx="72" cy="48" r="2.5" fill="#111827"/>
+<path d="m62 48-3 8 5 1m-11 6q10 3 19-2" stroke="#176b32" stroke-width="2" fill="none" stroke-linecap="round"/>
+<!-- high white cape collar -->
+<path d="M36 59Q63 47 91 59L84 77Q63 84 42 77Z" fill="url(#capeN)" stroke="#22263a" stroke-width="3"/>
+<path d="M44 62q19 10 39 0" fill="none" stroke="#aab6d0" stroke-width="2"/>
 </svg>
