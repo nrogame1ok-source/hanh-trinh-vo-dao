@@ -805,6 +805,7 @@ skillButtons[1].addEventListener('click',()=>{if(skillCooldowns[1]>0)return;if(s
 skillButtons[2].addEventListener('click',()=>{if(skillCooldowns[2]>0)return;if(selectedPlanet==='xayda'){const lv=xaydaSkillLevel(2);xaydaRegenTime=8;xaydaRegenTick=0;xaydaRegenStartKi=hero.ki;xaydaDamageBuffPct=0;xaydaDamageBuffTime=0;xaydaHpBuffPct=0;xaydaHpBuffTime=0;skillCooldowns[2]=30;playAction('regen',8);input.x=0;input.y=0;updateHud();status.textContent='Đang gồng tái tạo! Đứng yên trong 8 giây · Hồi '+(5*lv)+'% HP/KI mỗi giây.';return}if(hero.ki>=20){hero.ki-=20;skillCooldowns[2]=20;transformTime=8;playAction('transform',.8);updateHud();status.textContent='Biến hình! Sức mạnh tăng trong 8 giây'}else status.textContent='Không đủ KI'});
 skillButtons[3].addEventListener('click',()=>{if(selectedPlanet==='xayda'){if(activeTransformStage>0){activeTransformStage=0;ssj2Form=false;updateTransformSkillLabel();status.textContent='Đã trở về dạng thường.';saveGame();updateHud();return;}const stage=selectedTransformStage;if(!transformUnlocked(stage)){status.textContent='Cấp biến hình này chưa được mở khóa.';return;}const f=transformForms[stage-1];const transformCost=Math.ceil(hero.maxKi*.5);if(hero.ki<transformCost){status.textContent='Không đủ KI! Cần ít nhất '+transformCost+' KI (50% KI tối đa) để biến hình.';return;}hero.ki-=transformCost;transformTime=0;activeTransformStage=stage;ssj2Form=true;updateTransformSkillLabel();playAction('transform',.9);saveGame();updateHud();status.textContent='⚡ '+f.name+'! Hao '+f.drain+' KI/giây. Hết KI tự về dạng thường.';return;}if(skillCooldowns[3]>0)return;if(hero.ki>=30){hero.ki-=30;skillCooldowns[3]=12;playAction('ultimate',.8);for(const m of monsters)if(m.alive&&distance(player,m)<125)hitMonster(m,Math.round((65+equipmentDamage)*(transformTime>0?1.5:1)));updateHud();status.textContent='Tuyệt kỹ bùng nổ!'}else status.textContent='Không đủ KI'});
 
+function teleportDisciplesToMaster(){if(disciple){disciple.x=player.x-38;disciple.y=player.y+20;}if(discipleSupport){discipleSupport.x=player.x+38;discipleSupport.y=player.y+24;}}
 function update(dt){
  updateWorldRealtime(dt);
  saveClock+=dt;if(saveClock>=2){saveClock=0;saveGame();}
@@ -896,7 +897,7 @@ function update(dt){
  const exitY=world.h*.49,backX=activeMap*MAP_WIDTH+72;
  if(activeMap>0&&player.x<=backX&&Math.abs(player.y-exitY)<105){
   const previousMap=activeMap-1;
-  activeMap=previousMap;player.x=(activeMap+1)*MAP_WIDTH-92;player.y=exitY;
+  activeMap=previousMap;player.x=(activeMap+1)*MAP_WIDTH-92;player.y=exitY;teleportDisciplesToMaster();
   input.x=0;input.y=0;resetStick();damageTexts.length=0;kiBlastEffects.length=0;
   saveGame();status.textContent='Đã quay lại khu vực: '+mapZones[activeMap].name;
  }
@@ -904,7 +905,7 @@ function update(dt){
  const exitX=(activeMap+1)*MAP_WIDTH-72;
  if(activeMap<mapZones.length-1&&player.x>=exitX&&Math.abs(player.y-exitY)<105){
   if(activeMap+1<mainChapter){
-   activeMap++;player.x=activeMap*MAP_WIDTH+92;player.y=exitY;
+   activeMap++;player.x=activeMap*MAP_WIDTH+92;player.y=exitY;teleportDisciplesToMaster();
    input.x=0;input.y=0;resetStick();damageTexts.length=0;kiBlastEffects.length=0;
    saveGame();status.textContent='Đã sang khu vực: '+mapZones[activeMap].name;
   }else{
