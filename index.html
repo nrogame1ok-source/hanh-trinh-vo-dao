@@ -122,6 +122,21 @@ const itemCatalog=[
  {id:'dragon_fist',name:'Găng Trung Úy',slot:'gloves',icon:'🐲',rarity:'Hiếm',damage:28,hp:15,ki:10,armor:0.4,flatArmor:5,minTier:4},
  {id:'wind_runner',name:'Giày Võ Đài',slot:'boots',icon:'🌪️',rarity:'Thường',damage:4,hp:42,ki:25,armor:0.4,flatArmor:5,minTier:4},
  {id:'dragon_eye',name:'Rada Doanh Trại',slot:'radar',icon:'🔮',rarity:'Hiếm',damage:3,hp:25,ki:48,armor:0.4,flatArmor:5,minTier:4}
+ {id:'desert_spear',name:'Thương Sa Mạc',slot:'weapon',icon:'🔱',rarity:'Thường',damage:11,hp:3,ki:2,armor:0.2,flatArmor:3,minTier:2},
+ {id:'desert_guard',name:'Áo Giáp Cát',slot:'armor',icon:'🟤',rarity:'Thường',damage:1,hp:38,ki:7,armor:0.25,flatArmor:4,minTier:2},
+ {id:'sand_striker',name:'Găng Cát Đỏ',slot:'gloves',icon:'🥊',rarity:'Thường',damage:13,hp:8,ki:2,armor:0.2,flatArmor:3,minTier:2},
+ {id:'dune_runner',name:'Ủng Sa Mạc',slot:'boots',icon:'🥾',rarity:'Thường',damage:2,hp:20,ki:12,armor:0.2,flatArmor:3,minTier:2},
+ {id:'desert_scouter',name:'Rada Cồn Cát',slot:'radar',icon:'📡',rarity:'Thường',damage:1,hp:12,ki:28,armor:0.2,flatArmor:3,minTier:2},
+ {id:'night_edge',name:'Kiếm Hắc Nguyệt',slot:'weapon',icon:'🌙',rarity:'Thường',damage:20,hp:5,ki:8,armor:0.3,flatArmor:4,minTier:3},
+ {id:'night_armor',name:'Áo Bóng Đêm',slot:'armor',icon:'🌑',rarity:'Thường',damage:2,hp:65,ki:18,armor:0.35,flatArmor:5,minTier:3},
+ {id:'night_fists',name:'Găng Hắc Ám',slot:'gloves',icon:'🖤',rarity:'Thường',damage:23,hp:12,ki:8,armor:0.3,flatArmor:4,minTier:3},
+ {id:'shadow_steps',name:'Giày Ảnh Bộ',slot:'boots',icon:'💨',rarity:'Thường',damage:3,hp:34,ki:20,armor:0.3,flatArmor:4,minTier:3},
+ {id:'night_radar',name:'Rada Hắc Tinh',slot:'radar',icon:'🔮',rarity:'Thường',damage:2,hp:20,ki:40,armor:0.3,flatArmor:4,minTier:3},
+ {id:'galaxy_blade',name:'Kiếm Thiên Hà',slot:'weapon',icon:'🌌',rarity:'Hiếm',damage:38,hp:12,ki:18,armor:0.55,flatArmor:7,minTier:4},
+ {id:'galaxy_armor',name:'Giáp Thiên Hà',slot:'armor',icon:'✨',rarity:'Hiếm',damage:5,hp:125,ki:35,armor:0.75,flatArmor:9,minTier:4},
+ {id:'galaxy_gauntlets',name:'Găng Tinh Vân',slot:'gloves',icon:'💫',rarity:'Hiếm',damage:42,hp:24,ki:16,armor:0.55,flatArmor:7,minTier:4},
+ {id:'galaxy_boots',name:'Giày Lướt Sao',slot:'boots',icon:'🌠',rarity:'Hiếm',damage:7,hp:62,ki:38,armor:0.55,flatArmor:7,minTier:4},
+ {id:'galaxy_radar',name:'Rada Thiên Hà',slot:'radar',icon:'🔭',rarity:'Hiếm',damage:5,hp:38,ki:75,armor:0.55,flatArmor:7,minTier:4}
 ];
 const inventory=[],equipped={weapon:null,armor:null,gloves:null,boots:null,radar:null};
 const inventoryPanel=document.getElementById('inventoryPanel'),bagGrid=document.getElementById('bagGrid'),equipmentGrid=document.getElementById('equipmentGrid'),inventoryStats=document.getElementById('inventoryStats');let selectedBagIndex=-1,multiSelectMode=false;const selectedBagIndices=new Set();
