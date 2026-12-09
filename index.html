@@ -251,7 +251,7 @@ const skillButtons=[...document.querySelectorAll('.skill-slot')];skillButtons.fo
 const punchButton=document.querySelector('.punch'),punchCooldownLabel=punchButton.querySelector('.punch-cooldown');
  const autoFarmBtn=document.getElementById('autoFarmBtn');let autoFarm=false,autoFarmAnchor=null;
  autoFarmBtn.addEventListener('click',()=>{autoFarm=!autoFarm;autoFarmAnchor=autoFarm?{x:player.x,y:player.y}:null;autoFarmBtn.classList.toggle('active',autoFarm);autoFarmBtn.textContent=autoFarm?'AUTO ON':'AUTO';status.textContent=autoFarm?'AUTO: Đang quét quái quanh vị trí hiện tại...':'Đã tắt Auto farm';});
- function getAutoTarget(){let target=null,best=Infinity;if(!autoFarm)return null;for(const m of monsters){if(!m.alive||m.worldBoss)continue;const d=distance(player,m);if(d<best){best=d;target=m}}return target;}
+ function getAutoTarget(){let target=null,best=Infinity;if(!autoFarm)return null;for(const m of monsters){if(Math.floor(m.homeX/1000)!==activeMap||!m.alive||m.worldBoss)continue;const d=distance(player,m);if(d<best){best=d;target=m}}return target;}
 const monsters=[];
 const damageTexts=[];
 const monsterTypes={
@@ -368,7 +368,7 @@ function attack(){
  if(target){const td=distance(player,target)||1;facingX=(target.x-player.x)/td;facingY=(target.y-player.y)/td;hitMonster(target,Math.round((18+equipmentDamage)*(transformTime>0?1.5:1)*comboScale));status.textContent='Đấm trúng '+monsterTypes[target.type].name+' · COMBO '+comboStep+'/3!';}
  else status.textContent='Không có quái trong tầm đánh · COMBO '+comboStep+'/3';
 }
-function findSkillTarget(range){let target=null,best=range;for(const m of monsters){if(!m.alive)continue;const d=distance(player,m);if(d<best){best=d;target=m}}return target}
+function findSkillTarget(range){let target=null,best=range;for(const m of monsters){if(Math.floor(m.homeX/1000)!==activeMap||!m.alive)continue;const d=distance(player,m);if(d<best){best=d;target=m}}return target}
 const kiBlastEffects=[];
 function kiBlast(){if(skillCooldowns[0]>0)return;const xayda=selectedPlanet==='xayda',lv=xaydaSkillLevel(0);if(hero.ki<10){status.textContent='Không đủ KI!';return}hero.ki-=10;const target=findSkillTarget(xayda?210:190);if(target){facingX=(target.x-player.x)/(distance(player,target)||1);facingY=(target.y-player.y)/(distance(player,target)||1);const sd=18+equipmentDamage;hitMonster(target,xayda?Math.round(sd*(1.1+.05*(lv-1))):Math.round((42+equipmentDamage)*(transformTime>0?1.5:1)));if(!xayda){const sx=player.x+facingX*40,sy=player.y-28+facingY*14,ex=target.x,ey=target.y-5;kiBlastEffects.push({sx,sy,ex,ey,delay:.72,life:.38,maxLife:.38});}status.textContent=(xayda?'Đấm Galick':'Chưởng KI')+' trúng '+monsterTypes[target.type].name+'!'}else status.textContent='Không có mục tiêu trong tầm';skillCooldowns[0]=xayda?1-.1*(lv-1):3.5;playAction(xayda?'punch':'ki',xayda?.45:1.12);updateHud()}
 punchButton.addEventListener('click',attack);
@@ -401,7 +401,8 @@ function update(dt){
  punchButton.classList.toggle('cooling',punchCooldown>0);punchCooldownLabel.textContent=punchCooldown>0?punchCooldown.toFixed(1):'';
  if(autoFarm){if(hero.hp<hero.maxHp*.58&&hero.ki>=15&&skillCooldowns[1]<=0){skillButtons[1].click();}else if(transformTime<=0&&hero.ki>=20&&skillCooldowns[2]<=0){skillButtons[2].click();}else if(autoTarget){const td=distance(player,autoTarget);if(td<=205&&hero.ki>=10&&skillCooldowns[0]<=0){hero.ki-=10;const xayda=selectedPlanet==='xayda',lv=xaydaSkillLevel(0);facingX=(autoTarget.x-player.x)/(td||1);facingY=(autoTarget.y-player.y)/(td||1);const sd=18+equipmentDamage;hitMonster(autoTarget,xayda?Math.round(sd*(1.1+.05*(lv-1))):Math.round((42+equipmentDamage)*(transformTime>0?1.5:1)));skillCooldowns[0]=xayda?1-.1*(lv-1):3.5;playAction(xayda?'punch':'ki',.45);updateHud();}else if(td<=76&&punchCooldown<=0){attack();}else if(td<=125&&hero.ki>=30&&skillCooldowns[3]<=0){skillButtons[3].click();}}}
  for(const m of monsters){
-  if(!m.alive){m.respawn-=dt;if(m.worldBoss&&m.respawn<=0){m.alive=true;m.hp=m.maxHp;m.x=m.homeX;m.y=m.homeY;m.attack=0;worldBossDefeated=false;status.textContent='BOSS THẾ GIỚI ĐÃ HỒI SINH: '+monsterTypes[m.type].name+'!';}else if(!m.worldBoss&&m.respawn<=0){m.alive=true;m.hp=m.maxHp;m.x=m.homeX;m.y=m.homeY;}continue}
+  if(Math.floor(m.homeX/1000)!==activeMap)continue;
+   if(!m.alive){m.respawn-=dt;if(m.worldBoss&&m.respawn<=0){m.alive=true;m.hp=m.maxHp;m.x=m.homeX;m.y=m.homeY;m.attack=0;worldBossDefeated=false;status.textContent='BOSS THẾ GIỚI ĐÃ HỒI SINH: '+monsterTypes[m.type].name+'!';}else if(!m.worldBoss&&m.respawn<=0){m.alive=true;m.hp=m.maxHp;m.x=m.homeX;m.y=m.homeY;}continue}
   let d=distance(player,m);const homeDistance=Math.hypot(m.x-m.homeX,m.y-m.homeY);m.hit=Math.max(0,(m.hit||0)-dt);
   const aggroRange=m.worldBoss?360:(m.isSuper?310:m.isElite?290:255);
   if(d<aggroRange&&d>38&&homeDistance<m.leash){const speed=m.isSuper?1.35:m.isElite?1.16:1;const step=Math.min((m.worldBoss?48:34)*speed*dt,Math.max(0,m.leash-homeDistance));m.x+=(player.x-m.x)/d*step;m.y+=(player.y-m.y)/d*step;}
@@ -469,7 +470,7 @@ function draw(){
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
  ctx.save();ctx.translate(-camX,-camY);
  const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,1000,world.h);ctx.fillStyle=zone.accent+'22';for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(sx+110+k*185,170+(k%2)*105,54,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#f4e1b5';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText((activeMap+1)+'. '+zone.short,sx+500,105);
- ctx.strokeStyle='#b39a69';ctx.lineWidth=88;ctx.beginPath();ctx.moveTo(mapStart,world.h*.5+65);ctx.lineTo(mapEnd,world.h*.5+65);ctx.stroke();ctx.strokeStyle='#f0d79b';ctx.lineWidth=3;ctx.setLineDash([22,22]);ctx.beginPath();ctx.moveTo(0,world.h*.5+65);ctx.lineTo(world.w,world.h*.5+65);ctx.stroke();ctx.setLineDash([]);
+ ctx.strokeStyle='#b39a69';ctx.lineWidth=88;ctx.beginPath();ctx.moveTo(mapStart,world.h*.5+65);ctx.lineTo(mapEnd,world.h*.5+65);ctx.stroke();ctx.strokeStyle='#f0d79b';ctx.lineWidth=3;ctx.setLineDash([22,22]);ctx.beginPath();ctx.moveTo(mapStart,world.h*.5+65);ctx.lineTo(mapEnd,world.h*.5+65);ctx.stroke();ctx.setLineDash([]);
  for(const t of trees){if(t.x<mapStart||t.x>=mapEnd)continue;ctx.fillStyle='#1c392e';ctx.beginPath();ctx.arc(t.x+4,t.y+7,t.r+3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#477d50';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#67945c';ctx.beginPath();ctx.arc(t.x-5,t.y-6,t.r*.48,0,Math.PI*2);ctx.fill()}
  // NPC Trưởng lão
  if(elder.x>=mapStart&&elder.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(elder.x,elder.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(elder.x,elder.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d7b65d';ctx.fillRect(elder.x-11,elder.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText((mainChapter<=10&&mainMissions[mainChapter-1].npc==='master'?'❗ ':'')+elder.name,elder.x,elder.y-34);}
