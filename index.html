@@ -421,15 +421,28 @@ async function initializeCloudSave(sessionOverride){
   cloudUserId=activeSession.user.id;
   const {data:row,error}=await window.nroSupabase.from('game_saves').select('save_data').eq('user_id',cloudUserId).maybeSingle();
   if(error){status.textContent='Chưa tải được save cloud: '+String(error.message||'Kiểm tra bảng game_saves').slice(0,110);cloudUserId=null;return;}
+  // Giữ thao tác chọn hành tinh/tên nhân vật nếu người chơi bấm trong lúc cloud đang tải.
+  const pendingPlanet=selectedPlanet;
+  const pendingHeroName=hero.name;
+  const restorePendingPlanetChoice=()=>{
+   if(!pendingPlanet||!planetProfiles[pendingPlanet])return;
+   selectedPlanet=null;
+   if(pendingHeroName)hero.name=pendingHeroName;
+   const nameInput=document.getElementById('heroNameInput');
+   if(nameInput)nameInput.value=hero.name||'';
+   choosePlanet(pendingPlanet);
+  };
   if(row&&row.save_data&&row.save_data.hero){
    const cloudRaw=JSON.stringify(row.save_data);
    localStorage.setItem(SAVE_KEY,cloudRaw);
    loadGame();
+   restorePendingPlanetChoice();
    positionMissionNpcs();updateHud();
   }else{
    // Tài khoản chưa có save riêng: khởi tạo nhân vật mới, tuyệt đối không lấy localStorage của tài khoản khác.
    localStorage.setItem(SAVE_KEY,freshStartSave);
    loadGame();
+   restorePendingPlanetChoice();
    positionMissionNpcs();updateHud();
    const localData=JSON.parse(freshStartSave);
    const {error:uploadError}=await window.nroSupabase.from('game_saves').upsert({user_id:cloudUserId,save_data:localData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
