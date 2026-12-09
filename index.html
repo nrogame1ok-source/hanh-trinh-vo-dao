@@ -55,7 +55,7 @@
   if(session&&session.user){gate.style.display='none';badge.style.display='block';label.textContent=session.user.email||'Đã đăng nhập';}
   else{gate.style.display='flex';badge.style.display='none';}
  }
- client.auth.onAuthStateChange((event,session)=>{showSession(session);if(session&&session.user){if(window.nroStartCloudSync)window.nroStartCloudSync();}else if(event==='SIGNED_OUT'&&window.nroStopCloudSync){window.nroStopCloudSync();}});
+ client.auth.onAuthStateChange((event,session)=>{showSession(session);if(session&&session.user){setTimeout(()=>{if(window.nroStartCloudSync)window.nroStartCloudSync(session);},0);}else if(event==='SIGNED_OUT'&&window.nroStopCloudSync){window.nroStopCloudSync();}});
  client.auth.getSession().then(({data,error})=>{
   if(error){message.textContent='Không kiểm tra được phiên đăng nhập. Hãy đăng nhập lại.';return;}
   showSession(data.session);
@@ -334,13 +334,14 @@ function queueCloudSave(snapshot){
   if(cloudPendingSave)queueCloudSave(cloudPendingSave);
  },wait);
 }
-async function initializeCloudSave(){
+async function initializeCloudSave(sessionOverride){
  if(cloudReady||cloudInitRunning||!window.nroSupabase)return;
  cloudInitRunning=true;
  try{
-  const {data:sessionData,error:sessionError}=await window.nroSupabase.auth.getSession();
-  if(sessionError||!sessionData.session||!sessionData.session.user)return;
-  cloudUserId=sessionData.session.user.id;
+  let activeSession=sessionOverride||null;
+  if(!activeSession){const {data:sessionData,error:sessionError}=await window.nroSupabase.auth.getSession();if(sessionError||!sessionData.session||!sessionData.session.user)return;activeSession=sessionData.session;}
+  if(!activeSession.user)return;
+  cloudUserId=activeSession.user.id;
   const {data:row,error}=await window.nroSupabase.from('game_saves').select('save_data').eq('user_id',cloudUserId).maybeSingle();
   if(error){status.textContent='Chưa tải được save cloud: '+String(error.message||'Kiểm tra bảng game_saves').slice(0,110);cloudUserId=null;return;}
   if(row&&row.save_data&&row.save_data.hero){
