@@ -36,7 +36,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const pad=document.getElementById('joystick'),knob=document.getElementById('knob');
 const status=document.getElementById('status');
  const rewardFeed=document.getElementById('rewardFeed');
- function showRewardToast(lines){if(!lines||!lines.length)return;const el=document.createElement('div');el.style.cssText='padding:0;border:0;border-radius:0;background:transparent;color:#111;font:300 9px/1.15 system-ui,sans-serif;font-weight:300;text-align:left;letter-spacing:0;text-shadow:0 0 2px #fff9;box-shadow:none;max-width:100%';el.textContent=lines.join('\\n');el.style.whiteSpace='pre-line';rewardFeed.appendChild(el);while(rewardFeed.children.length>4)rewardFeed.firstChild.remove();setTimeout(()=>el.remove(),4200)}
+ function showRewardToast(lines){if(!lines||!lines.length)return;const el=document.createElement('div');el.style.cssText='padding:0;border:0;border-radius:0;background:transparent;color:#111;font:300 9px/1.15 system-ui,sans-serif;font-weight:300;text-align:left;letter-spacing:0;text-shadow:0 0 2px #fff9;box-shadow:none;max-width:100%';el.textContent=lines.join('\n');el.style.whiteSpace='pre-line';rewardFeed.appendChild(el);while(rewardFeed.children.length>4)rewardFeed.firstChild.remove();setTimeout(()=>el.remove(),4200)}
 const planetSelect=document.getElementById('planetSelect'),heroName=document.getElementById('heroName');
 const planetMenuBtn=document.getElementById('planetMenuBtn');
 const planetProfiles={
