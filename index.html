@@ -467,6 +467,14 @@ function closeMap(){mapPanel.classList.remove('open');mapPanel.setAttribute('ari
 document.getElementById('mapBtn').addEventListener('click',openMap);document.getElementById('mapClose').addEventListener('click',closeMap);mapPanel.addEventListener('click',e=>{if(e.target===mapPanel)closeMap()});mapList.addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;const i=Number(b.dataset.map);if(i>=mainChapter)return;activeMap=i;player.x=i*MAP_WIDTH+90;player.y=world.h/2;input.x=0;input.y=0;resetStick();damageTexts.length=0;kiBlastEffects.length=0;closeMap();saveGame();status.textContent='Đã tải map: '+mapZones[i].name;});
 const shopPanel=document.getElementById('shopPanel'),shopItems=document.getElementById('shopItems'),shopCoins=document.getElementById('shopCoins');
 const shopStock=[['wood_sword',45],['warrior_armor',60],['training_gloves',55],['wind_boots',50],['scouter',55],['saiyan_blade',500],['elite_armor',650],['super_gloves',600],['cosmic_boots',550],['dragon_radar',600],['iron_sword',260],['desert_armor',280],['scorpion_gloves',270],['sand_boots',250],['scout_radar',260],['dark_blade',480],['phoenix_armor',520],['storm_gloves',500],['swift_boots',460],['advanced_radar',480],['dragon_slayer',950],['commander_armor',1050],['dragon_fist',1000],['wind_runner',900],['dragon_eye',950]];
+// Hàng mới theo cốt truyện: mở bán đủ 10 bộ trang bị cấp 6–15.
+for(const set of storyGearSets){
+ const price=Math.round(12000*Math.pow(1.8,set.tier-6)/100)*100;
+ for(const part of storyGearSlots){
+  const id='story_tier_'+set.tier+'_'+part.slot;
+  if(!shopStock.some(entry=>entry[0]===id))shopStock.push([id,price]);
+ }
+}
 function getShopItem(item){if(!item.minTier)return {...item};return {...item,damage:Math.max(0,Math.floor(item.damage*.85)),hp:Math.max(0,Math.floor(item.hp*.85)),ki:Math.max(0,Math.floor(item.ki*.85)),armor:item.armor*.85,flatArmor:Math.max(0,Math.floor(item.flatArmor*.85))};}
 function renderShop(){shopCoins.textContent='🪙 Vàng hiện có: '+hero.coins;shopItems.innerHTML=shopStock.map(([id,price])=>{const base=itemCatalog.find(x=>x.id===id);const item=getShopItem(base);const full=inventory.length>=24;return '<article class="shop-item"><span class="shop-icon">'+item.icon+'</span><div class="shop-info"><strong>'+item.name+'</strong><small>'+item.rarity+' · +'+item.damage+' ST · +'+item.hp+' HP · +'+item.ki+' KI</small><button type="button" data-buy="'+id+'" '+(hero.coins<price||full?'disabled':'')+'>Mua · '+price+' vàng</button></div></article>'}).join('')}
 function openShop(){renderShop();shopPanel.classList.add('open');shopPanel.setAttribute('aria-hidden','false')}
