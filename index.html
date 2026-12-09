@@ -36,7 +36,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const pad=document.getElementById('joystick'),knob=document.getElementById('knob');
 const status=document.getElementById('status');
  const rewardFeed=document.getElementById('rewardFeed');
- function showRewardToast(lines){if(!lines||!lines.length)return;const el=document.createElement('div');el.style.cssText='padding:2px 6px;border:1px solid #8f805d88;border-radius:4px;background:#101b2dc9;color:#e8dfca;font:300 8px/1.2 system-ui,sans-serif;font-weight:300;text-align:center;letter-spacing:0;box-shadow:0 1px 4px #0006;max-width:100%';el.textContent=lines.join('  ·  ');rewardFeed.appendChild(el);while(rewardFeed.children.length>4)rewardFeed.firstChild.remove();setTimeout(()=>el.remove(),4200)}
+ function showRewardToast(lines){if(!lines||!lines.length)return;const el=document.createElement('div');el.style.cssText='padding:1px 3px;border:0;border-radius:0;background:transparent;color:#ff3030;font:300 9px/1.15 system-ui,sans-serif;font-weight:300;text-align:center;letter-spacing:0;text-shadow:none;box-shadow:none;max-width:100%';el.textContent=lines.join('  ·  ');rewardFeed.appendChild(el);while(rewardFeed.children.length>4)rewardFeed.firstChild.remove();setTimeout(()=>el.remove(),4200)}
 const planetSelect=document.getElementById('planetSelect'),heroName=document.getElementById('heroName');
 const planetMenuBtn=document.getElementById('planetMenuBtn');
 const planetProfiles={
@@ -364,12 +364,12 @@ document.getElementById('shopClose').addEventListener('click',closeShop);shopPan
 talkBtn.addEventListener('click',()=>{if(distance(player,shopkeeper)<105)openShop();else if(distance(player,scout)<105)talkToScout();else talkToElder()});
 function defeatMonster(m){
   m.alive=false;m.respawn=m.worldBoss?300:(m.isSuper?90:m.isElite?45:20);const d=monsterTypes[m.type];if(disciple)grantDiscipleExp(d.exp);const expGain=Math.round(d.exp*(1+equipmentPotential/100));const goldGain=Math.round((m.worldBoss?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5)))*(1+equipmentGold/100));gainExp(d.exp);hero.coins+=goldGain;const rewardLines=['💪 +'+expGain+' SM','🪙 +'+goldGain+' vàng'];if(!m.worldBoss)rewardLines.push(...giveLoot(m));
- if(m.worldBoss){worldBossDefeated=true;status.textContent='HẠ GỤC BOSS THẾ GIỚI! +'+expGain+' SM, +500 vàng';}
+ if(m.worldBoss){worldBossDefeated=true;}
  if(mainChapter<=10&&missionState===1&&mainMissions[mainChapter-1].types.includes(m.baseType||m.type)){
   missionProgress++;
   if(missionProgress>=mainMissions[mainChapter-1].need){missionProgress=mainMissions[mainChapter-1].need;missionState=2;status.textContent='Đã hoàn thành nhiệm vụ! Hãy quay lại báo cáo.';}
  }
-  updateHud();if(autoFarm)saveGame();showRewardToast(['⚔️ Hạ '+d.name,...rewardLines]);if(!m.worldBoss)status.textContent='Hạ '+d.name+'! +'+expGain+' SM, +'+goldGain+' vàng';
+  updateHud();if(autoFarm)saveGame();showRewardToast(rewardLines);
 }
 function xaydaSkillLevel(i){return Math.max(1,Math.min(7,Number(hero.skillLevels?.[i])||1))}
 function renderXaydaSkills(){const section=document.getElementById('xaydaSkillSection'),grid=document.getElementById('skillUpgradeGrid');if(!section||!grid)return;section.style.display=selectedPlanet==='xayda'?'block':'none';if(selectedPlanet!=='xayda')return;const names=['Đấm Galick','Đạn Ki Atomic','Tái tạo'];grid.innerHTML=names.map((name,i)=>{const lv=xaydaSkillLevel(i),cost=lv*100;return '<div class="skill-upgrade-card"><strong>'+name+'</strong><span>Cấp '+lv+'/7</span><button type="button" data-skill-up="'+i+'" '+(lv>=7||hero.potential<cost?'disabled':'')+'>'+(lv>=7?'Đã tối đa':'Nâng · '+cost+' TN')+'</button></div>'}).join('')}
