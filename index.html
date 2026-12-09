@@ -94,6 +94,9 @@
 <script>
 (()=>{
 'use strict';
+// Expose cloud startup immediately; function declarations are hoisted within this game scope.
+window.nroStartCloudSync=initializeCloudSave;
+window.nroStopCloudSync=stopCloudSync;
 const vegetaSprite=new Image();vegetaSprite.src='assets/vegeta.svg?v=2';
 const earthSprite=new Image();earthSprite.src='assets/earth.svg?v=2';
 const namekSprite=new Image();namekSprite.src='assets/namek.svg?v=2';
