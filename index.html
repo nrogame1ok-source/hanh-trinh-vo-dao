@@ -393,11 +393,7 @@ function updateWorldRealtime(dt){
   ctx.strokeStyle='#101827';ctx.lineWidth=3;ctx.strokeText(p.name,0,-88);ctx.fillText(p.name,0,-88);
   ctx.restore();
  }
-}tx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(p.name,0,-36);
-  ctx.restore();
- }
-}
-function queueCloudSave(snapshot){
+}function queueCloudSave(snapshot){
  if(!cloudReady||!cloudUserId)return;
  cloudPendingSave=snapshot;
  if(cloudSaveTimer)return;
