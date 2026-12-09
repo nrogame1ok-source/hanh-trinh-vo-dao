@@ -497,7 +497,8 @@ async function initializeCloudSave(sessionOverride){
    if(accountLine)accountLine.textContent='Chưa có save cloud · Đang tạo nhân vật mới cho tài khoản này';
    positionMissionNpcs();updateHud();
    const localData=JSON.parse(freshStartSave);
-   const {error:uploadError}=await window.nroSupabase.from('game_saves').upsert({user_id:cloudUserId,save_data:localData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+   const {error:uploadError}=await window.nroSupabase.from('game_saves').upsert({user_id:nextUserId,save_data:localData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+   if(initToken!==cloudInitGeneration)return;
    if(uploadError){status.textContent='Chưa tạo được save cloud: '+String(uploadError.message||'Không xác định').slice(0,110);cloudUserId=null;return;}
   }
   cloudReady=true;cloudLastWrite=Date.now();
