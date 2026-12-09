@@ -394,7 +394,10 @@ function updateWorldRealtime(dt){
  if(!worldChannel||!worldJoined)return;
  if(worldRealtimeClock>=.3){
   worldRealtimeClock=0;
-  worldChannel.send({type:'broadcast',event:'position',payload:worldPlayerPayload()}).catch(()=>function drawRemotePlayers(){
+  worldChannel.send({type:'broadcast',event:'position',payload:worldPlayerPayload()}).catch(()=>{});
+ }
+}
+function drawRemotePlayers(){
  for(const p of remotePlayers.values()){
   if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
   const sprite=p.planet==='earth'?earthSprite:p.planet==='namek'?namekSprite:(p.fusion?fusionSprite:vegetaSprite);
