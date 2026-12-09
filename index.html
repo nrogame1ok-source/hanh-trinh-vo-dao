@@ -380,6 +380,19 @@ function update(dt){
  const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
  const mapMinX=activeMap*MAP_WIDTH+player.r,mapMaxX=(activeMap+1)*MAP_WIDTH-player.r;const wantedX=player.x+x*player.speed*dt;if((wantedX<mapMinX&&x<0)||(wantedX>mapMaxX&&x>0)){status.textContent='🗺️ Mở BẢN ĐỒ để chuyển sang khu vực khác.';}player.x=Math.max(mapMinX,Math.min(mapMaxX,wantedX));
  player.y=Math.max(player.r,Math.min(world.h-player.r,player.y+y*player.speed*dt));
+ // Cổng chuyển khu vực ở cuối con đường của mỗi map.
+ const exitX=(activeMap+1)*MAP_WIDTH-72,exitY=world.h*.49;
+ if(activeMap<mapZones.length-1&&player.x>=exitX&&Math.abs(player.y-exitY)<105){
+  if(activeMap+1<mainChapter){
+   activeMap++;player.x=activeMap*MAP_WIDTH+92;player.y=exitY;
+   input.x=0;input.y=0;resetStick();damageTexts.length=0;kiBlastEffects.length=0;
+   saveGame();status.textContent='Đã sang khu vực: '+mapZones[activeMap].name;
+  }else{
+   player.x=exitX-8;status.textContent='🔒 Hoàn thành chương '+(activeMap+1)+' để mở đường sang khu vực tiếp theo!';
+  }
+ }else if(activeMap===mapZones.length-1&&player.x>=exitX&&Math.abs(player.y-exitY)<105){
+  player.x=exitX-8;status.textContent='🏆 Bạn đã đến khu vực cuối cùng!';
+ }
  const nearElder=distance(player,elder)<105,nearScout=distance(player,scout)<105,nearShop=distance(player,shopkeeper)<105;talkBtn.style.display=(nearElder||nearScout||nearShop)?'block':'none';talkBtn.textContent=nearShop?'🛒 CỬA HÀNG': 'NÓI CHUYỆN';
  if(n>.08){facingX=x/(Math.hypot(x,y)||1);facingY=y/(Math.hypot(x,y)||1);walkTime+=dt*11;}else walkTime=0;
  if(actionTime>0)actionTime=Math.max(0,actionTime-dt);else playerAction='';
@@ -480,6 +493,15 @@ function draw(){
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
  ctx.save();ctx.translate(-camX,-camY);
  const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);ctx.fillStyle=zone.accent+'18';for(let k=0;k<22;k++){const px=sx+70+((k*173+activeMap*47)%1650),py=150+((k*227+activeMap*83)%1180);ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*9,18+(k%3)*6,(k%5)*.25,0,Math.PI*2);ctx.fill();}ctx.strokeStyle='#4b4230';ctx.lineWidth=104;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+430,world.h*.47,sx+760,world.h*.62,sx+1120,world.h*.51);ctx.bezierCurveTo(sx+1400,world.h*.44,sx+1550,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);ctx.stroke();ctx.strokeStyle=zone.accent;ctx.lineWidth=88;ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+430,world.h*.47,sx+760,world.h*.62,sx+1120,world.h*.51);ctx.bezierCurveTo(sx+1400,world.h*.44,sx+1550,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);ctx.stroke();for(let c=0;c<4;c++){const cx=sx+260+c*410,cy=c%2?910:520;ctx.fillStyle='#101a1b20';ctx.beginPath();ctx.ellipse(cx,cy,175,112,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4e7c2';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('BÃI QUÁI '+(c+1),cx,cy-116);}ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillText('CHƯƠNG '+(activeMap+1)+' · '+zone.short,sx+MAP_WIDTH/2,82);
+ // Cổng dịch chuyển nằm ngay cuối con đường.
+ const gateX=sx+MAP_WIDTH-72,gateY=world.h*.49,gateOpen=activeMap+1<mainChapter;
+ ctx.save();ctx.translate(gateX,gateY);ctx.shadowColor=gateOpen?'#75eaff':'#e6b85d';ctx.shadowBlur=gateOpen?24:12;
+ ctx.fillStyle='#17283d';ctx.strokeStyle=gateOpen?'#8cecff':'#d5ad62';ctx.lineWidth=5;
+ ctx.beginPath();ctx.ellipse(0,0,27,49,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle=gateOpen?'#55d9ff66':'#c49a4a55';ctx.beginPath();ctx.ellipse(0,0,18,39,0,0,Math.PI*2);ctx.fill();
+ ctx.shadowBlur=0;ctx.fillStyle='#fff0bf';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+ ctx.fillText(activeMap===mapZones.length-1?'ĐÍCH ĐẾN':(gateOpen?'SANG MAP':'CHƯA MỞ'),0,-62);
+ ctx.restore();
  
  for(const t of trees){if(t.x<mapStart||t.x>=mapEnd)continue;ctx.fillStyle='#1c392e';ctx.beginPath();ctx.arc(t.x+4,t.y+7,t.r+3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#477d50';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#67945c';ctx.beginPath();ctx.arc(t.x-5,t.y-6,t.r*.48,0,Math.PI*2);ctx.fill()}
  // NPC Trưởng lão
