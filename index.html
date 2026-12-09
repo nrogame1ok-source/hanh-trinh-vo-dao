@@ -64,7 +64,7 @@
   e.preventDefault();login.disabled=true;login.textContent='ĐANG ĐĂNG NHẬP...';message.textContent='Đang kiểm tra tài khoản...';
   const {data,error}=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});
   login.disabled=false;login.textContent='ĐĂNG NHẬP';
-  if(error){message.textContent='Đăng nhập chưa thành công. Kiểm tra email và mật khẩu.';return;}
+  if(error){message.textContent='Lỗi đăng nhập: '+String(error.message||'Không xác định').slice(0,150);return;}
   showSession(data.session);password.value='';
  });
  document.getElementById('accountLogout').addEventListener('click',async()=>{
