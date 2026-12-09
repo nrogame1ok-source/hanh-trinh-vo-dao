@@ -314,7 +314,7 @@ function renderInventory(){
   document.getElementById('splActions').innerHTML=!multiSplMode&&selectedSplIndex>=0&&splInventory[selectedSplIndex]?'<button type="button" id="discardSplBtn" style="padding:7px 12px;border:1px solid #d66;border-radius:6px;background:#632b32;color:#fff;font-weight:800">🗑️ VỨT SPL ĐÃ CHỌN</button>':'';
 }
 
-let disciple=null,discipleSupport=null,discipleEditTarget='fighter',discipleAttackClock=0,supportSkillClock=0,supportBuffTime=0,supportDamagePct=0,fusionTime=0,fusionMode='none',potaraOwned=false,discipleTab='gear',discipleGearPickerSlot=null,fusionStatBonus={hp:0,ki:0,damage:0};
+let disciple=null,discipleSupport=null,discipleEditTarget='fighter',discipleAttackClock=0,supportAttackClock=0,supportSkillClock=0,supportBuffTime=0,supportDamagePct=0,fusionTime=0,fusionMode='none',potaraOwned=false,discipleTab='gear',discipleGearPickerSlot=null,fusionStatBonus={hp:0,ki:0,damage:0};
 const discipleTypes=[{id:'earth',name:'Đệ Trái Đất',role:'fighter',tier:'beginner',color:'#d9a45e',hp:220,ki:155,damage:20,skill:'Võ thuật liên hoàn',desc:'Đệ sơ cấp thiên về chiến đấu, chỉ số cân bằng.'},{id:'xayda',name:'Đệ Xayda',role:'fighter',tier:'beginner',color:'#5da6d9',hp:190,ki:145,damage:27,skill:'Chiến ý Xayda',desc:'Đệ sơ cấp thiên về tấn công, sát thương cao và ra đòn nhanh.'},{id:'namek',name:'Đệ Namek',role:'support',tier:'beginner',color:'#72bd83',hp:220,ki:220,damage:8,skill:'Trị thương Namek',desc:'Đệ sơ cấp hỗ trợ, hồi HP và KI cho sư phụ. Không phải Piccolo.'},{id:'mabu',name:'Đệ Mabư',role:'support',tier:'advanced',color:'#e98cbd',hp:230,ki:150,damage:9,skill:'Hồi phục',desc:'Hồi 8% HP và 5% KI mỗi 14 giây.'},{id:'cell',name:'Đệ Cell',role:'support',tier:'advanced',color:'#78b96d',hp:190,ki:180,damage:11,skill:'Cường hóa',desc:'Tăng 12% sát thương trong 7 giây, hồi chiêu 18 giây.'},{id:'blackgoku',name:'Đệ Black Goku',role:'fighter',tier:'advanced',color:'#b58ad7',hp:190,ki:135,damage:24,skill:'Hắc quyền',desc:'Đệ chiến đấu, sát thương cao.'},{id:'beerus',name:'Đệ Beerus',role:'fighter',tier:'advanced',color:'#a783d7',hp:175,ki:170,damage:22,skill:'Thần hủy diệt',desc:'Đệ chiến đấu, tốc độ ra đòn nhanh.'},{id:'jiren',name:'Đệ Tuyệt Thế (Jiren)',role:'fighter',tier:'advanced',color:'#d95d65',hp:250,ki:120,damage:21,skill:'Ý chí tuyệt đối',desc:'Đệ chiến đấu, HP cao và đòn đánh ổn định.'},{id:'whis',name:'Đệ Whis',role:'flex',tier:'special',color:'#63c6e8',hp:205,ki:210,damage:18,skill:'Thiên sứ đa dụng',desc:'Đệ tối thượng, mở khóa theo nhiệm vụ Bản Năng Vô Cực và truyền thừa.'}];
 function discipleType(id){return discipleTypes.find(x=>x.id===id)||null;}
 function rollDiscipleStat(base,minPct=.82,maxPct=1.2){return Math.max(1,Math.round(base*(minPct+Math.random()*(maxPct-minPct))));}
@@ -756,7 +756,7 @@ function closeShop(){shopPanel.classList.remove('open');shopPanel.setAttribute('
 document.getElementById('shopClose').addEventListener('click',closeShop);shopPanel.addEventListener('click',e=>{if(e.target===shopPanel)closeShop()});shopItems.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const stock=shopStock.find(x=>x[0]===b.dataset.buy),item=itemCatalog.find(x=>x.id===b.dataset.buy);if(!stock||!item)return;const price=stock[1];if(hero.coins<price||inventory.length>=24){renderShop();return;}hero.coins-=price;inventory.push({...getShopItem(item),stars:0,spl:[]});saveGame();renderShop();if(inventoryPanel.classList.contains('open'))renderInventory();status.textContent='Đã mua '+item.name+'!';});
 talkBtn.addEventListener('click',()=>{if(distance(player,shopkeeper)<105)openShop();else if(distance(player,scout)<105)talkToScout();else talkToElder()});
 function defeatMonster(m){
-  m.alive=false;m.respawn=(m.worldBoss||m.isStoryBoss)?180:(m.isSuper?90:m.isElite?30:8);const d=monsterTypes[m.type];if(disciple)grantDiscipleExp(d.exp);const expGain=Math.round(d.exp*(1+equipmentPotential/100));const goldGain=Math.round(((m.worldBoss||m.isStoryBoss)?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5)))*(1+equipmentGold/100));gainExp(d.exp);hero.coins+=goldGain;const rewardLines=['💪 +'+expGain+' SM','🪙 +'+goldGain+' vàng'];if(selectedPlanet==='xayda'){const unlockStage=m.worldBoss?5:(['serpent','dark','phoenix','frieza','perfect_cell','kid_buu'].includes(m.type)?4:['dodoria','zarbon','ginyu','dabura','majin_buu'].includes(m.type)?3:m.type==='boss'?3:0);if(unlockStage&&!transformUnlocked(unlockStage)){hero.transformUnlocks=[...new Set([...(Array.isArray(hero.transformUnlocks)?hero.transformUnlocks:[]),unlockStage])];rewardLines.push('⚡ Mở khóa '+transformForms[unlockStage-1].name);saveGame();}}if(!m.worldBoss)rewardLines.push(...giveLoot(m));
+  m.alive=false;m.respawn=(m.worldBoss||m.isStoryBoss)?180:(m.isSuper?90:m.isElite?30:8);const d=monsterTypes[m.type];if(disciple||discipleSupport)grantDiscipleExp(d.exp);const expGain=Math.round(d.exp*(1+equipmentPotential/100));const goldGain=Math.round(((m.worldBoss||m.isStoryBoss)?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5)))*(1+equipmentGold/100));gainExp(d.exp);hero.coins+=goldGain;const rewardLines=['💪 +'+expGain+' SM','🪙 +'+goldGain+' vàng'];if(selectedPlanet==='xayda'){const unlockStage=m.worldBoss?5:(['serpent','dark','phoenix','frieza','perfect_cell','kid_buu'].includes(m.type)?4:['dodoria','zarbon','ginyu','dabura','majin_buu'].includes(m.type)?3:m.type==='boss'?3:0);if(unlockStage&&!transformUnlocked(unlockStage)){hero.transformUnlocks=[...new Set([...(Array.isArray(hero.transformUnlocks)?hero.transformUnlocks:[]),unlockStage])];rewardLines.push('⚡ Mở khóa '+transformForms[unlockStage-1].name);saveGame();}}if(!m.worldBoss)rewardLines.push(...giveLoot(m));
  if(m.worldBoss){worldBossDefeated=true;}
  if(mainChapter<=20&&missionState===1&&mainMissions[mainChapter-1].types.includes(m.baseType||m.type)){
   missionProgress++;
@@ -802,8 +802,81 @@ function update(dt){
  saveClock+=dt;if(saveClock>=2){saveClock=0;saveGame();}
  comboWindow=Math.max(0,comboWindow-dt);if(comboWindow===0)comboStep=0;
  if(fusionTime>0&&Number.isFinite(fusionTime)){fusionTime=Math.max(0,fusionTime-dt);if(fusionTime===0){endDiscipleFusion();status.textContent='Hết 10 phút hợp thể, đã trở về bình thường.';renderDisciple();saveGame();}}
- if(disciple&&fusionTime<=0){disciple.command=disciple.command||'follow';if(disciple.command!=='home'){const mode=disciple.command;let target=null,best=mode==='attack'?380:mode==='protect'?155:190;for(const m of monsters){if(!m.alive||Math.floor(m.homeX/MAP_WIDTH)!==activeMap)continue;const near=distance(disciple,m),toMaster=distance(player,m);if(mode==='protect'&&toMaster>155)continue;if(near<best){best=near;target=m;}}const anchorX=player.x-38,anchorY=player.y+20;let goalX=anchorX,goalY=anchorY;if(mode==='attack'&&target){goalX=target.x-(target.x>=disciple.x?34:-34);goalY=target.y+12;}else if(mode==='protect'&&target&&best>48){goalX=target.x-(target.x>=disciple.x?34:-34);goalY=target.y+12;}const dx=goalX-(disciple.x??anchorX),dy=goalY-(disciple.y??anchorY),len=Math.hypot(dx,dy);if(len>5){const step=Math.min(len,125*dt);disciple.x=(disciple.x??anchorX)+dx/len*step;disciple.y=(disciple.y??anchorY)+dy/len*step;}if(target&&best<48){discipleAttackClock-=dt;if(discipleAttackClock<=0){const dtp=discipleType(disciple.type||disciple.id);discipleAttackClock=dtp?.id==='beerus'?1.25:dtp?.id==='xayda'?1.45:1.7;const sk=disciple.skills||{},gs=discipleGearStats(disciple);let hit=disciple.damage+gs.damage;if((sk.combo||0)>0)hit=Math.round(hit*(1+.25*(sk.combo||0)));if((sk.ki||0)>0)hit=Math.round(hit*(1+.4*(sk.ki||0)));hitMonster(target,hit);if((sk.regen||0)>0)disciple.hp=Math.min(disciple.maxHp+gs.hp,disciple.hp+(disciple.maxHp+gs.hp)*.04*(sk.regen||0));}}else discipleAttackClock=Math.max(0,discipleAttackClock-dt);}else{disciple.x=null;disciple.y=null;}}
- if(discipleSupport){discipleSupport.command=discipleSupport.command||'follow';if(discipleSupport.command!=='home'){supportSkillClock-=dt;supportBuffTime=Math.max(0,supportBuffTime-dt);const st=discipleType(discipleSupport.type||discipleSupport.id);if(supportSkillClock<=0){if(st?.id==='namek'){const heal=hero.maxHp*.06;hero.hp=Math.min(hero.maxHp,hero.hp+heal);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*.08);supportSkillClock=13;status.textContent='Đệ Namek dùng Trị thương Namek!';}else if(st?.id==='mabu'){const heal=hero.maxHp*.08;hero.hp=Math.min(hero.maxHp,hero.hp+heal);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*.05);supportSkillClock=14;status.textContent='Đệ Mabư dùng Hồi phục!';}else if(st?.id==='cell'){supportDamagePct=12;supportBuffTime=7;supportSkillClock=18;status.textContent='Đệ Cell dùng Cường hóa!';}else if(st?.id==='whis'){const heal=hero.maxHp*.04;hero.hp=Math.min(hero.maxHp,hero.hp+heal);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*.04);supportDamagePct=8;supportBuffTime=5;supportSkillClock=12;status.textContent='Whis dùng Thiên sứ gia hộ!';}updateHud();}if(supportBuffTime<=0)supportDamagePct=0;const fx=player.x+38,fy=player.y+24;discipleSupport.x=discipleSupport.x==null?fx:discipleSupport.x+(fx-discipleSupport.x)*Math.min(1,dt*3);discipleSupport.y=discipleSupport.y==null?fy:discipleSupport.y+(fy-discipleSupport.y)*Math.min(1,dt*3);}else{supportBuffTime=0;supportDamagePct=0;discipleSupport.x=null;discipleSupport.y=null;}}
+ if(disciple&&fusionTime<=0){
+  disciple.command=disciple.command||'follow';
+  if(disciple.command!=='home'){
+   const mode=disciple.command,anchorX=player.x-38,anchorY=player.y+20;
+   if(!Number.isFinite(disciple.x))disciple.x=anchorX;
+   if(!Number.isFinite(disciple.y))disciple.y=anchorY;
+   let target=null,best=mode==='attack'?380:mode==='protect'?155:210;
+   for(const m of monsters){
+    if(!m.alive||Math.floor(m.homeX/MAP_WIDTH)!==activeMap)continue;
+    const near=distance(disciple,m),toMaster=distance(player,m);
+    if(mode==='protect'&&toMaster>155)continue;
+    if(mode==='follow'&&toMaster>230)continue;
+    if(near<best){best=near;target=m;}
+   }
+   let goalX=anchorX,goalY=anchorY;
+   if(target){goalX=target.x-(target.x>=disciple.x?36:-36);goalY=target.y+12;}
+   const dx=goalX-disciple.x,dy=goalY-disciple.y,len=Math.hypot(dx,dy);
+   if(len>5){const step=Math.min(len,125*dt);disciple.x+=dx/len*step;disciple.y+=dy/len*step;}
+   if(target&&distance(disciple,target)<52){
+    discipleAttackClock-=dt;
+    if(discipleAttackClock<=0){
+     const dtp=discipleType(disciple.type||disciple.id);
+     discipleAttackClock=dtp?.id==='beerus'?1.15:dtp?.id==='xayda'?1.35:1.55;
+     const sk=disciple.skills||{},gs=discipleGearStats(disciple);
+     let hit=disciple.damage+gs.damage;
+     if((sk.combo||0)>0)hit=Math.round(hit*(1+.25*(sk.combo||0)));
+     if((sk.ki||0)>0)hit=Math.round(hit*(1+.4*(sk.ki||0)));
+     hitMonster(target,Math.max(1,hit));
+     if((sk.regen||0)>0)disciple.hp=Math.min(disciple.maxHp+gs.hp,disciple.hp+(disciple.maxHp+gs.hp)*.04*(sk.regen||0));
+    }
+   }else discipleAttackClock=Math.max(0,discipleAttackClock-dt);
+  }else{disciple.x=null;disciple.y=null;}
+ }
+ if(discipleSupport){
+  discipleSupport.command=discipleSupport.command||'follow';
+  if(discipleSupport.command!=='home'){
+   supportSkillClock-=dt;supportBuffTime=Math.max(0,supportBuffTime-dt);
+   const st=discipleType(discipleSupport.type||discipleSupport.id);
+   if(supportSkillClock<=0){
+    if(st?.id==='namek'){const heal=hero.maxHp*.06;hero.hp=Math.min(hero.maxHp,hero.hp+heal);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*.08);supportSkillClock=13;status.textContent='Đệ Namek dùng Trị thương Namek!';}
+    else if(st?.id==='mabu'){const heal=hero.maxHp*.08;hero.hp=Math.min(hero.maxHp,hero.hp+heal);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*.05);supportSkillClock=14;status.textContent='Đệ Mabư dùng Hồi phục!';}
+    else if(st?.id==='cell'){supportDamagePct=12;supportBuffTime=7;supportSkillClock=18;status.textContent='Đệ Cell dùng Cường hóa!';}
+    else if(st?.id==='whis'){const heal=hero.maxHp*.04;hero.hp=Math.min(hero.maxHp,hero.hp+hero.maxHp*.04);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*.04);supportDamagePct=8;supportBuffTime=5;supportSkillClock=12;status.textContent='Whis dùng Thiên sứ gia hộ!';}
+    updateHud();
+   }
+   if(supportBuffTime<=0)supportDamagePct=0;
+   const mode=discipleSupport.command,anchorX=player.x+38,anchorY=player.y+24;
+   if(!Number.isFinite(discipleSupport.x))discipleSupport.x=anchorX;
+   if(!Number.isFinite(discipleSupport.y))discipleSupport.y=anchorY;
+   let target=null,best=mode==='attack'?380:mode==='protect'?155:210;
+   for(const m of monsters){
+    if(!m.alive||Math.floor(m.homeX/MAP_WIDTH)!==activeMap)continue;
+    const near=distance(discipleSupport,m),toMaster=distance(player,m);
+    if(mode==='protect'&&toMaster>155)continue;
+    if(mode==='follow'&&toMaster>230)continue;
+    if(near<best){best=near;target=m;}
+   }
+   let goalX=anchorX,goalY=anchorY;
+   if(target){goalX=target.x-(target.x>=discipleSupport.x?36:-36);goalY=target.y+12;}
+   const dx=goalX-discipleSupport.x,dy=goalY-discipleSupport.y,len=Math.hypot(dx,dy);
+   if(len>5){const step=Math.min(len,118*dt);discipleSupport.x+=dx/len*step;discipleSupport.y+=dy/len*step;}
+   if(target&&distance(discipleSupport,target)<52){
+    supportAttackClock-=dt;
+    if(supportAttackClock<=0){
+     supportAttackClock=st?.id==='whis'?1.35:st?.id==='mabu'?1.8:1.65;
+     const sk=discipleSupport.skills||{},gs=discipleGearStats(discipleSupport);
+     let hit=discipleSupport.damage+gs.damage;
+     if((sk.combo||0)>0)hit=Math.round(hit*(1+.25*(sk.combo||0)));
+     if((sk.ki||0)>0)hit=Math.round(hit*(1+.4*(sk.ki||0)));
+     hitMonster(target,Math.max(1,hit));
+     if((sk.regen||0)>0)discipleSupport.hp=Math.min(discipleSupport.maxHp+gs.hp,discipleSupport.hp+(discipleSupport.maxHp+gs.hp)*.04*(sk.regen||0));
+    }
+   }else supportAttackClock=Math.max(0,supportAttackClock-dt);
+  }else{supportBuffTime=0;supportDamagePct=0;discipleSupport.x=null;discipleSupport.y=null;}
+ }
  if(mainChapter>=8&&selectedPlanet&&!worldBossSpawned&&!worldBossDefeated){const type='worldboss_'+selectedPlanet;worldBoss=addMonster(type,Math.min(world.w-230,(mainChapter-1)*MAP_WIDTH+1550),world.h-210);worldBoss.worldBoss=true;worldBoss.leash=260;worldBossSpawned=true;status.textContent='BOSS THẾ GIỚI XUẤT HIỆN: '+monsterTypes[type].name+'!';}
  if(worldBossSpawned&&worldBoss){const bd=monsterTypes[worldBoss.type];worldBossBar.style.display='block';if(worldBossDefeated){worldBossName.textContent='⏳ '+bd.name+' ĐANG HỒI SINH';worldBossFill.style.width='0%';worldBossHp.textContent='Trở lại sau: '+Math.ceil(worldBoss.respawn)+' giây';}else{worldBossName.textContent='⚠ BOSS THẾ GIỚI: '+bd.name;worldBossFill.style.width=Math.max(0,worldBoss.hp/worldBoss.maxHp*100)+'%';worldBossHp.textContent=Math.max(0,Math.ceil(worldBoss.hp))+' / '+worldBoss.maxHp+' HP';}}else worldBossBar.style.display='none';
  let x=input.x,y=input.y;const autoTarget=getAutoTarget();if(autoFarm&&autoFarmAnchor&&autoFarmAnchor.map===activeMap){if(autoTarget){const dx=autoTarget.x-player.x,dy=autoTarget.y-player.y,ad=Math.hypot(dx,dy)||1;const preferredRange=hero.ki>=10&&skillCooldowns[0]<=0?145:62;if(ad>preferredRange){x=dx/ad;y=dy/ad;}else{x=0;y=0;}}else{const dx=autoFarmAnchor.x-player.x,dy=autoFarmAnchor.y-player.y,ad=Math.hypot(dx,dy);if(ad>18){x=dx/ad;y=dy/ad;}else{x=0;y=0;}}}
