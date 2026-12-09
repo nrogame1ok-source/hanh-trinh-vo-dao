@@ -50,7 +50,7 @@
  const email=document.getElementById('accountEmail'),password=document.getElementById('accountPassword');
  const message=document.getElementById('accountMessage'),login=document.getElementById('accountLogin');
  const badge=document.getElementById('accountBadge'),label=document.getElementById('accountLabel');
- const client=window.supabase.createClient('https://zuausqkogsocoajvthdz.supabase.co','sb_publishable_fMvsRT4HWA2nuqMnOqVfzQ_DCjI2mzfl');
+ const client=window.supabase.createClient('https://zuausqkogsocoajvthdz.supabase.co','sb_publishable_fMvsRT4HWA2nuqMnOqVfzQ_DCjI2mzf');
  function showSession(session){
   if(session&&session.user){gate.style.display='none';badge.style.display='block';label.textContent=session.user.email||'Đã đăng nhập';}
   else{gate.style.display='flex';badge.style.display='none';}
