@@ -348,14 +348,15 @@ async function startWorldRealtime(){
   });
   channel.on('broadcast',{event:'position'},({payload})=>{if(worldChannel===channel)acceptWorldPlayer(payload);});
   worldChannel=channel;worldStarting=false;
-  channel.subscribe(async state=>{
+  channel.subscribe(async (state,err)=>{
    if(worldChannel!==channel)return;
    if(state==='SUBSCRIBED'){
     worldJoined=true;
     try{await channel.track(worldPlayerPayload());status.textContent='Đã kết nối online · '+(planetProfiles[selectedPlanet]?.name||'Hành tinh')+' · '+(mapZones[activeMap]?.short||('Map '+activeMap));}catch(e){status.textContent='Online đã vào phòng nhưng chưa gửi được vị trí.';}
    }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
     worldJoined=false;
-    status.textContent='Mất kết nối online ('+state+'). Đang thử kết nối lại...';
+    const detail=err&&(err.message||err.code||err.name)?String(err.message||err.code||err.name):'';
+    status.textContent='Mất kết nối online ('+state+')'+(detail?' · '+detail.slice(0,90):' · kiểm tra kết nối Realtime')+'. Đang thử kết nối lại...';
    }
   });
  }catch(e){worldStarting=false;worldJoined=false;console.warn('World realtime init failed',e);}
@@ -365,7 +366,7 @@ function updateWorldRealtime(dt){
  worldRealtimeClock+=dt;worldPresenceClock+=dt;
  if(!worldChannel||worldChannelKey!==worldRoomName())startWorldRealtime();
  if(!worldChannel||!worldJoined)return;
- if(worldRealtimeClock>=.15){
+ if(worldRealtimeClock>=.3){
   worldRealtimeClock=0;
   worldChannel.send({type:'broadcast',event:'position',payload:worldPlayerPayload()}).catch(()=>{});
  }
