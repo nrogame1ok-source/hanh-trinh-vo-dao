@@ -105,8 +105,10 @@ const earthSprite=new Image();earthSprite.src='assets/earth.svg?v=3';
 const namekSprite=new Image();namekSprite.src='assets/namek.svg?v=3';
 
 const ssj2Sprite=new Image();ssj2Sprite.src='assets/vegeta-ssj2.svg?v=1';
-const fusionSprite=new Image();fusionSprite.src='assets/vegito.svg?v=1';
-const fusionSsj2Sprite=new Image();fusionSsj2Sprite.src='assets/vegito-ssj2.svg?v=1';
+const fusionSprite=new Image();fusionSprite.src='assets/vegito.svg?v=2';
+const fusionSsj2Sprite=new Image();fusionSsj2Sprite.src='assets/vegito-ssj2.svg?v=2';
+const fusionRegularSprite=new Image();fusionRegularSprite.src='assets/fusion-regular.svg?v=1';
+const fusionRegularSsj2Sprite=new Image();fusionRegularSsj2Sprite.src='assets/fusion-regular-ssj2.svg?v=1';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const pad=document.getElementById('joystick'),knob=document.getElementById('knob');
 const status=document.getElementById('status');
@@ -985,7 +987,7 @@ function drawMonsterSprite(m,d){
 function drawBar(x,y,w,h,pct,color){ctx.fillStyle='#101827';ctx.fillRect(x,y,w,h);ctx.fillStyle=color;ctx.fillRect(x+1,y+1,(w-2)*Math.max(0,pct),h-2);ctx.strokeStyle='#e8dfc7';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h)}
 function surgesafe(value){return Math.max(0,Math.min(1,Number(value)||0));}
 function drawStickHero(moving,runBob){
- const fused=fusionTime>0;const sprite=fused?(activeTransformStage>0?fusionSsj2Sprite:(fusionMode==='potara'?fusionSprite:fusionRegularSprite)):(selectedPlanet==='earth'?earthSprite:selectedPlanet==='namek'?namekSprite:vegetaSprite);
+ const fused=fusionTime>0;const sprite=fused?(activeTransformStage>0?(fusionMode==='potara'?fusionSsj2Sprite:fusionRegularSsj2Sprite):(fusionMode==='potara'?fusionSprite:fusionRegularSprite)):(selectedPlanet==='earth'?earthSprite:selectedPlanet==='namek'?namekSprite:vegetaSprite);
  if(!sprite.complete||!sprite.naturalWidth)return;
  const punching=playerAction==='punch';
  const casting=playerAction==='ki'||playerAction==='ultimate';
