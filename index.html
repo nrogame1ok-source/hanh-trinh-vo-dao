@@ -102,6 +102,7 @@
 window.nroStartCloudSync=initializeCloudSave;
 window.nroStopCloudSync=stopCloudSync;
 const vegetaSprite=new Image();vegetaSprite.src='assets/vegeta.svg?v=2';
+const vegetaFormSprites=[vegetaSprite,ssj2Sprite,...['ssj4','blue','blue-complete','ultra-ego','ultra-ego-2','ultra-ego-3'].map(form=>{const img=new Image();img.src='assets/vegeta-'+form+'.svg?v=1';return img;})];
 const earthSprite=new Image();earthSprite.src='assets/earth.svg?v=3';
 const earthFormSprites=[1,2,3,4,5].map((stage)=>{const img=new Image();img.src='assets/earth-ssj'+stage+'.svg?v=1';return img;});
 const namekSprite=new Image();namekSprite.src='assets/namek.svg?v=3';
@@ -111,8 +112,10 @@ const fusionSprite=new Image();fusionSprite.src='assets/vegito.svg?v=3';
 const fusionSsj2Sprite=new Image();fusionSsj2Sprite.src='assets/vegito-ssj2.svg?v=3';
 const fusionRegularSprite=new Image();fusionRegularSprite.src='assets/fusion-regular.svg?v=2';
 const fusionRegularSsj2Sprite=new Image();fusionRegularSsj2Sprite.src='assets/fusion-regular-ssj2.svg?v=2';
-const fusionPotaraFormSprites=['ssj1','ssj2','ssj3','god','blue'].map(form=>{const img=new Image();img.src='assets/vegito-'+form+'.svg?v=2';return img;});
-const fusionDanceFormSprites=['ssj1','ssj2','ssj3','god','blue'].map(form=>{const img=new Image();img.src='assets/fusion-regular-'+form+'.svg?v=2';return img;});
+const fusionPotaraFormSprites=['ssj1','ssj2',null,'blue','blue-complete'].map(form=>{if(!form)return null;const img=new Image();img.src='assets/vegito-'+form+'.svg?v=3';return img;});
+const fusionDanceFormSprites=['ssj1','ssj2',null,'blue','blue-complete'].map(form=>{if(!form)return null;const img=new Image();img.src='assets/fusion-regular-'+form+'.svg?v=3';return img;});
+function getVegetaFormSprite(stage){return stage>0?(vegetaFormSprites[stage-1]||vegetaSprite):vegetaSprite;}
+function getFusionFormSprite(stage,mode){const forms=mode==='potara'?fusionPotaraFormSprites:fusionDanceFormSprites;if(stage===1||stage===2||stage===4||stage===5)return forms[stage-1]||(mode==='potara'?fusionSprite:fusionRegularSprite);if(stage===3||stage>=6)return getVegetaFormSprite(stage);return mode==='potara'?fusionSprite:fusionRegularSprite;}
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const pad=document.getElementById('joystick'),knob=document.getElementById('knob');
 const status=document.getElementById('status');
@@ -459,7 +462,7 @@ function updateWorldRealtime(dt){
 function drawRemotePlayers(){
  for(const p of remotePlayers.values()){
   if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
-  const sprite=p.fusion?(p.form>0?(p.fusionMode==='potara'?fusionSsj2Sprite:fusionRegularSsj2Sprite):(p.fusionMode==='potara'?fusionSprite:fusionRegularSprite)):(p.planet==='earth'&&p.form>0?(earthFormSprites[p.form-1]||earthSprite):(p.planet==='earth'?earthSprite:p.planet==='namek'?namekSprite:vegetaSprite));
+  const sprite=p.fusion?getFusionFormSprite(p.form,p.fusionMode):(p.planet==='earth'&&p.form>0?(earthFormSprites[p.form-1]||earthSprite):(p.planet==='earth'?earthSprite:p.planet==='namek'?namekSprite:p.planet==='xayda'?getVegetaFormSprite(p.form):vegetaSprite));
   if(!sprite.complete||!sprite.naturalWidth)continue;
   const form=p.form||0,oldStage=activeTransformStage;
   ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.facing||1,1);
@@ -474,7 +477,7 @@ function drawRemotePlayers(){
   }
   ctx.imageSmoothingEnabled=true;ctx.drawImage(sprite,p.fusion?-36:-32,p.fusion?-90:-80,p.fusion?72:64,p.fusion?90:80);
   activeTransformStage=form;
-  if(!p.fusion&&form>0&&p.planet!=='namek'&&p.planet!=='earth')drawTransformHair();
+  if(!p.fusion&&form>0&&p.planet!=='namek'&&p.planet!=='earth'&&form<3)drawTransformHair();
   activeTransformStage=oldStage;
   ctx.shadowBlur=0;ctx.fillStyle='#fff0a6';ctx.font='bold 11px system-ui';ctx.textAlign='center';
   ctx.strokeStyle='#101827';ctx.lineWidth=3;ctx.strokeText(p.name,0,-88);ctx.fillText(p.name,0,-88);
@@ -855,16 +858,16 @@ const earthTransformForms=[
 const vegetaTransformForms=[
  {name:'Super Saiyan',short:'SSJ',startKi:60,drain:5,damage:1.5,color:'#ffd83d',sm:0,chapter:1},
  {name:'Super Saiyan 2',short:'SSJ2',startKi:90,drain:8,damage:2.2,color:'#fff06a',sm:0,chapter:1},
- {name:'Super Saiyan 4',short:'SSJ4',startKi:150,drain:15,damage:3.6,color:'#b94b43',sm:12000,chapter:7},
- {name:'Super Saiyan Blue',short:'SSB',startKi:210,drain:22,damage:5.2,color:'#52bfff',sm:20000,chapter:9},
- {name:'Super Saiyan Blue Hoàn Thiện',short:'SSB HT',startKi:270,drain:30,damage:6.5,color:'#8bdcff',sm:50000,chapter:13},
- {name:'Ultra Ego · Bậc 1',short:'UE I',startKi:330,drain:38,damage:7.5,color:'#b58aff',sm:100000,chapter:17},
- {name:'Ultra Ego · Bậc 2',short:'UE II',startKi:420,drain:48,damage:9,color:'#a56bea',sm:250000,chapter:19},
- {name:'Ultra Ego · Bậc 3',short:'UE III',startKi:540,drain:60,damage:11,color:'#854bd0',sm:500000,chapter:21}
+ {name:'Super Saiyan 4',short:'SSJ4',startKi:150,drain:15,damage:3.6,color:'#b94b43',sm:100000,chapter:1},
+ {name:'Super Saiyan Blue',short:'SSB',startKi:210,drain:22,damage:5.2,color:'#52bfff',sm:100000,chapter:1},
+ {name:'Super Saiyan Blue Hoàn Thiện',short:'SSB HT',startKi:270,drain:30,damage:6.5,color:'#8bdcff',sm:100000,chapter:1},
+ {name:'Ultra Ego · Bậc 1',short:'UE I',startKi:330,drain:38,damage:7.5,color:'#b58aff',sm:100000,chapter:1},
+ {name:'Ultra Ego · Bậc 2',short:'UE II',startKi:420,drain:48,damage:9,color:'#a56bea',sm:100000,chapter:1},
+ {name:'Ultra Ego · Bậc 3',short:'UE III',startKi:540,drain:60,damage:11,color:'#854bd0',sm:100000,chapter:1}
 ];
 let transformForms=earthTransformForms;
 let selectedTransformStage=1,activeTransformStage=0;
-function transformUnlocked(stage){const f=transformForms[stage-1],unlocked=Array.isArray(hero.transformUnlocks)?hero.transformUnlocks:[];return !!f&&((stage<=2)||unlocked.includes(stage)||((Number(hero.sm)||0)>=f.sm&&mainChapter>=f.chapter));}
+function transformUnlocked(stage){const f=transformForms[stage-1];if(!f)return false;if(selectedPlanet==='xayda')return stage<=2||(Number(hero.sm)||0)>=100000;const unlocked=Array.isArray(hero.transformUnlocks)?hero.transformUnlocks:[];return stage<=2||unlocked.includes(stage)||((Number(hero.sm)||0)>=f.sm&&mainChapter>=f.chapter);}
 function transformDamageMultiplier(){return activeTransformStage>0?transformForms[activeTransformStage-1].damage:1;}
 function transformKiDrain(){return activeTransformStage>0?transformForms[activeTransformStage-1].drain:0;}
 function updateTransformSkillLabel(){const index=selectedPlanet==='earth'?2:3,label=skillButtons&&skillButtons[index]&&skillButtons[index].querySelector('b');if(label&&(selectedPlanet==='xayda'||selectedPlanet==='earth'))label.textContent=activeTransformStage>0?transformForms[activeTransformStage-1].short:transformForms[selectedTransformStage-1].short;}
@@ -1247,7 +1250,7 @@ function drawMonsterSprite(m,d){
 function drawBar(x,y,w,h,pct,color){ctx.fillStyle='#101827';ctx.fillRect(x,y,w,h);ctx.fillStyle=color;ctx.fillRect(x+1,y+1,(w-2)*Math.max(0,pct),h-2);ctx.strokeStyle='#e8dfc7';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h)}
 function surgesafe(value){return Math.max(0,Math.min(1,Number(value)||0));}
 function drawStickHero(moving,runBob){
- const fused=fusionTime>0;const fusionForms=fusionMode==='potara'?fusionPotaraFormSprites:fusionDanceFormSprites;const sprite=fused?(activeTransformStage>0?(fusionForms[activeTransformStage-1]|| (fusionMode==='potara'?fusionSprite:fusionRegularSprite)):(fusionMode==='potara'?fusionSprite:fusionRegularSprite)):(selectedPlanet==='earth'&&activeTransformStage>0?(earthFormSprites[activeTransformStage-1]||earthSprite):(selectedPlanet==='earth'?earthSprite:selectedPlanet==='namek'?namekSprite:vegetaSprite));
+ const fused=fusionTime>0;const sprite=fused?getFusionFormSprite(activeTransformStage,fusionMode):(selectedPlanet==='earth'&&activeTransformStage>0?(earthFormSprites[activeTransformStage-1]||earthSprite):(selectedPlanet==='earth'?earthSprite:selectedPlanet==='namek'?namekSprite:getVegetaFormSprite(activeTransformStage)));
  // Chỉ vẽ nhân vật dự phòng khi sprite chưa tải được.
  // Tránh vẽ chồng hình dự phòng lên sprite, gây cảm giác chân bị kê trên giá.
  if(!sprite.complete||!sprite.naturalWidth){
@@ -1310,10 +1313,16 @@ function drawStickHero(moving,runBob){
   for(let k=0;k<2;k++){const side=k===0?-1:1;ctx.beginPath();ctx.moveTo(side*19,-62);ctx.lineTo(side*(23+yellPulse*2),-67-yellPulse*2);ctx.stroke();}
   ctx.restore();
  }
- if(!fused&&selectedPlanet!=='namek'&&selectedPlanet!=='earth')drawTransformHair();
+ if(!fused&&selectedPlanet!=='namek'&&selectedPlanet!=='earth'&&activeTransformStage<3)drawTransformHair();
  if(fusionTime>0&&!ssj2Form){const pulse=.5+.5*Math.sin(tickClock*9);ctx.save();ctx.globalAlpha=.75+pulse*.2;ctx.strokeStyle='#fff2a1';ctx.lineWidth=2;ctx.shadowColor='#f6c94e';ctx.shadowBlur=13;for(let k=0;k<4;k++){const side=k%2?1:-1,yy=-60+k*17,xx=side*(27+Math.sin(tickClock*12+k)*3);ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-side*7,yy+7);ctx.lineTo(xx+side*2,yy+13);ctx.stroke();}ctx.fillStyle='#ffe88a';ctx.font='900 7px system-ui';ctx.textAlign='center';ctx.shadowBlur=8;ctx.fillText(fusionMode==='potara'?'POTARA':'HỢP THỂ',0,-84);ctx.restore();}
  if(activeTransformStage>=2){
-  const pulse=.6+.4*Math.sin(tickClock*15);
+  const formColor=transformForms[activeTransformStage-1]?.color||'#fff6a0',pulse=.6+.4*Math.sin(tickClock*(activeTransformStage>=6?20:15));
+  if(selectedPlanet==='xayda'&&(activeTransformStage===3||activeTransformStage>=6)){
+   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.28+pulse*.22;ctx.strokeStyle=formColor;ctx.shadowColor=formColor;ctx.shadowBlur=activeTransformStage>=6?28:18;ctx.lineWidth=activeTransformStage>=6?4:3;
+   for(let k=0;k<7;k++){const a=tickClock*(activeTransformStage>=6?2.8:1.7)+k*Math.PI*2/7,rx=Math.cos(a)*(35+pulse*9),ry=Math.sin(a)*(47+pulse*12);ctx.beginPath();ctx.moveTo(player.x+rx,player.y-34+ry);ctx.lineTo(player.x+rx+Math.sin(tickClock*18+k)*10,player.y-52+ry);ctx.lineTo(player.x+rx+Math.cos(tickClock*13+k)*7,player.y-68+ry);ctx.stroke();}
+   for(let k=0;k<14;k++){const a=tickClock*1.8+k*Math.PI*2/14,rad=24+((k*17+tickClock*42)%58),px=player.x+Math.cos(a)*rad,py=player.y-36+Math.sin(a)*rad*1.2;ctx.fillStyle=formColor;ctx.globalAlpha=.25+pulse*.55;ctx.beginPath();ctx.arc(px,py,1.5+pulse*2,0,Math.PI*2);ctx.fill();}
+   ctx.restore();
+  }
   ctx.save();ctx.globalAlpha=.75*pulse;ctx.strokeStyle='#fff6a0';ctx.lineWidth=2;ctx.shadowColor='#ffe34d';ctx.shadowBlur=12;
   for(let k=0;k<3;k++){
    const side=k%2?1:-1,yy=-58+k*22,xx=side*(25+Math.sin(tickClock*19+k)*4);
@@ -1592,7 +1601,7 @@ function draw(){
  if(activeMap>0)drawGate(sx+72,'VỀ MAP TRƯỚC',true);
  drawGate(sx+MAP_WIDTH-72,activeMap===mapZones.length-1?'ĐÍCH ĐẾN':(gateOpen?'SANG MAP':'CHƯA MỞ'),gateOpen);
  ctx.restore();
- if(transformFlashTime>0){const progress=1-transformFlashTime/2.4,pulse=Math.max(0,Math.sin(progress*Math.PI*7)),surge=.5+.5*Math.sin(tickClock*12);ctx.save();ctx.globalAlpha=.07+pulse*.48;ctx.fillStyle='#fffbe8';ctx.fillRect(0,0,vw,vh);const glow=ctx.createRadialGradient(vw/2,vh/2,10,vw/2,vh/2,Math.max(vw,vh)*.72);glow.addColorStop(0,'#fff8cf');glow.addColorStop(.52,'#ffe77a66');glow.addColorStop(1,'#ffe77a00');ctx.globalAlpha=.22+surge*.25;ctx.fillStyle=glow;ctx.fillRect(0,0,vw,vh);ctx.globalAlpha=.8;ctx.strokeStyle='#fff4b0';ctx.shadowColor='#ffe77a';ctx.shadowBlur=20;ctx.lineWidth=3;for(let k=0;k<3;k++){const radius=36+((progress*210+k*44)%190),screenX=player.x-camX,screenY=player.y-camY;ctx.beginPath();ctx.ellipse(screenX,screenY-24,radius*.62,radius,0,0,Math.PI*2);ctx.stroke();}for(let k=0;k<10;k++){const a=tickClock*2.7+k*Math.PI/5,rad=48+((k*29+tickClock*90)%95),px=player.x-camX+Math.cos(a)*rad,py=player.y-camY-24+Math.sin(a)*rad;ctx.globalAlpha=.5+surge*.45;ctx.fillStyle=k%2?'#fff':'#ffe16b';ctx.beginPath();ctx.arc(px,py,2+surge*2.5,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ if(transformFlashTime>0){const progress=1-transformFlashTime/2.4,pulse=Math.max(0,Math.sin(progress*Math.PI*7)),surge=.5+.5*Math.sin(tickClock*12),flashColor=transformForms[Math.max(0,pendingTransformStage-1)]?.color||'#ffe77a';ctx.save();ctx.globalAlpha=.07+pulse*.48;ctx.fillStyle='#fffbe8';ctx.fillRect(0,0,vw,vh);const glow=ctx.createRadialGradient(vw/2,vh/2,10,vw/2,vh/2,Math.max(vw,vh)*.72);glow.addColorStop(0,flashColor+'cc');glow.addColorStop(.52,flashColor+'55');glow.addColorStop(1,flashColor+'00');ctx.globalAlpha=.22+surge*.25;ctx.fillStyle=glow;ctx.fillRect(0,0,vw,vh);ctx.globalAlpha=.8;ctx.strokeStyle=flashColor;ctx.shadowColor=flashColor;ctx.shadowBlur=24;ctx.lineWidth=3;for(let k=0;k<3;k++){const radius=36+((progress*210+k*44)%190),screenX=player.x-camX,screenY=player.y-camY;ctx.beginPath();ctx.ellipse(screenX,screenY-24,radius*.62,radius,0,0,Math.PI*2);ctx.stroke();}for(let k=0;k<10;k++){const a=tickClock*2.7+k*Math.PI/5,rad=48+((k*29+tickClock*90)%95),px=player.x-camX+Math.cos(a)*rad,py=player.y-camY-24+Math.sin(a)*rad;ctx.globalAlpha=.5+surge*.45;ctx.fillStyle=k%2?'#fff':flashColor;ctx.beginPath();ctx.arc(px,py,2+surge*2.5,0,Math.PI*2);ctx.fill();}ctx.restore();}
 }
 // Dọn số sát thương theo thời gian thực, độc lập tốc độ khung hình
 function updateDamageTexts(dt){tickClock+=dt;for(let i=damageTexts.length-1;i>=0;i--){const fx=damageTexts[i];fx.life-=dt;fx.y+=fx.vy*dt;if(fx.life<=0)damageTexts.splice(i,1)}for(let i=kiBlastEffects.length-1;i>=0;i--){const b=kiBlastEffects[i];if(b.delay>0)b.delay=Math.max(0,b.delay-dt);else b.life-=dt;if(b.life<=0)kiBlastEffects.splice(i,1)}}
