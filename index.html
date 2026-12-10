@@ -555,7 +555,7 @@ function drawRemotePlayers(){
   if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
   const animElapsed=p.fusionAnimStart?Date.now()-p.fusionAnimStart:Infinity,animDuration=p.fusionAnimDuration||2800,animating=!!p.fusion&&animElapsed>=0&&animElapsed<animDuration,animProgress=animating?animElapsed/animDuration:1;
   const transformElapsed=p.transformAnimStart?Date.now()-p.transformAnimStart:Infinity,transformDuration=p.transformAnimDuration||2400,transforming=transformElapsed>=0&&transformElapsed<transformDuration,transformProgress=transforming?transformElapsed/transformDuration:1;
-  const displayForm=transforming&&transformProgress<.82?(p.transformFromForm||0):(p.form||p.transformTargetForm||0);
+  const displayForm=transforming&&transformProgress<.82?(p.transformFromForm||0):(p.transformTargetForm||p.form||0);
   const normalSprite=p.planet==='earth'&&displayForm>0?(earthFormSprites[displayForm-1]||earthSprite):(p.planet==='earth'?earthSprite:p.planet==='namek'?namekSprite:p.planet==='xayda'?getVegetaFormSprite(displayForm):vegetaSprite);
   const fusedSprite=getFusionFormSprite(p.form,p.fusionMode),sprite=animating&&animProgress<.82?normalSprite:fusedSprite;
   if(!sprite.complete||!sprite.naturalWidth)continue;
