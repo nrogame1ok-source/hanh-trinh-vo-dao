@@ -414,8 +414,7 @@ const remotePlayers=new Map();
 function worldRoomName(){return 'nro-world-'+(selectedPlanet||'unselected')+'-'+activeMap;}
 function worldPlayerPayload(){return {userId:cloudUserId,name:String(hero.name||'Võ sinh').slice(0,24),x:Math.round(player.x),y:Math.round(player.y),map:activeMap,planet:selectedPlanet||'',form:activeTransformStage||0,fusion:fusionTime>0,fusionMode:fusionMode==='potara'?'potara':'regular',facing:facingX<0?-1:1};}
 function acceptWorldPlayer(p){
- if(!p||!p.userId||String(p.userId)===String(cloudUserId))return;
- if(String(p.planet||'')!==String(selectedPlanet||'')||Number(p.map)!==Number(activeMap))return;
+ if(!p||!p.userId||p.userId===cloudUserId||p.planet!==(selectedPlanet||'')||Number(p.map)!==activeMap)return;
  const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y))return;
  remotePlayers.set(String(p.userId),{userId:String(p.userId),name:String(p.name||'Võ sinh').slice(0,24),x,y,planet:String(p.planet||''),form:Math.max(0,Math.min(transformForms.length,Number(p.form)||0)),fusion:!!p.fusion,fusionMode:p.fusionMode==='potara'?'potara':'regular',facing:Number(p.facing)<0?-1:1});
 }
@@ -428,18 +427,16 @@ async function startWorldRealtime(){
  if(old){try{await old.unsubscribe();}catch(e){}}
  if(!cloudReady||!cloudUserId){worldStarting=false;return;}
  try{
-  // Private channel + scoped RLS policies: both signed-in accounts can join the same world room.
-  await window.nroSupabase.realtime.setAuth();
-  const channel=window.nroSupabase.channel(room,{config:{private:true,presence:{key:String(cloudUserId)},broadcast:{self:false,ack:true}}});
+  const channel=window.nroSupabase.channel(room,{config:{presence:{key:cloudUserId},broadcast:{self:false}}});
   channel.on('presence',{event:'sync'},()=>{
    if(worldChannel!==channel)return;
    remotePlayers.clear();
-   const state=channel.presenceState()||{};
-   Object.keys(state).forEach(key=>{const entries=state[key]||[];entries.forEach(entry=>acceptWorldPlayer(entry));});
+   const state=channel.presenceState();
+   Object.keys(state).forEach(key=>{const entries=state[key]||[];const latest=entries[entries.length-1];if(latest)acceptWorldPlayer(latest);});
    if(getWorldCombatHostId()===String(cloudUserId))broadcastMonsterSnapshot();
   });
   channel.on('broadcast',{event:'position'},({payload})=>{if(worldChannel===channel)acceptWorldPlayer(payload);});
-  channel.on('broadcast',{event:'monster_hit_request'},({payload})=>{if(worldChannel===channel&&getWorldCombatHostId()===String(cloudUserId))handleMonsterHitRequest(payload);});
+  channel.on('broadcast',{event:'monster_hit_request'},({payload})=>{if(worldChannel===channel&&getWorldCombatHostId()===cloudUserId)handleMonsterHitRequest(payload);});
   channel.on('broadcast',{event:'monster_hp'},({payload})=>{if(worldChannel===channel)applyMonsterNetworkState(payload);});
   channel.on('broadcast',{event:'monster_snapshot'},({payload})=>{if(worldChannel===channel)applyMonsterSnapshot(payload);});
   channel.on('broadcast',{event:'monster_reward'},({payload})=>{if(worldChannel!==channel||!payload||String(payload.attackerId||'')===String(cloudUserId||''))return;const lines=Array.isArray(payload.lines)?payload.lines.filter(line=>typeof line==='string').slice(0,4):[];if(lines.length)showRewardToast(['👑 '+String(payload.attackerName||'Người chơi')+' nhặt đồ Boss: '+lines.join(' · ')]);});
@@ -448,21 +445,14 @@ async function startWorldRealtime(){
    if(worldChannel!==channel)return;
    if(state==='SUBSCRIBED'){
     worldJoined=true;worldRetryAt=0;worldRetryDelay=1000;
-    try{
-     const tracked=await channel.track(worldPlayerPayload());
-     if(tracked!=='ok')throw new Error('Presence track: '+String(tracked));
-     const sent=await channel.send({type:'broadcast',event:'position',payload:worldPlayerPayload()});
-     if(sent!=='ok')throw new Error('Broadcast position: '+String(sent));
-     status.textContent='Đã kết nối online · '+(planetProfiles[selectedPlanet]?.name||'Hành tinh')+' · '+(mapZones[activeMap]?.short||('Map '+activeMap))+' · '+remotePlayers.size+' người khác';
-    }catch(e){worldJoined=false;if(worldChannel===channel){worldChannel=null;worldChannelKey='';}worldRetryAt=Date.now()+1000;status.textContent='Lỗi vào phòng online: '+String(e.message||e).slice(0,100)+' · đang thử kết nối lại';console.warn('World realtime track/send failed',e);}
+    try{await channel.track(worldPlayerPayload());status.textContent='Đã kết nối online · '+(planetProfiles[selectedPlanet]?.name||'Hành tinh')+' · '+(mapZones[activeMap]?.short||('Map '+activeMap));}catch(e){status.textContent='Online đã vào phòng nhưng chưa gửi được vị trí.';}
    }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
     worldJoined=false;worldChannel=null;worldChannelKey='';worldRetryAt=Date.now()+worldRetryDelay;worldRetryDelay=Math.min(worldRetryDelay*2,15000);
     const detail=err&&(err.message||err.code||err.name)?String(err.message||err.code||err.name):'';
     status.textContent='Mất kết nối online ('+state+')'+(detail?' · '+detail.slice(0,90):' · sẽ tự thử lại sau '+Math.round(worldRetryDelay/1000)+' giây')+'.';
-    console.warn('World realtime channel state',state,err||'');
    }
   });
- }catch(e){worldStarting=false;worldJoined=false;console.warn('World realtime init failed',e);status.textContent='Không khởi động được online: '+String(e.message||e).slice(0,100);}
+ }catch(e){worldStarting=false;worldJoined=false;console.warn('World realtime init failed',e);}
 }
 function updateWorldRealtime(dt){
  if(!cloudReady||!cloudUserId)return;
@@ -471,7 +461,7 @@ function updateWorldRealtime(dt){
  if(!worldChannel||!worldJoined)return;
  if(worldRealtimeClock>=.3){
   worldRealtimeClock=0;
-  worldChannel.send({type:'broadcast',event:'position',payload:worldPlayerPayload()}).then(result=>{if(result!=='ok')console.warn('World position broadcast status',result);}).catch(e=>console.warn('World position broadcast failed',e));
+  worldChannel.send({type:'broadcast',event:'position',payload:worldPlayerPayload()}).catch(()=>{});
  }
 }
 function drawRemotePlayers(){
