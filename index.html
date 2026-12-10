@@ -454,7 +454,7 @@ async function startWorldRealtime(){
      const sent=await channel.send({type:'broadcast',event:'position',payload:worldPlayerPayload()});
      if(sent!=='ok')throw new Error('Broadcast position: '+String(sent));
      status.textContent='Đã kết nối online · '+(planetProfiles[selectedPlanet]?.name||'Hành tinh')+' · '+(mapZones[activeMap]?.short||('Map '+activeMap))+' · '+remotePlayers.size+' người khác';
-    }catch(e){worldJoined=false;status.textContent='Lỗi vào phòng online: '+String(e.message||e).slice(0,100);console.warn('World realtime track/send failed',e);}
+    }catch(e){worldJoined=false;if(worldChannel===channel){worldChannel=null;worldChannelKey='';}worldRetryAt=Date.now()+1000;status.textContent='Lỗi vào phòng online: '+String(e.message||e).slice(0,100)+' · đang thử kết nối lại';console.warn('World realtime track/send failed',e);}
    }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
     worldJoined=false;worldChannel=null;worldChannelKey='';worldRetryAt=Date.now()+worldRetryDelay;worldRetryDelay=Math.min(worldRetryDelay*2,15000);
     const detail=err&&(err.message||err.code||err.name)?String(err.message||err.code||err.name):'';
