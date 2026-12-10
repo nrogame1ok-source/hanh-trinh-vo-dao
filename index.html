@@ -636,6 +636,39 @@ const mainMissions=[
  {chapter:20,title:'Trận chiến cuối với Ma Bư',npc:'bo',types:['majin_buu','kid_buu'],need:2,brief:'Đánh bại Ma Bư và Ma Bư thuần khiết để bảo vệ Trái Đất.',reward:5000}
 ];
 function positionMissionNpcs(){const start=(Math.min(20,Math.max(1,mainChapter))-1)*MAP_WIDTH;elder.x=start+340;scout.x=start+560;elder.y=world.h/2-165;scout.y=world.h/2-95;}
+const mapGuides=[
+ {name:'Bác tiều phu',emoji:'🪓',color:'#8b7048',message:'Làng Kakarot là nơi bắt đầu hành trình. Con đường lớn sẽ dẫn con đến những vùng đất mới.'},
+ {name:'Người dẫn đường',emoji:'🧭',color:'#a77b43',message:'Sa mạc có những dải cát lún và gió mạnh. Hãy để ý các bãi quái quanh ốc đảo.'},
+ {name:'Nhà thiên văn',emoji:'🔭',color:'#667b9c',message:'Sao Băng từng rơi xuống thung lũng này. Những hố va chạm vẫn còn phát sáng vào ban đêm.'},
+ {name:'Thợ thám hiểm',emoji:'⛏️',color:'#98724d',message:'Hang Bọ Cạp có nhiều ngách đá. Đừng chủ quan khi tiến sâu vào lòng hang.'},
+ {name:'Thợ mỏ',emoji:'⛏️',color:'#77818b',message:'Núi Đá có các vách đá dựng đứng và mạch khoáng cổ. Golem thường ẩn gần những khối đá lớn.'},
+ {name:'Kỹ sư đào ngũ',emoji:'🔧',color:'#8a6258',message:'Đây từng là bãi đáp của quân Pảy Pảy. Những mảnh tàu vỡ vẫn nằm rải rác quanh căn cứ.'},
+ {name:'Người gác nghĩa địa',emoji:'🕯️',color:'#71849b',message:'Sương mù ở thành phố ma dày nhất khi trời tối. Những linh hồn thường tụ tập gần bia đá.'},
+ {name:'Vệ binh pháo đài',emoji:'🛡️',color:'#8c6b9d',message:'Pháo đài Ma Vương được xây bằng đá đen. Các ngọn tháp là dấu mốc để định hướng.'},
+ {name:'Trọng tài',emoji:'🥋',color:'#b18b4f',message:'Đây là võ đài chính. Hãy chuẩn bị kỹ trước khi bước vào sàn đấu.'},
+ {name:'Lính liên lạc',emoji:'📯',color:'#9a927c',message:'Doanh trại Độc Nhãn có nhiều lều tiền tiêu. Trung Úy Trắng đang kiểm soát khu vực.'},
+ {name:'Trưởng làng Mori',emoji:'🟢',color:'#6f9b79',message:'Chào mừng đến Làng Mori. Người Namek luôn trân trọng hòa bình và sức mạnh bảo vệ quê hương.'},
+ {name:'Người chăm vườn',emoji:'🌱',color:'#80a77d',message:'Thung lũng này có những loài thực vật khổng lồ. Đừng làm hỏng các mầm cây phát sáng.'},
+ {name:'Thợ máy Ginyu',emoji:'🔩',color:'#8b79ad',message:'Căn cứ Ginyu có hệ thống tháp liên lạc. Đội đặc nhiệm luôn di chuyển theo đội hình.'},
+ {name:'Nhà quan sát',emoji:'👁️',color:'#a17ba5',message:'Hành tinh Frieza có kiến trúc lạnh lẽo. Cung điện phía xa là trung tâm quyền lực của hắn.'},
+ {name:'Ngư dân đảo Kame',emoji:'🎣',color:'#6f9e85',message:'Đảo Kame có biển nông và rặng dừa. Đây từng là nơi nhiều võ sĩ tìm đến nghỉ ngơi.'},
+ {name:'Người sống sót',emoji:'🏚️',color:'#8c9295',message:'Thành phố hoang đã bị bỏ lại. Các con phố đổ nát vẫn còn dấu vết của Android.'},
+ {name:'Nhà nghiên cứu',emoji:'🧪',color:'#91a35e',message:'Các kén sinh học xuất hiện quanh đảo. Không ai biết Cell đã tiến hóa đến mức nào.'},
+ {name:'Người tổ chức',emoji:'🏟️',color:'#b29b6a',message:'Cell Games được dựng lên để phô diễn sức mạnh. Khán đài đã sẵn sàng cho trận chiến.'},
+ {name:'Pháp sư lưu vong',emoji:'✨',color:'#a77a9e',message:'Ma thuật của Babidi làm vùng đất biến dạng. Hãy cẩn thận với những cánh cổng năng lượng.'},
+ {name:'Đệ tử Kaioshin',emoji:'🌟',color:'#79a6ba',message:'Đây là thánh địa linh thiêng. Chỉ người có ý chí vững vàng mới vượt qua thử thách cuối.'}
+];
+function getMapGuidePosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.78,y:world.h*(index%2?.76:.72)};}
+function drawMapGuide(index){
+ const p=getMapGuidePosition(index),g=mapGuides[index];
+ ctx.save();ctx.fillStyle='#10182788';ctx.beginPath();ctx.ellipse(p.x,p.y+13,19,7,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(p.x,p.y-13,9,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=g.color;ctx.fillRect(p.x-12,p.y-5,24,23);
+ ctx.fillStyle='#fff1bd';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(g.emoji+' '+g.name,p.x,p.y-37);
+ ctx.restore();
+}
+function talkToMapGuide(index){const g=mapGuides[index];showDialog(g.name,g.message+' Hãy tiếp tục khám phá khu vực nhé!',null);}
+
 let facingX=1,facingY=0,walkTime=0,playerAction='',actionTime=0,transformTime=0,tickClock=0,ssj2Form=false,xaydaDamageBuffTime=0,xaydaDamageBuffPct=0,transformFlashTime=0,pendingTransformStage=0;
 const transformForms=[
  {name:'Super Saiyan',short:'SSJ',startKi:60,drain:5,damage:1.5,color:'#ffd83d',sm:0,chapter:1},
@@ -802,7 +835,7 @@ document.getElementById('shopSlotFilter').addEventListener('change',renderShop);
 function openShop(){renderShop();shopPanel.classList.add('open');shopPanel.setAttribute('aria-hidden','false')}
 function closeShop(){shopPanel.classList.remove('open');shopPanel.setAttribute('aria-hidden','true')}
 document.getElementById('shopClose').addEventListener('click',closeShop);shopPanel.addEventListener('click',e=>{if(e.target===shopPanel)closeShop()});shopItems.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const stock=shopStock.find(x=>x[0]===b.dataset.buy),item=itemCatalog.find(x=>x.id===b.dataset.buy);if(!stock||!item)return;const price=stock[1];if(hero.coins<price||inventory.length>=24){renderShop();return;}hero.coins-=price;inventory.push({...getShopItem(item),stars:0,spl:[]});saveGame();renderShop();if(inventoryPanel.classList.contains('open'))renderInventory();status.textContent='Đã mua '+item.name+'!';});
-talkBtn.addEventListener('click',()=>{if(distance(player,shopkeeper)<105)openShop();else if(distance(player,scout)<105)talkToScout();else talkToElder()});
+talkBtn.addEventListener('click',()=>{const gp=getMapGuidePosition(activeMap);const targets=[{d:distance(player,shopkeeper),run:openShop},{d:distance(player,scout),run:talkToScout},{d:distance(player,elder),run:talkToElder},{d:distance(player,gp),run:()=>talkToMapGuide(activeMap)}].sort((a,b)=>a.d-b.d);if(targets[0]&&targets[0].d<115)targets[0].run()});
 function defeatMonster(m){
   m.alive=false;m.respawn=(m.worldBoss||m.isStoryBoss)?180:(m.isSuper?90:m.isElite?30:8);const d=monsterTypes[m.type];if(disciple||discipleSupport)grantDiscipleExp(d.exp);const expGain=Math.round(d.exp*(1+equipmentPotential/100));const goldGain=Math.round(((m.worldBoss||m.isStoryBoss)?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5)))*(1+equipmentGold/100));gainExp(d.exp);hero.coins+=goldGain;const rewardLines=['💪 +'+expGain+' SM','🪙 +'+goldGain+' vàng'];if(selectedPlanet==='xayda'){const unlockStage=m.worldBoss?5:(['serpent','dark','phoenix','frieza','perfect_cell','kid_buu'].includes(m.type)?4:['dodoria','zarbon','ginyu','dabura','majin_buu'].includes(m.type)?3:m.type==='boss'?3:0);if(unlockStage&&!transformUnlocked(unlockStage)){hero.transformUnlocks=[...new Set([...(Array.isArray(hero.transformUnlocks)?hero.transformUnlocks:[]),unlockStage])];rewardLines.push('⚡ Mở khóa '+transformForms[unlockStage-1].name);saveGame();}}if(!m.worldBoss)rewardLines.push(...giveLoot(m));
  if(m.worldBoss){worldBossDefeated=true;}
@@ -960,7 +993,7 @@ function update(dt){
  }else if(activeMap===mapZones.length-1&&player.x>=exitX&&Math.abs(player.y-exitY)<105){
   player.x=exitX-8;status.textContent='🏆 Bạn đã đến khu vực cuối cùng!';
  }
- const nearElder=distance(player,elder)<105,nearScout=distance(player,scout)<105,nearShop=distance(player,shopkeeper)<105;talkBtn.style.display=(nearElder||nearScout||nearShop)?'block':'none';talkBtn.textContent=nearShop?'🛒 CỬA HÀNG': 'NÓI CHUYỆN';
+ const guidePos=getMapGuidePosition(activeMap),nearElder=distance(player,elder)<105,nearScout=distance(player,scout)<105,nearShop=distance(player,shopkeeper)<105,nearGuide=distance(player,guidePos)<105;const talkTargets=[{d:distance(player,shopkeeper),label:'🛒 CỬA HÀNG'},{d:distance(player,scout),label:'NÓI CHUYỆN'},{d:distance(player,elder),label:'NÓI CHUYỆN'},{d:distance(player,guidePos),label:'📜 HỎI THĂM'}].sort((a,b)=>a.d-b.d);talkBtn.style.display=(nearElder||nearScout||nearShop||nearGuide)?'block':'none';talkBtn.textContent=talkTargets[0]?.label||'NÓI CHUYỆN';
  if(n>.08){facingX=x/(Math.hypot(x,y)||1);facingY=y/(Math.hypot(x,y)||1);walkTime+=dt*11;}else walkTime=0;
  if(actionTime>0)actionTime=Math.max(0,actionTime-dt);else playerAction='';
  if(transformFlashTime>0){transformFlashTime=Math.max(0,transformFlashTime-dt);if(transformFlashTime===0&&pendingTransformStage>0){activeTransformStage=pendingTransformStage;pendingTransformStage=0;ssj2Form=true;updateTransformSkillLabel();saveGame();updateHud();const form=transformForms[activeTransformStage-1];status.textContent='⚡ '+form.name+'! Hao '+form.drain+' KI/giây. Hết KI tự về dạng thường.';}}
@@ -1205,6 +1238,73 @@ function drawMapLandmarks(zoneIndex,sx){
   }
  }
  // Bụi cỏ nhỏ làm mềm các mảng nền phẳng.
+ // Công trình và địa hình nhận diện riêng cho từng map; chỉ là trang trí, không đổi va chạm hay tọa độ gameplay.
+ const landmarkX=sx+MAP_WIDTH*.52;
+ ctx.save();
+ switch(zoneIndex){
+  case 0: { // Làng Kakarot: nhà mái ngói
+   for(let i=0;i<4;i++){const x=sx+MAP_WIDTH*(.22+i*.17),y=mid+(i%2?145:-135);ctx.fillStyle='#76533b';ctx.fillRect(x-42,y-20,84,54);ctx.fillStyle='#b86d4d';ctx.beginPath();ctx.moveTo(x-52,y-20);ctx.lineTo(x,y-58);ctx.lineTo(x+52,y-20);ctx.closePath();ctx.fill();ctx.fillStyle='#e4c58a';ctx.fillRect(x-9,y+2,18,32);}
+   break; }
+  case 1: { // Sa mạc: gò cát uốn lượn
+   for(let i=0;i<5;i++){const x=sx+MAP_WIDTH*(.12+i*.19),y=mid+(i%2?210:-190);ctx.fillStyle='#f0d18a55';ctx.beginPath();ctx.ellipse(x,y,190,52,-.12,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffe6ad77';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y-8,150,.12,Math.PI-.12);ctx.stroke();}
+   break; }
+  case 2: { // Thung lũng Sao Băng: hố thiên thạch
+   for(let i=0;i<3;i++){const x=sx+MAP_WIDTH*(.27+i*.24),y=mid+(i-1)*115;ctx.fillStyle='#252b2c88';ctx.beginPath();ctx.ellipse(x,y,95,55,.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b8a16d';ctx.lineWidth=8;ctx.stroke();ctx.fillStyle='#e7d08a99';ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.fill();}
+   break; }
+  case 3: { // Hang Bọ Cạp: miệng hang
+   ctx.fillStyle='#241d18aa';ctx.beginPath();ctx.ellipse(landmarkX,mid,210,125,0,Math.PI,Math.PI*2);ctx.lineTo(landmarkX+210,mid+18);ctx.lineTo(landmarkX-210,mid+18);ctx.closePath();ctx.fill();ctx.strokeStyle='#d0a16a';ctx.lineWidth=18;ctx.beginPath();ctx.arc(landmarkX,mid,185,Math.PI,Math.PI*2);ctx.stroke();
+   break; }
+  case 4: { // Núi Đá: đỉnh núi nhọn
+   for(let i=0;i<6;i++){const x=sx+MAP_WIDTH*(.08+i*.17),h=180+(i%3)*75,y=world.h-90;ctx.fillStyle='#414a50';ctx.beginPath();ctx.moveTo(x-115,y);ctx.lineTo(x,y-h);ctx.lineTo(x+125,y);ctx.closePath();ctx.fill();ctx.fillStyle='#c3c9c5';ctx.beginPath();ctx.moveTo(x-22,y-h+35);ctx.lineTo(x,y-h);ctx.lineTo(x+28,y-h+42);ctx.closePath();ctx.fill();}
+   break; }
+  case 5: { // Căn cứ Pảy Pảy: xác tàu
+   ctx.save();ctx.translate(landmarkX,mid);ctx.rotate(-.12);ctx.fillStyle='#4a3432';ctx.fillRect(-180,-48,360,96);ctx.fillStyle='#c47d63';ctx.fillRect(-130,-72,115,145);ctx.fillRect(35,-92,72,184);ctx.fillStyle='#1a2732';ctx.fillRect(-95,-35,40,34);ctx.fillRect(48,-48,45,42);ctx.strokeStyle='#d7a17b';ctx.lineWidth=8;ctx.strokeRect(-180,-48,360,96);ctx.restore();
+   break; }
+  case 6: { // Thành phố ma: bia đá và đèn lồng
+   for(let i=0;i<7;i++){const x=sx+MAP_WIDTH*(.12+i*.12),y=mid+(i%2?155:-155);ctx.fillStyle='#354252';ctx.fillRect(x-17,y-55,34,90);ctx.fillStyle='#9ab7c7';ctx.fillRect(x-24,y-62,48,10);ctx.fillStyle='#9eeaff';ctx.shadowColor='#9eeaff';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(x,y-73,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
+   break; }
+  case 7: { // Pháo đài: tháp thành
+   for(let i=0;i<5;i++){const x=sx+MAP_WIDTH*(.16+i*.17),y=mid+(i%2?145:-145);ctx.fillStyle='#352d43';ctx.fillRect(x-30,y-100,60,150);ctx.fillStyle='#b99bd2';ctx.beginPath();ctx.moveTo(x-42,y-100);ctx.lineTo(x,y-155);ctx.lineTo(x+42,y-100);ctx.closePath();ctx.fill();}
+   break; }
+  case 8: { // Võ đài: sàn đấu
+   ctx.fillStyle='#a68b5b';ctx.beginPath();ctx.ellipse(landmarkX,mid,230,130,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8c18b';ctx.beginPath();ctx.ellipse(landmarkX,mid,190,96,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#765d3d';ctx.lineWidth=8;ctx.stroke();ctx.strokeStyle='#fff0bd';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(landmarkX-170,mid);ctx.lineTo(landmarkX+170,mid);ctx.moveTo(landmarkX,mid-80);ctx.lineTo(landmarkX,mid+80);ctx.stroke();
+   break; }
+  case 9: { // Doanh trại: hàng lều
+   for(let i=0;i<6;i++){const x=sx+MAP_WIDTH*(.13+i*.13),y=mid+(i%2?150:-150);ctx.fillStyle='#6d6250';ctx.beginPath();ctx.moveTo(x-48,y+38);ctx.lineTo(x,y-40);ctx.lineTo(x+48,y+38);ctx.closePath();ctx.fill();ctx.fillStyle='#c2b9a5';ctx.fillRect(x-5,y+2,10,36);}
+   break; }
+  case 10: { // Làng Mori: nhà nấm Namek
+   for(let i=0;i<4;i++){const x=sx+MAP_WIDTH*(.2+i*.18),y=mid+(i%2?140:-140);ctx.fillStyle='#8bb58c';ctx.fillRect(x-28,y-8,56,48);ctx.fillStyle='#d5a0c5';ctx.beginPath();ctx.ellipse(x,y-15,60,30,0,Math.PI,Math.PI*2);ctx.fill();}
+   break; }
+  case 11: { // Thung lũng: nấm khổng lồ
+   for(let i=0;i<5;i++){const x=sx+MAP_WIDTH*(.16+i*.16),y=mid+(i%2?160:-160),h=75+(i%3)*25;ctx.fillStyle='#d1d0a0';ctx.fillRect(x-9,y-h,18,h+35);ctx.fillStyle='#a3c58c';ctx.beginPath();ctx.ellipse(x,y-h,58,25,0,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#f1d9a1';ctx.beginPath();ctx.arc(x-18,y-h-7,5,0,Math.PI*2);ctx.arc(x+18,y-h-7,5,0,Math.PI*2);ctx.fill();}
+   break; }
+  case 12: { // Căn cứ Ginyu: tháp công nghệ
+   for(let i=0;i<4;i++){const x=sx+MAP_WIDTH*(.2+i*.2),y=mid+(i%2?145:-145);ctx.fillStyle='#343047';ctx.fillRect(x-38,y-95,76,150);ctx.strokeStyle='#c5a6e6';ctx.lineWidth=5;ctx.strokeRect(x-28,y-82,56,120);ctx.fillStyle='#c5a6e6';ctx.fillRect(x-7,y-135,14,38);}
+   break; }
+  case 13: { // Frieza: cung điện bậc thang
+   ctx.fillStyle='#393047';ctx.fillRect(landmarkX-190,mid-35,380,105);ctx.fillStyle='#755a82';ctx.fillRect(landmarkX-135,mid-105,270,75);ctx.fillStyle='#d5a2d5';ctx.fillRect(landmarkX-72,mid-170,144,70);ctx.fillStyle='#201c2a';ctx.fillRect(landmarkX-24,mid-10,48,80);
+   break; }
+  case 14: { // Đảo Kame: cây dừa
+   for(let i=0;i<6;i++){const x=sx+MAP_WIDTH*(.12+i*.14),y=mid+(i%2?160:-160);ctx.strokeStyle='#72543a';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(x,y+65);ctx.quadraticCurveTo(x-12,y,x,y-55);ctx.stroke();ctx.strokeStyle='#80bf8b';ctx.lineWidth=9;for(let a=0;a<5;a++){ctx.beginPath();ctx.moveTo(x,y-55);ctx.quadraticCurveTo(x+Math.cos(a*1.25)*55,y-95+Math.sin(a*1.25)*35,x+Math.cos(a*1.25)*95,y-65+Math.sin(a*1.25)*45);ctx.stroke();}}
+   break; }
+  case 15: { // Thành phố hoang: nhà cao tầng đổ nát
+   for(let i=0;i<7;i++){const x=sx+MAP_WIDTH*(.1+i*.12),y=world.h-70,h=110+(i%4)*38;ctx.fillStyle='#444b50';ctx.fillRect(x-27,y-h,54,h);ctx.fillStyle='#c5c9c7';for(let w=0;w<3;w++)ctx.fillRect(x-18+w*15,y-h+18,7,12);ctx.fillStyle='#252d35';ctx.fillRect(x-35,y-12,70,12);}
+   break; }
+  case 16: { // Đảo Xé: kén sinh học
+   for(let i=0;i<5;i++){const x=sx+MAP_WIDTH*(.15+i*.15),y=mid+(i%2?150:-150);ctx.fillStyle='#465638';ctx.beginPath();ctx.ellipse(x,y,32,65,.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d6e58a';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,22,54,.25,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#c6d477';ctx.beginPath();ctx.arc(x,y-20,6,0,Math.PI*2);ctx.fill();}
+   break; }
+  case 17: { // Cell Games: khán đài
+   for(let side=0;side<2;side++){const x=landmarkX+(side?260:-260);ctx.fillStyle='#514d42';ctx.beginPath();ctx.moveTo(x-95,mid+115);ctx.lineTo(x-55,mid-105);ctx.lineTo(x+55,mid-105);ctx.lineTo(x+95,mid+115);ctx.closePath();ctx.fill();ctx.strokeStyle='#e4d49a';ctx.lineWidth=5;for(let j=0;j<5;j++){ctx.beginPath();ctx.moveTo(x-65+j*8,mid-70+j*35);ctx.lineTo(x+65-j*8,mid-70+j*35);ctx.stroke();}}
+   break; }
+  case 18: { // Thế giới Ma Bư: cổng ma thuật
+   for(let i=0;i<3;i++){const x=sx+MAP_WIDTH*(.28+i*.22),y=mid+(i-1)*45;ctx.strokeStyle=i===1?'#f1a0d5':'#a77a9e';ctx.lineWidth=12;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=22;ctx.beginPath();ctx.ellipse(x,y,62,105,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#25192d88';ctx.beginPath();ctx.ellipse(x,y,48,88,0,0,Math.PI*2);ctx.fill();}
+   break; }
+  case 19: { // Thánh địa Kaioshin: cây thiêng và bệ đá
+   ctx.fillStyle='#7d9eaa';ctx.fillRect(landmarkX-150,mid+20,300,18);ctx.fillRect(landmarkX-105,mid-15,210,35);ctx.fillStyle='#a5d8e8';ctx.beginPath();ctx.arc(landmarkX,mid-95,42,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d8f4ff';ctx.lineWidth=8;ctx.beginPath();ctx.arc(landmarkX,mid-95,62,0,Math.PI*2);ctx.stroke();for(let i=0;i<4;i++){const x=landmarkX-230+i*150;ctx.fillStyle='#507b82';ctx.fillRect(x-10,mid-15,20,120);ctx.beginPath();ctx.arc(x,mid-20,48,Math.PI,Math.PI*2);ctx.fill();}
+   break; }
+ }
+ ctx.restore();
+
  ctx.strokeStyle=zone.accent+'99';ctx.lineWidth=2;
  for(let i=0;i<34;i++){
   const x=sx+80+((i*71+zoneIndex*43)%(MAP_WIDTH-160)),y=100+((i*137+zoneIndex*89)%(world.h-200));
@@ -1242,6 +1342,7 @@ function draw(){
  if(shopkeeper.x>=mapStart&&shopkeeper.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(shopkeeper.x,shopkeeper.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(shopkeeper.x,shopkeeper.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8b633f';ctx.fillRect(shopkeeper.x-11,shopkeeper.y-4,22,22);ctx.fillStyle='#ffe08a';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('🛒 '+shopkeeper.name,shopkeeper.x,shopkeeper.y-34);ctx.textAlign='left';}
  // NPC Đội trưởng tuần tra
  if(scout.x>=mapStart&&scout.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(scout.x,scout.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(scout.x,scout.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#547c9f';ctx.fillRect(scout.x-11,scout.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText((mainChapter<=20&&mainMissions[mainChapter-1].npc==='bo'?'❗ ':'')+scout.name,scout.x,scout.y-34);ctx.textAlign='left';}
+ drawMapGuide(activeMap);
  // Monsters: vòng mờ biểu thị ranh giới bãi quái
  for(const m of monsters){if(Math.floor(m.homeX/MAP_WIDTH)!==activeMap||!m.alive)continue;const d=monsterTypes[m.type];ctx.fillStyle='#10182066';ctx.beginPath();ctx.ellipse(m.x,m.y+12,m.worldBoss?25:17,5,0,0,Math.PI*2);ctx.fill();
  if(m.hit>0){ctx.save();ctx.globalAlpha=Math.min(1,m.hit/.18);ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(m.x,m.y-5,m.worldBoss?24:18,0,Math.PI*2);ctx.fill();ctx.restore();}drawMonsterSprite(m,d);if(m.isStoryBoss){ctx.font='bold 10px system-ui';ctx.fillStyle='#ff9c8d';ctx.fillText('BOSS CỐT TRUYỆN',m.x,m.y-34);}else if(m.isSuper||m.isElite){ctx.font='bold 10px system-ui';ctx.fillStyle=m.isSuper?'#ff8cf1':'#ffe08a';ctx.fillText(m.isSuper?'SIÊU QUÁI':'TINH ANH',m.x,m.y-29);}ctx.textAlign='left';const bossBar=!!(m.worldBoss||m.isStoryBoss);drawBar(m.x-(bossBar?34:(m.isSuper||m.isElite?23:18)),m.y-(bossBar?34:(m.isSuper||m.isElite?24:17)),bossBar?68:(m.isSuper||m.isElite?46:36),bossBar?7:(m.isSuper||m.isElite?6:5),m.hp/m.maxHp,bossBar?'#ff514d':(m.isSuper?'#d94bce':(m.isElite?'#f2b84b':'#e65b55')));}
