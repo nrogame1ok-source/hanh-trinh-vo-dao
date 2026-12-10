@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
+<defs>
+ <linearGradient id="skinE" x2="0" y2="1"><stop stop-color="#ffe0bd"/><stop offset="1" stop-color="#e99a70"/></linearGradient>
+ <linearGradient id="giE" x2="0" y2="1"><stop stop-color="#ffad35"/><stop offset="1" stop-color="#e85a12"/></linearGradient>
+ <linearGradient id="blueE" x2="0" y2="1"><stop stop-color="#2878d7"/><stop offset="1" stop-color="#123b91"/></linearGradient>
+ <linearGradient id="formHair" x2="0" y2="1"><stop stop-color="#fffbd0"/><stop offset=".42" stop-color="#fff36a"/><stop offset="1" stop-color="#d87908"/></linearGradient>
+</defs>
+<!-- silhouette and legs -->
+<path d="M43 98 39 132 29 145Q24 151 31 154H58Q64 151 58 143L61 111 67 111 70 143Q64 151 71 154H98Q105 151 99 145L88 132 84 98Z" fill="#171b2b" stroke="#090d18" stroke-width="3" stroke-linejoin="round"/>
+<path d="m44 105-4 31 15 8 6-34m13 0 5 34 15-8-5-31" fill="url(#giE)"/>
+<path d="M28 143 58 140 63 153H29Q23 151 28 143ZM70 140 99 143 105 152Q104 155 97 155H68Z" fill="url(#blueE)" stroke="#111827" stroke-width="3"/>
+<path d="m30 149 29-2m12 0 30 2" stroke="#f6d45c" stroke-width="3"/>
+<!-- gi body -->
+<path d="M43 57Q63 49 84 57L94 105Q78 116 63 113 45 116 33 105Z" fill="url(#giE)" stroke="#171b2b" stroke-width="3" stroke-linejoin="round"/>
+<path d="m45 58 18 24 18-24 9 5-19 36-9 5-26-41Z" fill="#ffbf52" stroke="#20243a" stroke-width="2"/>
+<path d="m59 82 9 11-7 17-10-15Z" fill="url(#blueE)" stroke="#111827" stroke-width="2"/>
+<path d="M38 94Q62 99 90 93L88 102Q62 108 39 102Z" fill="url(#blueE)"/>
+<path d="M63 96 78 105 67 119 54 105Z" fill="#1b55a5" stroke="#111827" stroke-width="2"/>
+<!-- arms -->
+<path d="M38 65Q25 68 25 87L28 107 39 113 46 105 40 84 49 76ZM87 65Q100 68 102 87L99 107 88 113 81 105 88 84 79 76Z" fill="url(#giE)" stroke="#171b2b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M29 103Q20 107 24 119L32 126Q42 124 44 115L38 105ZM90 105Q100 103 105 115L98 126Q88 126 84 116L89 106Z" fill="url(#skinE)" stroke="#30202a" stroke-width="3"/>
+<path d="m26 110 15-2 2 7-15 3m62-10 15 2-2 8-15-3" fill="url(#blueE)"/>
+<!-- neck and face -->
+<path d="M52 48h25l-1 17Q64 73 51 63Z" fill="url(#skinE)" stroke="#38232a" stroke-width="2"/>
+<path d="M43 22Q55 11 78 20 92 30 85 52 79 68 63 68 46 66 39 50 35 34 43 22Z" fill="url(#skinE)" stroke="#111521" stroke-width="3"/>
+<path d="M41 39Q31 32 32 47L42 55M84 39Q95 33 94 47L84 55" fill="#efb087" stroke="#17131d" stroke-width="2"/>
+<!-- dramatic spiky hair -->
+<path d="M40 43 16 28 34 30 19 5 46 21 43 0 60 18 72 0 80 20 104 5 90 29 116 23 93 43 83 51 77 33 68 47 59 29 51 46 44 36Z" fill="url(#formHair)" stroke="#9c4a00" stroke-width="3" stroke-linejoin="round"/><path d="m27 12 18 20m6-14 10 21M72 5l7 29m19-19-11 29" stroke="#fffbd0" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+<path d="m29 17 15 14m5-9 10 18M71 8l5 25m17-16-9 26" stroke="#3a4254" stroke-width="3" fill="none" stroke-linecap="round"/>
+<!-- face -->
+<path d="m42 41 15-3-3 5-12 2m21-5 16 2-3 4-12-1" fill="#17131d"/>
+<path d="M44 46q7-5 13 0l-2 5H45Zm21 0q7-5 13 0l-2 5H66Z" fill="#fff"/>
+<circle cx="52" cy="48" r="2.5" fill="#10131c"/><circle cx="72" cy="48" r="2.5" fill="#10131c"/>
+<path d="m62 48-3 8 5 1m-11 6q10 4 19-1" stroke="#98543e" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M15 57 27 63 19 78 34 86M112 54 100 64 109 79 94 89M20 116 32 109 28 98M107 116 96 108 101 96" fill="none" stroke="#fff7a8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
