@@ -25,7 +25,7 @@
 <path d="M43 22Q55 11 78 20 92 30 85 52 79 68 63 68 46 66 39 50 35 34 43 22Z" fill="url(#skinE)" stroke="#111521" stroke-width="3"/>
 <path d="M41 39Q31 32 32 47L42 55M84 39Q95 33 94 47L84 55" fill="#efb087" stroke="#17131d" stroke-width="2"/>
 <!-- dramatic spiky hair -->
-<path d="M40 43 18 29 34 30 21 9 46 22 43 1 60 18 72 0 79 21 101 8 89 30 112 25 92 43 83 50 77 34 68 46 59 31 51 46 44 37Z" fill="url(#formHair)" stroke="#a75b08" stroke-width="3" stroke-linejoin="round"/><path d="m28 15 16 16m5-10 11 19M72 7l6 27m18-17-10 27" stroke="#fff6ad" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M40 43 18 29 34 30 21 9 46 22 43 1 60 18 72 0 79 21 101 8 89 30 112 25 92 43 83 50 77 34 68 46 59 31 51 46 44 37Z" fill="url(#formHair)" stroke="#d99a12" stroke-width="2" stroke-linejoin="round"/><path d="m28 15 16 16m5-10 11 19M72 7l6 27m18-17-10 27" stroke="#fff6ad" stroke-width="3" fill="none" stroke-linecap="round"/>
 <path d="m29 17 15 14m5-9 10 18M71 8l5 25m17-16-9 26" stroke="#3a4254" stroke-width="3" fill="none" stroke-linecap="round"/>
 <!-- face -->
 <path d="m42 41 15-3-3 5-12 2m21-5 16 2-3 4-12-1" fill="#17131d"/>
