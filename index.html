@@ -612,7 +612,7 @@ const mainMissions=[
  {chapter:20,title:'Trận chiến cuối với Ma Bư',npc:'bo',types:['majin_buu','kid_buu'],need:2,brief:'Đánh bại Ma Bư và Ma Bư thuần khiết để bảo vệ Trái Đất.',reward:5000}
 ];
 function positionMissionNpcs(){const start=(Math.min(20,Math.max(1,mainChapter))-1)*MAP_WIDTH;elder.x=start+250;scout.x=start+430;elder.y=world.h/2-125;scout.y=world.h/2-70;}
-let facingX=1,facingY=0,walkTime=0,playerAction='',actionTime=0,transformTime=0,tickClock=0,ssj2Form=false,xaydaDamageBuffTime=0,xaydaDamageBuffPct=0,transformFlashTime=0,pendingTransformStage=0,transformScreamPlayed=false;
+let facingX=1,facingY=0,walkTime=0,playerAction='',actionTime=0,transformTime=0,tickClock=0,ssj2Form=false,xaydaDamageBuffTime=0,xaydaDamageBuffPct=0,transformFlashTime=0,pendingTransformStage=0;
 const transformForms=[
  {name:'Super Saiyan',short:'SSJ',startKi:60,drain:5,damage:1.5,color:'#ffd83d',sm:0,chapter:1},
  {name:'Super Saiyan 2',short:'SSJ2',startKi:90,drain:8,damage:2.2,color:'#fff06a',sm:0,chapter:1},
@@ -819,7 +819,7 @@ punchButton.addEventListener('click',attack);
 skillButtons[0].addEventListener('click',kiBlast);
 skillButtons[1].addEventListener('click',()=>{if(skillCooldowns[1]>0)return;if(selectedPlanet==='xayda'){const lv=xaydaSkillLevel(1);if(hero.ki<20){status.textContent='Không đủ KI!';return}hero.ki-=20;const target=findSkillTarget(250);if(target){facingX=(target.x-player.x)/(distance(player,target)||1);facingY=(target.y-player.y)/(distance(player,target)||1);hitMonster(target,Math.round((18+equipmentDamage)*(2.2+.1*(lv-1))))}skillCooldowns[1]=2-.2*(lv-1);playAction('ki',.55);updateHud();status.textContent='Đạn Ki Atomic · Cấp '+lv;return}if(hero.ki>=15&&hero.hp<hero.maxHp){hero.ki-=15;hero.hp=Math.min(hero.maxHp,hero.hp+35);skillCooldowns[1]=8;playAction('heal',.65);updateHud();status.textContent='Tái tạo: hồi 35 HP'}else status.textContent='Không đủ KI hoặc HP đã đầy'});
 skillButtons[2].addEventListener('click',()=>{if(skillCooldowns[2]>0)return;if(selectedPlanet==='xayda'){const lv=xaydaSkillLevel(2);xaydaRegenTime=8;xaydaRegenTick=0;xaydaRegenStartKi=hero.ki;xaydaDamageBuffPct=0;xaydaDamageBuffTime=0;xaydaHpBuffPct=0;xaydaHpBuffTime=0;skillCooldowns[2]=30;playAction('regen',8);input.x=0;input.y=0;updateHud();status.textContent='Đang gồng tái tạo! Đứng yên trong 8 giây · Hồi '+(5*lv)+'% HP/KI mỗi giây.';return}if(hero.ki>=20){hero.ki-=20;skillCooldowns[2]=20;transformTime=8;playAction('transform',.8);updateHud();status.textContent='Biến hình! Sức mạnh tăng trong 8 giây'}else status.textContent='Không đủ KI'});
-skillButtons[3].addEventListener('click',()=>{if(selectedPlanet==='xayda'){if(activeTransformStage>0){activeTransformStage=0;ssj2Form=false;updateTransformSkillLabel();status.textContent='Đã trở về dạng thường.';saveGame();updateHud();return;}const stage=selectedTransformStage;if(!transformUnlocked(stage)){status.textContent='Cấp biến hình này chưa được mở khóa.';return;}const f=transformForms[stage-1];const transformCost=Math.ceil(hero.maxKi*.5);if(hero.ki<transformCost){status.textContent='Không đủ KI! Cần ít nhất '+transformCost+' KI (50% KI tối đa) để biến hình.';return;}hero.ki-=transformCost;transformTime=0;pendingTransformStage=stage;transformFlashTime=2.4;transformScreamPlayed=false;playAction('transform',2.4);try{if('speechSynthesis' in window){window.speechSynthesis.cancel();const yell=new SpeechSynthesisUtterance('Aaaaaaaaah!');yell.lang='vi-VN';yell.rate=.72;yell.pitch=.72;yell.volume=.95;window.speechSynthesis.speak(yell);transformScreamPlayed=true;}}catch(e){}updateHud();status.textContent='⚡ '+f.name+' · ĐANG GỒNG SỨC MẠNH!';return;}if(skillCooldowns[3]>0)return;if(hero.ki>=30){hero.ki-=30;skillCooldowns[3]=12;playAction('ultimate',.8);for(const m of monsters)if(m.alive&&distance(player,m)<125)hitMonster(m,Math.round((65+equipmentDamage)*(transformTime>0?1.5:1)));updateHud();status.textContent='Tuyệt kỹ bùng nổ!'}else status.textContent='Không đủ KI'});
+skillButtons[3].addEventListener('click',()=>{if(selectedPlanet==='xayda'){if(activeTransformStage>0){activeTransformStage=0;ssj2Form=false;updateTransformSkillLabel();status.textContent='Đã trở về dạng thường.';saveGame();updateHud();return;}const stage=selectedTransformStage;if(!transformUnlocked(stage)){status.textContent='Cấp biến hình này chưa được mở khóa.';return;}const f=transformForms[stage-1];const transformCost=Math.ceil(hero.maxKi*.5);if(hero.ki<transformCost){status.textContent='Không đủ KI! Cần ít nhất '+transformCost+' KI (50% KI tối đa) để biến hình.';return;}hero.ki-=transformCost;transformTime=0;pendingTransformStage=stage;transformFlashTime=2.4;playAction('transform',2.4);updateHud();status.textContent='⚡ '+f.name+' · ĐANG GỒNG SỨC MẠNH!';return;}if(skillCooldowns[3]>0)return;if(hero.ki>=30){hero.ki-=30;skillCooldowns[3]=12;playAction('ultimate',.8);for(const m of monsters)if(m.alive&&distance(player,m)<125)hitMonster(m,Math.round((65+equipmentDamage)*(transformTime>0?1.5:1)));updateHud();status.textContent='Tuyệt kỹ bùng nổ!'}else status.textContent='Không đủ KI'});
 
 function teleportDisciplesToMaster(){if(disciple){disciple.x=player.x-38;disciple.y=player.y+20;}if(discipleSupport){discipleSupport.x=player.x+38;discipleSupport.y=player.y+24;}}
 function update(dt){
@@ -934,7 +934,7 @@ function update(dt){
  const nearElder=distance(player,elder)<105,nearScout=distance(player,scout)<105,nearShop=distance(player,shopkeeper)<105;talkBtn.style.display=(nearElder||nearScout||nearShop)?'block':'none';talkBtn.textContent=nearShop?'🛒 CỬA HÀNG': 'NÓI CHUYỆN';
  if(n>.08){facingX=x/(Math.hypot(x,y)||1);facingY=y/(Math.hypot(x,y)||1);walkTime+=dt*11;}else walkTime=0;
  if(actionTime>0)actionTime=Math.max(0,actionTime-dt);else playerAction='';
- if(transformFlashTime>0){transformFlashTime=Math.max(0,transformFlashTime-dt);if(transformFlashTime===0&&pendingTransformStage>0){activeTransformStage=pendingTransformStage;pendingTransformStage=0;transformScreamPlayed=false;ssj2Form=true;updateTransformSkillLabel();saveGame();updateHud();const form=transformForms[activeTransformStage-1];status.textContent='⚡ '+form.name+'! Hao '+form.drain+' KI/giây. Hết KI tự về dạng thường.';}}
+ if(transformFlashTime>0){transformFlashTime=Math.max(0,transformFlashTime-dt);if(transformFlashTime===0&&pendingTransformStage>0){activeTransformStage=pendingTransformStage;pendingTransformStage=0;ssj2Form=true;updateTransformSkillLabel();saveGame();updateHud();const form=transformForms[activeTransformStage-1];status.textContent='⚡ '+form.name+'! Hao '+form.drain+' KI/giây. Hết KI tự về dạng thường.';}}
  if(transformTime>0)transformTime=Math.max(0,transformTime-dt);if(xaydaRegenTime>0){const elapsed=Math.min(dt,xaydaRegenTime),regenPct=.05*xaydaSkillLevel(2)*elapsed;hero.hp=Math.min(hero.maxHp,hero.hp+hero.maxHp*regenPct);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*regenPct);xaydaRegenTime=Math.max(0,xaydaRegenTime-elapsed);if(hero.hp>=hero.maxHp-0.01&&hero.ki>=hero.maxKi-0.01)finishXaydaRegen(false,true);else if(xaydaRegenTime===0)finishXaydaRegen(false);}if(xaydaDamageBuffTime>0){xaydaDamageBuffTime=Math.max(0,xaydaDamageBuffTime-dt);if(xaydaDamageBuffTime===0)xaydaDamageBuffPct=0;}if(xaydaHpBuffTime>0){xaydaHpBuffTime=Math.max(0,xaydaHpBuffTime-dt);if(xaydaHpBuffTime===0){xaydaHpBuffPct=0;refreshEquipmentStats();updateHud();}}updateEffectPanel();
  punchCooldown=Math.max(0,punchCooldown-dt);for(let i=0;i<skillCooldowns.length;i++)skillCooldowns[i]=Math.max(0,skillCooldowns[i]-dt);
  skillButtons.forEach((b,i)=>{const left=skillCooldowns[i];b.classList.toggle('cooling',left>0);b.querySelector('.cooldown-mask').textContent=left>0?left.toFixed(1):'';});
@@ -1020,7 +1020,19 @@ function drawStickHero(moving,runBob){
  ctx.save();ctx.scale(1/pose.x,1/pose.y);ctx.globalAlpha=.22;
  ctx.fillStyle='#101827';ctx.beginPath();ctx.ellipse(0,1,17,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
  ctx.imageSmoothingEnabled=true;
- ctx.drawImage(sprite,-32,-80,64,80);if(selectedPlanet!=='namek')drawTransformHair();
+ ctx.drawImage(sprite,-32,-80,64,80);
+ if(playerAction==='transform'){
+  const yellPulse=.5+.5*Math.sin(tickClock*17);
+  ctx.save();
+  ctx.fillStyle='#24151a';ctx.strokeStyle='#6e3034';ctx.lineWidth=1;
+  ctx.beginPath();ctx.ellipse(0,-53,2.2+yellPulse*1.8,3+yellPulse*3.1,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ff9b9b';ctx.globalAlpha=.65+yellPulse*.3;
+  ctx.beginPath();ctx.ellipse(0,-52.5,1+yellPulse*.7,.8+yellPulse*1.2,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#fff1b2';ctx.lineWidth=1.5;ctx.globalAlpha=.65+yellPulse*.3;
+  for(let k=0;k<2;k++){const side=k===0?-1:1;ctx.beginPath();ctx.moveTo(side*19,-62);ctx.lineTo(side*(23+yellPulse*2),-67-yellPulse*2);ctx.stroke();}
+  ctx.restore();
+ }
+ if(selectedPlanet!=='namek')drawTransformHair();
  if(fusionTime>0&&!ssj2Form){const pulse=.5+.5*Math.sin(tickClock*9);ctx.save();ctx.globalAlpha=.75+pulse*.2;ctx.strokeStyle='#fff2a1';ctx.lineWidth=2;ctx.shadowColor='#f6c94e';ctx.shadowBlur=13;for(let k=0;k<4;k++){const side=k%2?1:-1,yy=-60+k*17,xx=side*(27+Math.sin(tickClock*12+k)*3);ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-side*7,yy+7);ctx.lineTo(xx+side*2,yy+13);ctx.stroke();}ctx.fillStyle='#ffe88a';ctx.font='900 7px system-ui';ctx.textAlign='center';ctx.shadowBlur=8;ctx.fillText(fusionMode==='potara'?'POTARA':'HỢP THỂ',0,-84);ctx.restore();}
  if(activeTransformStage>=2){
   const pulse=.6+.4*Math.sin(tickClock*15);
