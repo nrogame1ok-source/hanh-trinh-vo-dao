@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
+<defs>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffe0bd"/><stop offset=".62" stop-color="#e9a27a"/><stop offset="1" stop-color="#b96d51"/></linearGradient>
+ <linearGradient id="hair" x2="0" y2="1"><stop stop-color="#fffde0"/><stop offset=".4" stop-color="#ffe94b"/><stop offset="1" stop-color="#d96a00"/></linearGradient>
+ <linearGradient id="pants" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9c8e3"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#315fbd"/><stop offset="1" stop-color="#101d4d"/></linearGradient>
+</defs>
+
+<!-- boots and powerful legs -->
+<path d="M43 108 L38 137 L25 147 Q22 153 30 155 L58 155 Q64 152 58 145 L56 135 L65 112Z" fill="url(#pants)" stroke="#10172b" stroke-width="3.5"/>
+<path d="M73 108 L80 136 L94 146 Q100 152 92 155 L66 155 Q60 152 66 145 L64 135 L58 112Z" fill="url(#pants)" stroke="#10172b" stroke-width="3.5"/>
+<path d="M25 143 L58 143 L62 153 L27 156 Q19 153 25 143Z M69 143 L96 141 L105 153 Q104 157 95 156 L66 155Z" fill="url(#blue)" stroke="#080f25" stroke-width="3"/>
+<path d="M28 149 L57 149 L58 154 L25 155Z M72 150 L100 148 L103 154 L70 155Z" fill="#f2c45a"/>
+<!-- neck -->
+<path d="M52 47 L76 47 L79 65 Q64 75 49 64Z" fill="url(#skin)" stroke="#552f2b" stroke-width="2.5"/>
+
+<!-- Metamoran fusion vest with padded shoulders -->
+<path d="M38 57 Q63 46 90 57 L99 108 Q82 119 64 117 Q44 119 29 108Z" fill="#15234a" stroke="#080f25" stroke-width="4"/>
+<path d="M39 59 Q26 52 19 67 L29 86 L46 78Z M89 59 Q102 52 109 67 L99 86 L82 78Z" fill="#f0c65b" stroke="#76501b" stroke-width="3.5"/>
+<path d="M47 59 L64 72 L81 59 L76 98 L64 107 L52 98Z" fill="#263d78" stroke="#080f25" stroke-width="3"/>
+<path d="M31 77 Q19 86 22 107 L31 123 Q40 126 44 115 L40 89 L50 79Z M97 77 Q109 86 106 107 L97 123 Q88 126 84 115 L88 89 L78 79Z" fill="#172957" stroke="#080f25" stroke-width="4"/>
+<path d="M43 99 Q64 105 85 99 L82 112 Q64 120 46 112Z" fill="#f1f4ff" stroke="#8794b0" stroke-width="2.5"/>
+<path d="M49 104 L79 104" stroke="#e6b94f" stroke-width="3"/>
+
+<!-- forearms, fists and gloves -->
+<path d="M23 105 Q15 108 18 120 L27 131 Q38 134 42 124 L37 111Z M105 105 Q113 108 110 120 L101 131 Q90 134 86 124 L91 111Z" fill="url(#skin)" stroke="#633b35" stroke-width="2.5"/>
+<path d="M22 119 Q30 114 39 122 L36 132 Q27 136 19 126Z M89 122 Q98 114 106 119 L109 126 Q101 136 92 132Z" fill="#f7f8ff" stroke="#17213a" stroke-width="2.5"/>
+<!-- face and jaw -->
+<path d="M42 22 Q62 10 83 22 Q94 34 86 54 Q78 70 64 70 Q48 68 40 53 Q33 36 42 22Z" fill="url(#skin)" stroke="#251c27" stroke-width="3"/>
+<path d="M40 39 Q30 34 32 47 Q35 56 43 52" fill="#e6a078" stroke="#251c27" stroke-width="2"/>
+<!-- fierce high-volume hair -->
+<path d="M39 44 L20 34 L34 30 L24 13 L46 24 L43 3 L60 19 L69 1 L77 22 L96 9 L88 31 L110 27 L94 44 L84 50 L79 36 L69 46 L61 32 L51 47 L45 37Z" fill="url(#hair)" stroke="#7a3d08" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M35 29 L29 18 L44 28 M51 27 L48 13 L59 29 M70 25 L76 12 L78 30 M88 32 L101 28 L86 40" fill="none" stroke="#fff7b1" stroke-width="3"/>
+<!-- sharp eyes -->
+<path d="M43 40 L58 36 L56 42 L43 45Z M67 36 L83 40 L81 45 L67 42Z" fill="#17151b"/>
+<path d="M45 46 Q52 42 58 46 L56 50 L46 50Z M68 46 Q75 42 81 46 L79 50 L69 50Z" fill="#fff"/>
+<path d="M48 47 L56 47 M71 47 L79 47" stroke="#172033" stroke-width="3" stroke-linecap="round"/>
+<path d="M63 48 L60 56 L65 57 M53 62 Q64 67 75 61" fill="none" stroke="#743d39" stroke-width="2.4" stroke-linecap="round"/>
+
+<path d="M43 78 L52 91 M85 78 L76 91" fill="none" stroke="#6f8ec8" stroke-width="2.5" stroke-linecap="round"/>
+
+<path d="M13 53 L25 62 L17 78 L32 88 M115 53 L102 63 L111 79 L96 89 M18 116 L34 108 L29 98 M110 116 L94 108 L99 98" fill="none" stroke="#fff6a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
