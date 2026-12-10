@@ -188,6 +188,26 @@ const input={x:0,y:0},keys=new Set();
 let activePointer=null,padRect=null;
 const trees=[];
 for(let z=0;z<mapZones.length;z++){const base=z*MAP_WIDTH;for(let k=0;k<26;k++){const side=k%2===0?0:1,xx=base+100+((k*173+z*97)%(MAP_WIDTH-200)),yy=side===0?100+((k*53+z*19)%300):world.h-100-((k*61+z*23)%300);trees.push({x:xx,y:yy,r:18+((k*7+z*3)%16)});}}
+ // Vật cản cố định tạo lối đi uốn quanh; chừa thông thoáng trục cổng và bãi quái giữa map.
+const mapObstacles=[];
+const obstacleLayout=[[390,270],[900,390],[1450,260],[2020,380],[560,1580],[1120,1460],[1650,1620],[2180,1510]];
+for(let z=0;z<mapZones.length;z++)for(let k=0;k<obstacleLayout.length;k++){
+ const [ox,oy]=obstacleLayout[k],r=27+((z*7+k*11)%17);
+ mapObstacles.push({map:z,x:z*MAP_WIDTH+ox,y:oy+((z*31+k*17)%65)-32,r,kind:(z+k)%4});
+}
+function collidesWithMapObstacle(x,y){
+ return mapObstacles.some(o=>o.map===activeMap&&Math.hypot(x-o.x,y-o.y)<o.r+player.r-5);
+}
+function drawMapObstacles(zoneIndex){
+ for(const o of mapObstacles){if(o.map!==zoneIndex)continue;
+  ctx.save();ctx.fillStyle='#10182055';ctx.beginPath();ctx.ellipse(o.x+5,o.y+o.r*.45,o.r*1.25,o.r*.55,.12,0,Math.PI*2);ctx.fill();
+  if(o.kind===0){ctx.fillStyle='#69766f';ctx.beginPath();ctx.moveTo(o.x-o.r,o.y+o.r*.4);ctx.lineTo(o.x-o.r*.55,o.y-o.r*.65);ctx.lineTo(o.x+o.r*.05,o.y-o.r);ctx.lineTo(o.x+o.r,o.y-o.r*.2);ctx.lineTo(o.x+o.r*.65,o.y+o.r*.65);ctx.closePath();ctx.fill();ctx.strokeStyle='#c3cec488';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(o.x-o.r*.35,o.y-o.r*.25);ctx.lineTo(o.x+o.r*.05,o.y-o.r*.7);ctx.stroke();}
+  else if(o.kind===1){ctx.fillStyle='#6c5b4a';ctx.fillRect(o.x-o.r*.75,o.y-o.r*.55,o.r*1.5,o.r*1.15);ctx.fillStyle='#a68a69';ctx.fillRect(o.x-o.r*.55,o.y-o.r*.4,o.r*.22,o.r*.85);ctx.fillRect(o.x+o.r*.22,o.y-o.r*.4,o.r*.22,o.r*.85);}
+  else if(o.kind===2){ctx.strokeStyle='#70543b';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(o.x-o.r,o.y+o.r*.35);ctx.lineTo(o.x+o.r,o.y-o.r*.35);ctx.stroke();ctx.strokeStyle='#8baf73';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(o.x-o.r*.3,o.y);ctx.lineTo(o.x-o.r*.7,o.y-o.r*.7);ctx.moveTo(o.x+o.r*.2,o.y);ctx.lineTo(o.x+o.r*.7,o.y-o.r*.65);ctx.stroke();}
+  else{ctx.fillStyle='#59616a';ctx.save();ctx.translate(o.x,o.y);ctx.rotate(-.18);ctx.fillRect(-o.r*.85,-o.r*.45,o.r*1.7,o.r*.9);ctx.fillStyle='#a8b3b3';ctx.fillRect(-o.r*.55,-o.r*.28,o.r*.35,o.r*.24);ctx.fillRect(o.r*.15,-o.r*.28,o.r*.35,o.r*.24);ctx.restore();}
+  ctx.restore();
+ }
+}
 function resize(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(vw*dpr);canvas.height=Math.round(vh*dpr);canvas.style.width=vw+'px';canvas.style.height=vh+'px';ctx.setTransform(dpr,0,0,dpr,0,0);padRect=pad.getBoundingClientRect()}
 addEventListener('resize',resize);resize();
 function setStick(e){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.31,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len);input.x=dx/len*k;input.y=dy/len*k;knob.style.left=(50+input.x*31)+'%';knob.style.top=(50+input.y*31)+'%'}
@@ -658,7 +678,39 @@ const mapGuides=[
  {name:'Pháp sư lưu vong',emoji:'✨',color:'#a77a9e',message:'Ma thuật của Babidi làm vùng đất biến dạng. Hãy cẩn thận với những cánh cổng năng lượng.'},
  {name:'Đệ tử Kaioshin',emoji:'🌟',color:'#79a6ba',message:'Đây là thánh địa linh thiêng. Chỉ người có ý chí vững vàng mới vượt qua thử thách cuối.'}
 ];
+const mapResidents=[
+ {name:'Người đưa thư',emoji:'📮',color:'#b88b5c',message:'Ta thường đi khắp vùng này để chuyển tin. Hãy quan sát các lối nhỏ, chúng có thể dẫn đến cảnh vật thú vị.'},
+ {name:'Người giữ ốc đảo',emoji:'🌴',color:'#c49b56',message:'Ốc đảo là nơi nghỉ chân an toàn giữa sa mạc. Đừng đi quá xa khỏi dấu mốc cát.'},
+ {name:'Người nhặt thiên thạch',emoji:'☄️',color:'#8a9aa7',message:'Những mảnh đá phát sáng còn sót lại sau vụ va chạm. Chúng là dấu tích của một trận mưa sao.'},
+ {name:'Người canh cửa hang',emoji:'🪔',color:'#a17b55',message:'Các vách đá có nhiều khe hẹp. Hãy đi vòng qua những tảng đá lớn để khám phá hang sâu.'},
+ {name:'Thợ rèn',emoji:'⚒️',color:'#8b969b',message:'Khoáng thạch ở núi này rất cứng. Những lối men theo chân núi thường dễ đi hơn.'},
+ {name:'Người sửa tàu',emoji:'🛠️',color:'#a66c5c',message:'Các mảnh tàu vỡ được gom lại ở bãi đáp cũ. Khu vực quanh xác tàu vẫn còn nhiều chướng ngại.'},
+ {name:'Người hái thuốc',emoji:'🌿',color:'#8aa58b',message:'Sương mù che khuất nhiều lối đi. Hãy men theo những ngọn đèn để không lạc đường.'},
+ {name:'Người đưa tin',emoji:'📯',color:'#a28ab5',message:'Lối lên pháo đài có nhiều khúc quanh. Quan sát tháp canh để tìm hướng đi.'},
+ {name:'Võ sinh tập sự',emoji:'🥋',color:'#c3a36b',message:'Các võ sĩ thường khởi động ở sân ngoài trước khi bước vào võ đài chính.'},
+ {name:'Quân y doanh trại',emoji:'⛑️',color:'#b7a78e',message:'Lều quân y nằm ngoài tuyến tuần tra. Hãy chú ý những lối đi giữa các khu lều.'},
+ {name:'Người chăn đàn',emoji:'🐉',color:'#83a987',message:'Những con đường quanh làng được giữ sạch để người Namek đi lại dễ dàng.'},
+ {name:'Người trồng nấm',emoji:'🍄',color:'#9abf8c',message:'Nấm lớn mọc thành từng cụm. Hãy đi vòng quanh gốc nấm để ngắm các mầm non.'},
+ {name:'Thợ điện',emoji:'🔌',color:'#a28bc0',message:'Các dây dẫn nối giữa những tháp liên lạc. Tránh những đống thiết bị bỏ lại trên đường.'},
+ {name:'Người vận chuyển',emoji:'📦',color:'#b28da9',message:'Hàng hóa được chuyển qua các bậc thềm bên ngoài cung điện.'},
+ {name:'Người giữ bến',emoji:'⚓',color:'#85b39b',message:'Bờ đảo có nhiều lối nhỏ giữa hàng dừa. Hãy chú ý những khoảng trống dẫn ra biển.'},
+ {name:'Thợ xây',emoji:'🧱',color:'#a0a5aa',message:'Các con phố cũ bị chắn bởi gạch đá. Những đoạn đường thông thoáng thường nằm giữa các tòa nhà.'},
+ {name:'Nhà thực vật học',emoji:'🧬',color:'#a7b66f',message:'Đừng chạm vào các kén lạ. Chúng mọc dày ở những khu vực khuất nắng.'},
+ {name:'Người dựng khán đài',emoji:'🪚',color:'#c0aa78',message:'Lối đi quanh đấu trường được chừa rộng cho khán giả và võ sĩ.'},
+ {name:'Người nghiên cứu phép thuật',emoji:'📖',color:'#b18bb2',message:'Các cổng năng lượng tạo thành những vòng sáng. Hãy quan sát từ khoảng cách an toàn.'},
+ {name:'Người giữ đền',emoji:'🕊️',color:'#8db6c8',message:'Những bậc đá quanh thánh địa đã có từ rất lâu. Hãy đi chậm và ngắm cảnh.'}
+];
 function getMapGuidePosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.78,y:world.h*(index%2?.76:.72)};}
+function getMapResidentPosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.32,y:world.h*(index%2?.36:.64)};}
+function drawMapResident(index){
+ const p=getMapResidentPosition(index),g=mapResidents[index];
+ ctx.save();ctx.fillStyle='#10182788';ctx.beginPath();ctx.ellipse(p.x,p.y+13,19,7,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(p.x,p.y-13,9,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=g.color;ctx.fillRect(p.x-12,p.y-5,24,23);
+ ctx.fillStyle='#fff1bd';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(g.emoji+' '+g.name,p.x,p.y-37);
+ ctx.restore();
+}
+function talkToMapResident(index){const g=mapResidents[index];showDialog(g.name,g.message+' Hãy tiếp tục khám phá khu vực nhé!',null);}
 function drawMapGuide(index){
  const p=getMapGuidePosition(index),g=mapGuides[index];
  ctx.save();ctx.fillStyle='#10182788';ctx.beginPath();ctx.ellipse(p.x,p.y+13,19,7,0,0,Math.PI*2);ctx.fill();
@@ -835,7 +887,7 @@ document.getElementById('shopSlotFilter').addEventListener('change',renderShop);
 function openShop(){renderShop();shopPanel.classList.add('open');shopPanel.setAttribute('aria-hidden','false')}
 function closeShop(){shopPanel.classList.remove('open');shopPanel.setAttribute('aria-hidden','true')}
 document.getElementById('shopClose').addEventListener('click',closeShop);shopPanel.addEventListener('click',e=>{if(e.target===shopPanel)closeShop()});shopItems.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const stock=shopStock.find(x=>x[0]===b.dataset.buy),item=itemCatalog.find(x=>x.id===b.dataset.buy);if(!stock||!item)return;const price=stock[1];if(hero.coins<price||inventory.length>=24){renderShop();return;}hero.coins-=price;inventory.push({...getShopItem(item),stars:0,spl:[]});saveGame();renderShop();if(inventoryPanel.classList.contains('open'))renderInventory();status.textContent='Đã mua '+item.name+'!';});
-talkBtn.addEventListener('click',()=>{const gp=getMapGuidePosition(activeMap);const targets=[{d:distance(player,shopkeeper),run:openShop},{d:distance(player,scout),run:talkToScout},{d:distance(player,elder),run:talkToElder},{d:distance(player,gp),run:()=>talkToMapGuide(activeMap)}].sort((a,b)=>a.d-b.d);if(targets[0]&&targets[0].d<115)targets[0].run()});
+talkBtn.addEventListener('click',()=>{const gp=getMapGuidePosition(activeMap),rp=getMapResidentPosition(activeMap);const targets=[{d:distance(player,shopkeeper),run:openShop},{d:distance(player,scout),run:talkToScout},{d:distance(player,elder),run:talkToElder},{d:distance(player,gp),run:()=>talkToMapGuide(activeMap)},{d:distance(player,rp),run:()=>talkToMapResident(activeMap)}].sort((a,b)=>a.d-b.d);if(targets[0]&&targets[0].d<115)targets[0].run()});
 function defeatMonster(m){
   m.alive=false;m.respawn=(m.worldBoss||m.isStoryBoss)?180:(m.isSuper?90:m.isElite?30:8);const d=monsterTypes[m.type];if(disciple||discipleSupport)grantDiscipleExp(d.exp);const expGain=Math.round(d.exp*(1+equipmentPotential/100));const goldGain=Math.round(((m.worldBoss||m.isStoryBoss)?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5)))*(1+equipmentGold/100));gainExp(d.exp);hero.coins+=goldGain;const rewardLines=['💪 +'+expGain+' SM','🪙 +'+goldGain+' vàng'];if(selectedPlanet==='xayda'){const unlockStage=m.worldBoss?5:(['serpent','dark','phoenix','frieza','perfect_cell','kid_buu'].includes(m.type)?4:['dodoria','zarbon','ginyu','dabura','majin_buu'].includes(m.type)?3:m.type==='boss'?3:0);if(unlockStage&&!transformUnlocked(unlockStage)){hero.transformUnlocks=[...new Set([...(Array.isArray(hero.transformUnlocks)?hero.transformUnlocks:[]),unlockStage])];rewardLines.push('⚡ Mở khóa '+transformForms[unlockStage-1].name);saveGame();}}if(!m.worldBoss)rewardLines.push(...giveLoot(m));
  if(m.worldBoss){worldBossDefeated=true;}
@@ -970,8 +1022,8 @@ function update(dt){
  if(transformFlashTime>0||fusionAnimTime>0){x=0;y=0;}
  let chargingSkill3=selectedPlanet==='xayda'&&xaydaRegenTime>0;if(chargingSkill3&&Math.hypot(x,y)>.08){finishXaydaRegen(true);chargingSkill3=false;}
  const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
- const mapMinX=activeMap*MAP_WIDTH+player.r,mapMaxX=(activeMap+1)*MAP_WIDTH-player.r;const wantedX=player.x+x*player.speed*dt;if((wantedX<mapMinX&&x<0)||(wantedX>mapMaxX&&x>0)){status.textContent='🗺️ Mở BẢN ĐỒ để chuyển sang khu vực khác.';}player.x=Math.max(mapMinX,Math.min(mapMaxX,wantedX));
- player.y=Math.max(player.r,Math.min(world.h-player.r,player.y+y*player.speed*dt));
+ const mapMinX=activeMap*MAP_WIDTH+player.r,mapMaxX=(activeMap+1)*MAP_WIDTH-player.r;const wantedX=player.x+x*player.speed*dt;if((wantedX<mapMinX&&x<0)||(wantedX>mapMaxX&&x>0)){status.textContent='🗺️ Mở BẢN ĐỒ để chuyển sang khu vực khác.';}const nextX=Math.max(mapMinX,Math.min(mapMaxX,wantedX));if(!collidesWithMapObstacle(nextX,player.y))player.x=nextX;
+ const wantedY=player.y+y*player.speed*dt,nextY=Math.max(player.r,Math.min(world.h-player.r,wantedY));if(!collidesWithMapObstacle(player.x,nextY))player.y=nextY;
  // Cổng quay lại map trước nằm ở đầu con đường.
  const exitY=world.h*.49,backX=activeMap*MAP_WIDTH+72;
  if(activeMap>0&&player.x<=backX&&Math.abs(player.y-exitY)<105){
@@ -993,7 +1045,7 @@ function update(dt){
  }else if(activeMap===mapZones.length-1&&player.x>=exitX&&Math.abs(player.y-exitY)<105){
   player.x=exitX-8;status.textContent='🏆 Bạn đã đến khu vực cuối cùng!';
  }
- const guidePos=getMapGuidePosition(activeMap),nearElder=distance(player,elder)<105,nearScout=distance(player,scout)<105,nearShop=distance(player,shopkeeper)<105,nearGuide=distance(player,guidePos)<105;const talkTargets=[{d:distance(player,shopkeeper),label:'🛒 CỬA HÀNG'},{d:distance(player,scout),label:'NÓI CHUYỆN'},{d:distance(player,elder),label:'NÓI CHUYỆN'},{d:distance(player,guidePos),label:'📜 HỎI THĂM'}].sort((a,b)=>a.d-b.d);talkBtn.style.display=(nearElder||nearScout||nearShop||nearGuide)?'block':'none';talkBtn.textContent=talkTargets[0]?.label||'NÓI CHUYỆN';
+ const guidePos=getMapGuidePosition(activeMap),residentPos=getMapResidentPosition(activeMap),nearElder=distance(player,elder)<105,nearScout=distance(player,scout)<105,nearShop=distance(player,shopkeeper)<105,nearGuide=distance(player,guidePos)<105,nearResident=distance(player,residentPos)<105;const talkTargets=[{d:distance(player,shopkeeper),label:'🛒 CỬA HÀNG'},{d:distance(player,scout),label:'NÓI CHUYỆN'},{d:distance(player,elder),label:'NÓI CHUYỆN'},{d:distance(player,guidePos),label:'📜 HỎI THĂM'},{d:distance(player,residentPos),label:'💬 TRÒ CHUYỆN'}].sort((a,b)=>a.d-b.d);talkBtn.style.display=(nearElder||nearScout||nearShop||nearGuide||nearResident)?'block':'none';talkBtn.textContent=talkTargets[0]?.label||'NÓI CHUYỆN';
  if(n>.08){facingX=x/(Math.hypot(x,y)||1);facingY=y/(Math.hypot(x,y)||1);walkTime+=dt*11;}else walkTime=0;
  if(actionTime>0)actionTime=Math.max(0,actionTime-dt);else playerAction='';
  if(transformFlashTime>0){transformFlashTime=Math.max(0,transformFlashTime-dt);if(transformFlashTime===0&&pendingTransformStage>0){activeTransformStage=pendingTransformStage;pendingTransformStage=0;ssj2Form=true;updateTransformSkillLabel();saveGame();updateHud();const form=transformForms[activeTransformStage-1];status.textContent='⚡ '+form.name+'! Hao '+form.drain+' KI/giây. Hết KI tự về dạng thường.';}}
@@ -1200,6 +1252,26 @@ function drawFusionSequence(){
  }
  ctx.restore();
 }
+function drawBossArenas(zoneIndex){
+ const bossTypes=new Set(['boss','serpent','dark','phoenix','dodoria','zarbon','ginyu','frieza','android20','android18','cell','perfect_cell','dabura','kid_buu']);
+ const bosses=monsters.filter(m=>Math.floor(m.homeX/MAP_WIDTH)===zoneIndex&&(m.worldBoss||m.isStoryBoss||bossTypes.has(m.baseType||m.type)));
+ const drawn=[];
+ for(const boss of bosses){
+  if(drawn.some(p=>Math.hypot(p.x-boss.homeX,p.y-boss.homeY)<225))continue;
+  const x=boss.homeX,y=boss.homeY,r=142,accent=mapZones[zoneIndex].accent;drawn.push({x,y});
+  ctx.save();ctx.globalAlpha=.82;ctx.fillStyle='#171b27aa';ctx.beginPath();ctx.ellipse(x,y+12,r*1.18,r*.72,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#55515a';ctx.beginPath();ctx.ellipse(x,y,r*1.08,r*.66,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#756b60';ctx.beginPath();ctx.ellipse(x,y,r*.88,r*.52,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=accent;ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(x,y,r*.98,r*.59,0,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='#f4d18b99';ctx.lineWidth=3;ctx.setLineDash([13,11]);ctx.beginPath();ctx.ellipse(x,y,r*.76,r*.44,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  for(let a=0;a<8;a++){const ang=a*Math.PI/4,px=x+Math.cos(ang)*r,py=y+Math.sin(ang)*r*.58;
+   if(a===6)continue;
+   ctx.fillStyle='#292b35';ctx.fillRect(px-11,py-20,22,40);ctx.fillStyle=accent;ctx.fillRect(px-13,py-22,26,6);
+  }
+  ctx.fillStyle='#f5d58d';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('KHU VỰC BOSS',x,y-r*.67);
+  ctx.restore();
+ }
+}
 function drawMapLandmarks(zoneIndex,sx){
  const zone=mapZones[zoneIndex],mid=world.h*.5;
  ctx.save();
@@ -1322,7 +1394,7 @@ function draw(){
  rewardFeed.style.left=Math.max(4,Math.min(vw-Number(rewardFeed.offsetWidth||150)-4,player.x-camX+30))+'px';rewardFeed.style.top=Math.max(4,Math.min(vh-Number(rewardFeed.offsetHeight||30)-4,player.y-camY-18))+'px';
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
  ctx.save();ctx.translate(-camX,-camY);
- const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawMapLandmarks(activeMap,sx);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const road=(lineWidth,color)=>{ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);ctx.stroke();};road(104,'#4b4230');road(86,zone.accent);for(let c=0;c<4;c++){const cx=sx+MAP_WIDTH*(.14+c*.23),cy=c%2?world.h*.61:world.h*.34;ctx.fillStyle='#101a1b24';ctx.beginPath();ctx.ellipse(cx,cy,205,132,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=zone.accent+'88';ctx.lineWidth=3;ctx.setLineDash([10,12]);ctx.beginPath();ctx.ellipse(cx,cy,190,118,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#f4e7c2';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('BÃI QUÁI '+(c+1),cx,cy-138);}ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillText('CHƯƠNG '+(activeMap+1)+' · '+zone.short,sx+MAP_WIDTH/2,82);
+ const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawMapLandmarks(activeMap,sx);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const road=(lineWidth,color)=>{ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);ctx.stroke();};road(104,'#4b4230');road(86,zone.accent);drawBossArenas(activeMap);drawMapObstacles(activeMap);for(let c=0;c<4;c++){const cx=sx+MAP_WIDTH*(.14+c*.23),cy=c%2?world.h*.61:world.h*.34;ctx.fillStyle='#101a1b24';ctx.beginPath();ctx.ellipse(cx,cy,205,132,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=zone.accent+'88';ctx.lineWidth=3;ctx.setLineDash([10,12]);ctx.beginPath();ctx.ellipse(cx,cy,190,118,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#f4e7c2';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('BÃI QUÁI '+(c+1),cx,cy-138);}ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillText('CHƯƠNG '+(activeMap+1)+' · '+zone.short,sx+MAP_WIDTH/2,82);
  // Cổng quay lại map trước ở đầu đường và cổng sang map ở cuối đường.
  const gateY=world.h*.49;
  function drawGate(gx,label,open){
@@ -1342,7 +1414,7 @@ function draw(){
  if(shopkeeper.x>=mapStart&&shopkeeper.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(shopkeeper.x,shopkeeper.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(shopkeeper.x,shopkeeper.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8b633f';ctx.fillRect(shopkeeper.x-11,shopkeeper.y-4,22,22);ctx.fillStyle='#ffe08a';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('🛒 '+shopkeeper.name,shopkeeper.x,shopkeeper.y-34);ctx.textAlign='left';}
  // NPC Đội trưởng tuần tra
  if(scout.x>=mapStart&&scout.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(scout.x,scout.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(scout.x,scout.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#547c9f';ctx.fillRect(scout.x-11,scout.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText((mainChapter<=20&&mainMissions[mainChapter-1].npc==='bo'?'❗ ':'')+scout.name,scout.x,scout.y-34);ctx.textAlign='left';}
- drawMapGuide(activeMap);
+ drawMapGuide(activeMap);drawMapResident(activeMap);
  // Monsters: vòng mờ biểu thị ranh giới bãi quái
  for(const m of monsters){if(Math.floor(m.homeX/MAP_WIDTH)!==activeMap||!m.alive)continue;const d=monsterTypes[m.type];ctx.fillStyle='#10182066';ctx.beginPath();ctx.ellipse(m.x,m.y+12,m.worldBoss?25:17,5,0,0,Math.PI*2);ctx.fill();
  if(m.hit>0){ctx.save();ctx.globalAlpha=Math.min(1,m.hit/.18);ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(m.x,m.y-5,m.worldBoss?24:18,0,Math.PI*2);ctx.fill();ctx.restore();}drawMonsterSprite(m,d);if(m.isStoryBoss){ctx.font='bold 10px system-ui';ctx.fillStyle='#ff9c8d';ctx.fillText('BOSS CỐT TRUYỆN',m.x,m.y-34);}else if(m.isSuper||m.isElite){ctx.font='bold 10px system-ui';ctx.fillStyle=m.isSuper?'#ff8cf1':'#ffe08a';ctx.fillText(m.isSuper?'SIÊU QUÁI':'TINH ANH',m.x,m.y-29);}ctx.textAlign='left';const bossBar=!!(m.worldBoss||m.isStoryBoss);drawBar(m.x-(bossBar?34:(m.isSuper||m.isElite?23:18)),m.y-(bossBar?34:(m.isSuper||m.isElite?24:17)),bossBar?68:(m.isSuper||m.isElite?46:36),bossBar?7:(m.isSuper||m.isElite?6:5),m.hp/m.maxHp,bossBar?'#ff514d':(m.isSuper?'#d94bce':(m.isElite?'#f2b84b':'#e65b55')));}
