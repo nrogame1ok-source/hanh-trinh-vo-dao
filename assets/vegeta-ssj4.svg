@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
+<defs>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#236be0"/><stop offset="1" stop-color="#102c85"/></linearGradient>
+ <linearGradient id="armor" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c9d5e7"/></linearGradient>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffd0a2"/><stop offset="1" stop-color="#d98b62"/></linearGradient>
+</defs>
+<!-- boots and legs -->
+<path d="M43 104 L38 135 L27 145 Q25 149 31 151 L57 151 Q62 148 57 143 L55 135 L64 111Z" fill="url(#blue)" stroke="#10172b" stroke-width="3"/>
+<path d="M72 105 L79 132 L91 143 Q97 148 91 151 L66 151 Q61 148 66 142 L62 132 L58 111Z" fill="url(#blue)" stroke="#10172b" stroke-width="3"/>
+<path d="M27 141 L56 141 L61 151 L28 153 Q20 151 27 141Z M69 141 L94 139 L103 151 Q102 155 94 154 L66 153Z" fill="#f4f6ff" stroke="#10172b" stroke-width="3"/>
+<path d="M29 149 L55 149 L55 153 L27 154Z M72 150 L99 149 L101 154 L71 154Z" fill="#e8b64c"/>
+<!-- torso -->
+<path d="M42 57 Q62 49 82 58 L91 103 Q78 114 61 112 Q43 113 34 103Z" fill="url(#blue)" stroke="#10172b" stroke-width="3"/>
+<!-- armor shoulder guards -->
+<path d="M39 59 Q29 55 25 66 L31 79 L44 73Z M82 58 Q95 54 100 66 L94 79 L80 73Z" fill="#e8edf7" stroke="#17213a" stroke-width="3"/>
+<path d="M40 61 Q62 54 84 62 L79 88 Q63 94 45 87Z" fill="url(#armor)" stroke="#1a2235" stroke-width="3"/>
+<path d="M45 86 Q63 92 79 86 L76 101 Q62 106 48 100Z" fill="#e5b53d" stroke="#7d561c" stroke-width="3"/>
+<path d="M49 91 L75 91 L74 97 L50 97Z" fill="#fff1bc"/>
+<!-- arms -->
+<path d="M32 72 Q22 81 26 101 L34 112 Q41 113 42 105 L39 86 L46 77Z" fill="url(#blue)" stroke="#10172b" stroke-width="3"/>
+<path d="M88 72 Q99 81 96 100 L89 112 Q81 113 80 104 L83 85 L77 77Z" fill="url(#blue)" stroke="#10172b" stroke-width="3"/>
+<path d="M26 101 Q18 103 20 115 L28 123 Q37 124 39 116 L34 105Z M87 103 Q97 101 101 111 L96 123 Q87 126 82 117Z" fill="#f6f7ff" stroke="#17213a" stroke-width="3"/>
+<path d="M24 111 Q31 106 37 114 L35 122 Q27 127 21 118Z M87 113 Q94 106 100 113 L97 122 Q89 128 84 119Z" fill="#d9e1f1"/>
+<!-- neck and face -->
+<path d="M53 49 L75 48 L77 63 Q65 72 51 61Z" fill="url(#skin)" stroke="#482b25" stroke-width="2"/>
+<path d="M43 23 Q55 12 77 22 Q90 34 82 55 Q76 67 62 67 Q46 64 39 49 Q34 34 43 23Z" fill="url(#skin)" stroke="#281b22" stroke-width="3"/>
+<!-- ear -->
+<path d="M39 39 Q29 35 32 47 Q36 55 43 49" fill="#e7a078" stroke="#281b22" stroke-width="2"/>
+<!-- hair silhouette spikes -->
+<path d="M39 43 L23 31 L35 31 L25 12 L47 24 L45 4 L59 20 L69 2 L76 22 L91 10 L86 31 L105 25 L91 43 L82 48 L78 34 L69 43 L61 31 L52 45 L45 36Z" fill="#10131c" stroke="#080b12" stroke-width="3" stroke-linejoin="round"/>
+<path d="M38 28 L29 17 L43 26 M51 26 L49 13 L58 27 M70 25 L75 12 L77 29 M85 32 L97 28 L84 39" fill="none" stroke="#343847" stroke-width="3"/>
+<!-- eyebrows, eyes, nose, mouth -->
+<path d="M43 40 L57 37 L54 42 L43 44Z M65 37 L80 40 L78 44 L65 42Z" fill="#16151b"/>
+<path d="M45 45 Q51 42 57 46 L55 49 L46 49Z M66 46 Q73 42 79 46 L77 50 L67 49Z" fill="#fff"/>
+<circle cx="52" cy="47" r="2.4" fill="#171c2a"/><circle cx="72" cy="47" r="2.4" fill="#171c2a"/>
+<path d="M62 47 L59 55 L64 56" fill="none" stroke="#9d5e49" stroke-width="2"/>
+<path d="M53 60 Q63 64 73 59" fill="none" stroke="#692f32" stroke-width="2.5"/>
+<!-- armor straps -->
+<path d="M43 62 L50 86 M81 62 L75 86" stroke="#f8faff" stroke-width="3"/>
+<!-- SSJ4: đỏ lông ngực/tay, tóc đen dài dựng và đuôi đỏ -->
+<path d="M39 60 Q29 55 24 69 L31 87 L43 82 L48 72Z M82 60 Q96 55 101 69 L94 88 L81 82 L76 72Z" fill="#9e2934" stroke="#35151f" stroke-width="3"/>
+<path d="M42 62 Q63 54 84 62 L91 104 Q76 113 62 111 Q45 113 34 104Z" fill="#9b2635" opacity=".96" stroke="#3a1720" stroke-width="3"/>
+<path d="M48 65 L56 81 L49 99 M80 65 L71 82 L79 99 M40 79 L50 88 M87 79 L77 88" fill="none" stroke="#d95b62" stroke-width="4" stroke-linecap="round"/>
+<path d="M39 43 L18 30 L31 30 L22 8 L45 23 L43 0 L60 18 L69 0 L77 21 L97 8 L89 31 L111 25 L94 44 L83 50 L77 35 L68 44 L60 32 L50 47 L44 37Z" fill="#11131a" stroke="#05070b" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M88 103 Q111 111 112 132 Q110 146 98 149 Q110 136 103 125 Q97 116 83 115" fill="none" stroke="#a52c3c" stroke-width="7" stroke-linecap="round"/>
+<path d="M89 103 Q112 111 113 131" fill="none" stroke="#e16a6d" stroke-width="2.2"/>
+<path d="M43 40 L57 37 L54 43 L43 44Z M65 37 L80 40 L78 44 L65 42Z" fill="#16151b"/>
+</svg>
