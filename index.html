@@ -996,7 +996,17 @@ function drawBar(x,y,w,h,pct,color){ctx.fillStyle='#101827';ctx.fillRect(x,y,w,h
 function surgesafe(value){return Math.max(0,Math.min(1,Number(value)||0));}
 function drawStickHero(moving,runBob){
  const fused=fusionTime>0;const sprite=fused?(activeTransformStage>0?(fusionMode==='potara'?fusionSsj2Sprite:fusionRegularSsj2Sprite):(fusionMode==='potara'?fusionSprite:fusionRegularSprite)):(selectedPlanet==='earth'&&activeTransformStage>0?(earthFormSprites[activeTransformStage-1]||earthSprite):(selectedPlanet==='earth'?earthSprite:selectedPlanet==='namek'?namekSprite:vegetaSprite));
- if(!sprite.complete||!sprite.naturalWidth)return;
+ if(!sprite.complete||!sprite.naturalWidth){
+   // Luôn hiển thị nhân vật kể cả khi ảnh sprite tải chậm hoặc lỗi.
+   ctx.save();ctx.translate(player.x,player.y-runBob);ctx.scale(facingX<0?-1:1,1);
+   ctx.fillStyle='#172033';ctx.beginPath();ctx.ellipse(0,13,16,5,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=fused?'#e8c95b':selectedPlanet==='earth'?'#e8c66b':selectedPlanet==='namek'?'#55b879':'#477bd1';
+   ctx.fillRect(-10,-31,20,32);
+   ctx.fillStyle='#f0c9a5';ctx.beginPath();ctx.arc(0,-42,11,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=selectedPlanet==='namek'?'#3b9b63':'#26364c';ctx.beginPath();ctx.arc(0,-46,12,Math.PI,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#f0c9a5';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,-23);ctx.lineTo(-14,-8);ctx.moveTo(8,-23);ctx.lineTo(14,-8);ctx.moveTo(-5,0);ctx.lineTo(-8,12);ctx.moveTo(5,0);ctx.lineTo(8,12);ctx.stroke();
+   ctx.restore();return;
+  }
  const punching=playerAction==='punch';
  const casting=playerAction==='ki'||playerAction==='ultimate';
  const frame=moving?Math.floor(walkTime*1.55)%4:Math.floor(tickClock*1.6)%4;
@@ -1185,7 +1195,11 @@ function drawMapLandmarks(zoneIndex,sx){
  ctx.restore();
 }
 function draw(){
- const mapStart=activeMap*MAP_WIDTH,mapEnd=(activeMap+1)*MAP_WIDTH;const camX=Math.max(mapStart,Math.min(mapEnd-vw,player.x-vw/2)),camY=Math.max(0,Math.min(world.h-vh,player.y-vh/2));
+ const mapStart=activeMap*MAP_WIDTH,mapEnd=(activeMap+1)*MAP_WIDTH;
+  // Camera khóa theo tâm nhân vật, chỉ dừng ở rìa bản đồ.
+  const camMaxX=Math.max(mapStart,mapEnd-vw),camMaxY=Math.max(0,world.h-vh);
+  const camX=Math.max(mapStart,Math.min(camMaxX,player.x-vw/2));
+  const camY=Math.max(0,Math.min(camMaxY,player.y-vh/2));
  rewardFeed.style.left=Math.max(4,Math.min(vw-Number(rewardFeed.offsetWidth||150)-4,player.x-camX+30))+'px';rewardFeed.style.top=Math.max(4,Math.min(vh-Number(rewardFeed.offsetHeight||30)-4,player.y-camY-18))+'px';
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
  ctx.save();ctx.translate(-camX,-camY);
