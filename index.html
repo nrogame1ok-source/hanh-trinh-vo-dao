@@ -792,6 +792,19 @@ function getMissionAutoNavDirection(){
  if(!missionAutoNav.active)return null;
  const target=missionNavTarget();if(!target){stopMissionAutoNav('Không còn NPC nhiệm vụ cần tìm.');return null;}
  if(target.map!==missionAutoNav.targetMap||target.npc!==missionAutoNav.targetNpc){missionAutoNav.path=[];missionAutoNav.plannedMap=-1;}
+ // Tự kích hoạt đúng cổng chuyển map khi đã chạy tới sát cổng.
+ const gateY=world.h*.49,gateX=activeMap<target.map?(activeMap+1)*MAP_WIDTH-72:activeMap*MAP_WIDTH+72;
+ if(activeMap!==target.map&&Math.abs(player.y-gateY)<105&&Math.abs(player.x-gateX)<58){
+  if(activeMap<target.map&&activeMap+1<mainChapter){
+   activeMap++;player.x=activeMap*MAP_WIDTH+92;player.y=gateY;
+  }else if(activeMap>target.map&&activeMap>0){
+   activeMap--;player.x=(activeMap+1)*MAP_WIDTH-92;player.y=gateY;
+  }
+  teleportDisciplesToMaster();input.x=0;input.y=0;resetStick();damageTexts.length=0;kiBlastEffects.length=0;
+  missionAutoNav.path=[];missionAutoNav.index=0;missionAutoNav.plannedMap=-1;
+  saveGame();status.textContent='Đang tự đi tới '+target.name+' · '+mapZones[activeMap].name;
+  return {x:0,y:0};
+ }
  if(activeMap===target.map&&distance(player,target)<72){stopMissionAutoNav('Đã tới gần '+target.name+'! Bấm NÓI CHUYỆN để tiếp tục.');return {x:0,y:0};}
  if(missionAutoNav.plannedMap!==activeMap||missionAutoNav.index>=missionAutoNav.path.length){
   if(!planMissionNavLeg(target))return {x:0,y:0};
