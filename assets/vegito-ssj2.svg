@@ -1,48 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
 <defs>
- <linearGradient id="fusionGold" x2="0" y2="1"><stop stop-color="#fffde0"/><stop offset=".28" stop-color="#fff36a"/><stop offset=".68" stop-color="#ffb900"/><stop offset="1" stop-color="#d96a00"/></linearGradient>
- <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#236be0"/><stop offset="1" stop-color="#102c85"/></linearGradient>
- <linearGradient id="armor" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c9d5e7"/></linearGradient>
- <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffd0a2"/><stop offset="1" stop-color="#d98b62"/></linearGradient>
- </defs>
-<!-- boots and legs -->
-<path d="M43 104 L38 135 L27 145 Q25 149 31 151 L57 151 Q62 148 57 143 L55 135 L64 111Z" fill="url(#blue)" stroke="#10172b" stroke-width="3"/>
-<path d="M72 105 L79 132 L91 143 Q97 148 91 151 L66 151 Q61 148 66 142 L62 132 L58 111Z" fill="url(#blue)" stroke="#10172b" stroke-width="3"/>
-<path d="M27 141 L56 141 L61 151 L28 153 Q20 151 27 141Z M69 141 L94 139 L103 151 Q102 155 94 154 L66 153Z" fill="#f4f6ff" stroke="#10172b" stroke-width="3"/>
-<path d="M29 149 L55 149 L55 153 L27 154Z M72 150 L99 149 L101 154 L71 154Z" fill="#e8b64c"/>
-<!-- Vegito gi: deep-blue outer tunic, orange undershirt, sash -->
-<path d="M42 57 Q62 49 82 58 L91 103 Q78 114 61 112 Q43 113 34 103Z" fill="#1644a2" stroke="#10172b" stroke-width="3"/>
-<path d="M49 57 Q62 52 75 57 L82 78 L64 94 L45 78Z" fill="#e87524" stroke="#7d3518" stroke-width="2.5"/>
-<path d="M42 62 L54 72 L48 91 L37 101 L33 87Z M82 62 L70 72 L76 91 L87 101 L92 87Z" fill="#1644a2" stroke="#10172b" stroke-width="2.5"/>
-<path d="M43 91 Q62 98 80 91 L77 103 Q62 110 47 103Z" fill="#f0bd42" stroke="#8b5b17" stroke-width="2.5"/>
-<path d="M48 96 L76 96" stroke="#fff0a8" stroke-width="2"/>
-<!-- blue gi sleeves -->
-<path d="M32 72 Q22 81 26 101 L34 112 Q41 113 42 105 L39 86 L46 77Z M88 72 Q99 81 96 100 L89 112 Q81 113 80 104 L83 85 L77 77Z" fill="#1644a2" stroke="#10172b" stroke-width="3"/>
-<path d="M26 101 Q18 103 20 115 L28 123 Q37 124 39 116 L34 105Z M87 103 Q97 101 101 111 L96 123 Q87 126 82 117Z" fill="#f6f7ff" stroke="#17213a" stroke-width="3"/>
-<path d="M24 111 Q31 106 37 114 L35 122 Q27 127 21 118Z M87 113 Q94 106 100 113 L97 122 Q89 128 84 119Z" fill="#d9e1f1"/>
-<!-- neck and face -->
-<path d="M53 49 L75 48 L77 63 Q65 72 51 61Z" fill="url(#skin)" stroke="#482b25" stroke-width="2"/>
-<path d="M43 23 Q55 12 77 22 Q90 34 82 55 Q76 67 62 67 Q46 64 39 49 Q34 34 43 23Z" fill="url(#skin)" stroke="#281b22" stroke-width="3"/>
-<!-- ear -->
-<path d="M39 39 Q29 35 32 47 Q36 55 43 49" fill="#e7a078" stroke="#281b22" stroke-width="2"/>
-<!-- hair silhouette spikes -->
-<path d="M39 43 L23 31 L35 31 L25 12 L47 24 L45 4 L59 20 L69 2 L76 22 L91 10 L86 31 L105 25 L91 43 L82 48 L78 34 L69 43 L61 31 L52 45 L45 36Z" fill="url(#fusionGold)" stroke="#7a3c08" stroke-width="3" stroke-linejoin="round"/>
-<path d="M38 28 L29 17 L43 26 M51 26 L49 13 L58 27 M70 25 L75 12 L77 29 M85 32 L97 28 L84 39" fill="none" stroke="#fff5a0" stroke-width="3"/>
-<!-- eyebrows, eyes, nose, mouth -->
-<path d="M43 40 L57 37 L54 42 L43 44Z M65 37 L80 40 L78 44 L65 42Z" fill="#16151b"/>
-<path d="M45 45 Q51 42 57 46 L55 49 L46 49Z M66 46 Q73 42 79 46 L77 50 L67 49Z" fill="#fff"/>
-<circle cx="52" cy="47" r="2.4" fill="#171c2a"/><circle cx="72" cy="47" r="2.4" fill="#171c2a"/>
-<path d="M62 47 L59 55 L64 56" fill="none" stroke="#9d5e49" stroke-width="2"/>
-<path d="M53 60 Q63 64 73 59" fill="none" stroke="#692f32" stroke-width="2.5"/>
-<!-- Potara earrings: unmistakable fusion markers -->
-<path d="M34 47 Q26 53 32 61" fill="none" stroke="#e8b94e" stroke-width="3.5" stroke-linecap="round"/>
-<circle cx="31" cy="62" r="5.5" fill="#18c7a4" stroke="#f6d56e" stroke-width="2.5"/>
-<circle cx="31" cy="62" r="2" fill="#b9fff0"/>
-<path d="M91 47 Q99 53 93 61" fill="none" stroke="#e8b94e" stroke-width="3.5" stroke-linecap="round"/>
-<circle cx="94" cy="62" r="5.5" fill="#18c7a4" stroke="#f6d56e" stroke-width="2.5"/>
-<circle cx="94" cy="62" r="2" fill="#b9fff0"/>
-<!-- SSJ2 golden sparks around the fused fighter -->
-<path d="M15 48 L27 58 L18 73 L33 82 M112 49 L99 60 L109 75 L94 86 M18 112 L32 104 L27 94 M109 112 L96 104 L102 93" fill="none" stroke="#fff6a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<!-- Vegito gi folds -->
-<path d="M42 76 L51 86 M84 76 L75 86" fill="none" stroke="#8db7ff" stroke-width="2.5" stroke-linecap="round"/>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffe0bd"/><stop offset=".62" stop-color="#e9a27a"/><stop offset="1" stop-color="#b96d51"/></linearGradient>
+ <linearGradient id="hair" x2="0" y2="1"><stop stop-color="#fffde0"/><stop offset=".4" stop-color="#ffe94b"/><stop offset="1" stop-color="#d96a00"/></linearGradient>
+ <linearGradient id="pants" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9c8e3"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#315fbd"/><stop offset="1" stop-color="#101d4d"/></linearGradient>
+</defs>
+<path d="M64 2 L78 22 L97 8 L91 35 L118 26 L101 53 L125 59 L104 77 L119 99 L98 106 L108 138 L84 124 L77 158 L62 135 L43 158 L39 128 L13 140 L27 109 L5 92 L24 74 L8 50 L35 54 L26 23 L48 40Z" fill="#ffdf45" opacity=".13" stroke="#ffdf45" stroke-width="2"/>
+<!-- boots and powerful legs -->
+<path d="M43 108 L38 137 L25 147 Q22 153 30 155 L58 155 Q64 152 58 145 L56 135 L65 112Z" fill="url(#pants)" stroke="#10172b" stroke-width="3.5"/>
+<path d="M73 108 L80 136 L94 146 Q100 152 92 155 L66 155 Q60 152 66 145 L64 135 L58 112Z" fill="url(#pants)" stroke="#10172b" stroke-width="3.5"/>
+<path d="M25 143 L58 143 L62 153 L27 156 Q19 153 25 143Z M69 143 L96 141 L105 153 Q104 157 95 156 L66 155Z" fill="url(#blue)" stroke="#080f25" stroke-width="3"/>
+<path d="M28 149 L57 149 L58 154 L25 155Z M72 150 L100 148 L103 154 L70 155Z" fill="#f2c45a"/>
+<!-- neck -->
+<path d="M52 47 L76 47 L79 65 Q64 75 49 64Z" fill="url(#skin)" stroke="#552f2b" stroke-width="2.5"/>
+
+<!-- Potara warrior gi: blue shoulders, orange chest, gold sash -->
+<path d="M37 57 Q63 46 91 57 L101 108 Q84 119 64 117 Q43 119 27 108Z" fill="#123d9b" stroke="#09152f" stroke-width="4"/>
+<path d="M48 54 Q63 49 78 54 L88 79 L64 99 L40 79Z" fill="#ef7627" stroke="#7c3519" stroke-width="3"/>
+<path d="M39 62 L53 72 L47 96 L31 108 L26 84Z M89 62 L75 72 L81 96 L97 108 L102 84Z" fill="#164eb7" stroke="#09152f" stroke-width="3"/>
+<path d="M38 94 Q64 104 90 94 L85 111 Q64 121 43 111Z" fill="#f5c64e" stroke="#765018" stroke-width="3"/>
+<path d="M47 101 L81 101" stroke="#fff0b1" stroke-width="3"/>
+<path d="M31 75 Q18 83 20 105 L29 122 Q39 126 44 115 L40 88 L50 78Z M97 75 Q110 83 108 105 L99 122 Q89 126 84 115 L88 88 L78 78Z" fill="#17449e" stroke="#09152f" stroke-width="4"/>
+
+<!-- forearms, fists and gloves -->
+<path d="M23 105 Q15 108 18 120 L27 131 Q38 134 42 124 L37 111Z M105 105 Q113 108 110 120 L101 131 Q90 134 86 124 L91 111Z" fill="url(#skin)" stroke="#633b35" stroke-width="2.5"/>
+<path d="M22 119 Q30 114 39 122 L36 132 Q27 136 19 126Z M89 122 Q98 114 106 119 L109 126 Q101 136 92 132Z" fill="#f7f8ff" stroke="#17213a" stroke-width="2.5"/>
+<!-- face and jaw -->
+<path d="M42 22 Q62 10 83 22 Q94 34 86 54 Q78 70 64 70 Q48 68 40 53 Q33 36 42 22Z" fill="url(#skin)" stroke="#251c27" stroke-width="3"/>
+<path d="M40 39 Q30 34 32 47 Q35 56 43 52" fill="#e6a078" stroke="#251c27" stroke-width="2"/>
+<!-- fierce high-volume hair -->
+<path d="M39 44 L20 34 L34 30 L24 13 L46 24 L43 3 L60 19 L69 1 L77 22 L96 9 L88 31 L110 27 L94 44 L84 50 L79 36 L69 46 L61 32 L51 47 L45 37Z" fill="url(#hair)" stroke="#7a3d08" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M35 29 L29 18 L44 28 M51 27 L48 13 L59 29 M70 25 L76 12 L78 30 M88 32 L101 28 L86 40" fill="none" stroke="#fff7b1" stroke-width="3"/>
+<!-- sharp eyes -->
+<path d="M43 40 L58 36 L56 42 L43 45Z M67 36 L83 40 L81 45 L67 42Z" fill="#17151b"/>
+<path d="M45 46 Q52 42 58 46 L56 50 L46 50Z M68 46 Q75 42 81 46 L79 50 L69 50Z" fill="#fff"/>
+<path d="M48 47 L56 47 M71 47 L79 47" stroke="#159ba8" stroke-width="3" stroke-linecap="round"/>
+<path d="M63 48 L60 56 L65 57 M53 62 Q64 67 75 61" fill="none" stroke="#743d39" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M34 47 Q24 54 31 64" fill="none" stroke="#e9bd55" stroke-width="3.5"/><circle cx="31" cy="66" r="5.5" fill="#25d8b4" stroke="#fff0a0" stroke-width="2.5"/><path d="M94 47 Q104 54 97 64" fill="none" stroke="#e9bd55" stroke-width="3.5"/><circle cx="97" cy="66" r="5.5" fill="#25d8b4" stroke="#fff0a0" stroke-width="2.5"/>
+<path d="M43 78 L52 91 M85 78 L76 91" fill="none" stroke="#8db7ff" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M13 53 L25 62 L17 78 L32 88 M115 53 L102 63 L111 79 L96 89 M18 116 L34 108 L29 98 M110 116 L94 108 L99 98" fill="none" stroke="#fff6a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
