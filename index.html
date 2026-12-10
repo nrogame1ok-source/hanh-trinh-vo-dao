@@ -1250,21 +1250,6 @@ function draw(){
  if(activeMap>0)drawGate(sx+72,'VỀ MAP TRƯỚC',true);
  drawGate(sx+MAP_WIDTH-72,activeMap===mapZones.length-1?'ĐÍCH ĐẾN':(gateOpen?'SANG MAP':'CHƯA MỞ'),gateOpen);
  ctx.restore();
- // Lớp hiển thị dự phòng ở tọa độ màn hình để nhân vật và quái luôn được vẽ rõ.
- {
-  const px=player.x-camX,py=player.y-camY;
-  ctx.save();ctx.translate(px,py);ctx.scale(facingX<0?-1:1,1);
-  ctx.fillStyle='#101827';ctx.beginPath();ctx.ellipse(0,14,17,5,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=fusionTime>0?'#e8c95b':selectedPlanet==='earth'?'#e8c66b':selectedPlanet==='namek'?'#55b879':'#477bd1';
-  ctx.fillRect(-10,-31,20,32);ctx.fillStyle='#f0c9a5';ctx.beginPath();ctx.arc(0,-42,11,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=selectedPlanet==='namek'?'#23864c':'#26364c';ctx.beginPath();ctx.arc(0,-46,12,Math.PI,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#f0c9a5';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,-23);ctx.lineTo(-14,-8);ctx.moveTo(8,-23);ctx.lineTo(14,-8);ctx.moveTo(-5,0);ctx.lineTo(-8,12);ctx.moveTo(5,0);ctx.lineTo(8,12);ctx.stroke();ctx.restore();
-  for(const m of monsters){
-   if(!m.alive||Math.floor(m.homeX/MAP_WIDTH)!==activeMap)continue;
-   const mx=m.x-camX,my=m.y-camY;if(mx < -70||mx > vw+70||my < -70||my > vh+70)continue;
-   const type=monsterTypes[m.type];if(type)drawMonsterSprite({...m,x:mx,y:my},type);
-  }
- }
  if(transformFlashTime>0){const progress=1-transformFlashTime/2.4,pulse=Math.max(0,Math.sin(progress*Math.PI*7)),surge=.5+.5*Math.sin(tickClock*12);ctx.save();ctx.globalAlpha=.07+pulse*.48;ctx.fillStyle='#fffbe8';ctx.fillRect(0,0,vw,vh);const glow=ctx.createRadialGradient(vw/2,vh/2,10,vw/2,vh/2,Math.max(vw,vh)*.72);glow.addColorStop(0,'#fff8cf');glow.addColorStop(.52,'#ffe77a66');glow.addColorStop(1,'#ffe77a00');ctx.globalAlpha=.22+surge*.25;ctx.fillStyle=glow;ctx.fillRect(0,0,vw,vh);ctx.globalAlpha=.8;ctx.strokeStyle='#fff4b0';ctx.shadowColor='#ffe77a';ctx.shadowBlur=20;ctx.lineWidth=3;for(let k=0;k<3;k++){const radius=36+((progress*210+k*44)%190),screenX=player.x-camX,screenY=player.y-camY;ctx.beginPath();ctx.ellipse(screenX,screenY-24,radius*.62,radius,0,0,Math.PI*2);ctx.stroke();}for(let k=0;k<10;k++){const a=tickClock*2.7+k*Math.PI/5,rad=48+((k*29+tickClock*90)%95),px=player.x-camX+Math.cos(a)*rad,py=player.y-camY-24+Math.sin(a)*rad;ctx.globalAlpha=.5+surge*.45;ctx.fillStyle=k%2?'#fff':'#ffe16b';ctx.beginPath();ctx.arc(px,py,2+surge*2.5,0,Math.PI*2);ctx.fill();}ctx.restore();}
 }
 // Dọn số sát thương theo thời gian thực, độc lập tốc độ khung hình
