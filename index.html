@@ -1056,16 +1056,76 @@ function drawStickHero(moving,runBob){
 }
 function drawFusionSequence(){
  if(fusionAnimTime<=0)return;
- const p=1-fusionAnimTime/2.8,pulse=.5+.5*Math.sin(tickClock*15),cx=player.x,cy=player.y-34;
- const potara=fusionMode==='potara',gold=potara?'#ffdc83':'#ffe987',blue=potara?'#ff8bd1':'#68f5e8';
- ctx.save();ctx.globalCompositeOperation='lighter';
+ const p=Math.max(0,Math.min(1,1-fusionAnimTime/2.8)),pulse=.5+.5*Math.sin(tickClock*18),surge=Math.sin(p*Math.PI);
+ const cx=player.x,cy=player.y-34,potara=fusionMode==='potara';
+ const gold=potara?'#ffe2a6':'#fff3a0',blue=potara?'#ff78c9':'#55f4ff',hot=potara?'#fff0d4':'#e9ffff';
+ const ease=1-Math.pow(1-p,3),burst=Math.max(0,(p-.72)/.28);
+ ctx.save();
+ // Hạ sáng hậu cảnh quanh tâm hợp thể để cao trào nổi bật hơn.
+ const shade=ctx.createRadialGradient(cx,cy,34,cx,cy,Math.max(vw,vh)*.72);
+ shade.addColorStop(0,'rgba(5,8,22,0)');
+ shade.addColorStop(.48,'rgba(5,8,22,.13)');
+ shade.addColorStop(1,'rgba(2,4,14,.48)');
+ ctx.fillStyle=shade;ctx.fillRect(cx-vw,cy-vh,vw*2,vh*2);
+ ctx.globalCompositeOperation='lighter';
+ // Vòng phong ấn dưới chân và sóng xung kích mở rộng.
+ const groundY=player.y+13;
+ for(let k=0;k<4;k++){
+  const q=(p*1.45+k*.23)%1,r=24+q*155;
+  ctx.globalAlpha=(1-q)*(.24+pulse*.2);ctx.strokeStyle=k%2?blue:gold;ctx.lineWidth=2.5+(1-q)*2;
+  ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=18;
+  ctx.beginPath();ctx.ellipse(cx,groundY,r,r*.28,tickClock*.25+k*.4,0,Math.PI*2);ctx.stroke();
+ }
+ // Hai luồng năng lượng xoắn vào nhau.
  const sourceX=fusionAnimStartX,sourceY=fusionAnimStartY-22;
- ctx.globalAlpha=.25+pulse*.3;ctx.strokeStyle=blue;ctx.lineWidth=5;ctx.shadowColor=blue;ctx.shadowBlur=22;
- ctx.beginPath();ctx.moveTo(sourceX,sourceY);ctx.quadraticCurveTo((sourceX+cx)/2,cy-75+Math.sin(tickClock*9)*18,cx,cy);ctx.stroke();
- ctx.strokeStyle=gold;ctx.lineWidth=3;ctx.globalAlpha=.35+pulse*.35;ctx.beginPath();ctx.moveTo(sourceX+7,sourceY);ctx.quadraticCurveTo((sourceX+cx)/2,cy+65+Math.cos(tickClock*8)*16,cx+5,cy);ctx.stroke();
- for(let k=0;k<3;k++){const a=tickClock*(2.8+k*.35)+k*Math.PI*2/3,r=24+p*48+k*9;ctx.globalAlpha=.48+pulse*.32;ctx.strokeStyle=k%2?blue:gold;ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(cx,cy,r*.72,r*1.18,a,0,Math.PI*2);ctx.stroke();}
- for(let k=0;k<18;k++){const a=tickClock*2.4+k*Math.PI/9,rad=18+((k*17+tickClock*95)%74),x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad*1.25;ctx.globalAlpha=.4+pulse*.55;ctx.fillStyle=k%2?gold:blue;ctx.beginPath();ctx.arc(x,y,1.8+pulse*2,0,Math.PI*2);ctx.fill();}
- if(p>.78){const flash=(p-.78)/.22;ctx.globalAlpha=Math.max(0,flash)*(.35+pulse*.35);ctx.fillStyle='#fff8d8';ctx.fillRect(cx-75,cy-90,150,150);}
+ for(let lane=0;lane<4;lane++){
+  const color=lane%2?blue:gold;
+  ctx.globalAlpha=.25+pulse*.38;ctx.strokeStyle=color;ctx.lineWidth=lane<2?5:2.2;ctx.shadowColor=color;ctx.shadowBlur=24;
+  ctx.beginPath();
+  for(let j=0;j<=24;j++){
+   const t=j/24,x=sourceX+(cx-sourceX)*t+Math.sin(t* Math.PI*3+tickClock*8+lane)*Math.sin(t*Math.PI)*26;
+   const y=sourceY+(cy-sourceY)*t+Math.cos(t*Math.PI*2+tickClock*7+lane)*Math.sin(t*Math.PI)*34;
+   if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+ }
+ // Các quỹ đạo elip dựng đứng, quay nhanh quanh nhân vật.
+ for(let k=0;k<5;k++){
+  const a=tickClock*(2.7+k*.19)+k*Math.PI/5,r=34+ease*54+k*7;
+  ctx.globalAlpha=.38+pulse*.34;ctx.strokeStyle=k%2?blue:gold;ctx.lineWidth=k===0?4:2;
+  ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=20;
+  ctx.beginPath();ctx.ellipse(cx,cy,r*.68,r*1.22,a,0,Math.PI*2);ctx.stroke();
+ }
+ // Tia sét năng lượng ngoằn ngoèo.
+ for(let k=0;k<9;k++){
+  const a=tickClock*1.7+k*Math.PI*2/9,inner=31+pulse*8,outer=76+surge*44;
+  const sx=cx+Math.cos(a)*inner,sy=cy+Math.sin(a)*inner;
+  const ex=cx+Math.cos(a+.12)*outer,ey=cy+Math.sin(a+.12)*outer*1.2;
+  ctx.globalAlpha=.3+pulse*.55;ctx.strokeStyle=k%2?blue:gold;ctx.lineWidth=1.8+(k%3);
+  ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(sx,sy);
+  for(let n=1;n<=4;n++){const t=n/5;ctx.lineTo(sx+(ex-sx)*t+Math.sin(t*19+k+tickClock*20)*9,sy+(ey-sy)*t+Math.cos(t*17+k+tickClock*18)*8);}
+  ctx.lineTo(ex,ey);ctx.stroke();
+ }
+ // Tia năng lượng dựng lên từ mặt đất.
+ for(let k=0;k<12;k++){
+  const x=cx-105+k*19+Math.sin(tickClock*5+k)*8,h=35+((k*23+tickClock*72)%95)+surge*35;
+  ctx.globalAlpha=.18+pulse*.3;ctx.strokeStyle=k%2?blue:gold;ctx.lineWidth=2;ctx.shadowBlur=13;ctx.shadowColor=ctx.strokeStyle;
+  ctx.beginPath();ctx.moveTo(x,groundY+4);ctx.lineTo(x+Math.sin(tickClock*7+k)*7,groundY-h);ctx.stroke();
+ }
+ // Mảnh sáng bay xoáy về tâm.
+ for(let k=0;k<34;k++){
+  const a=tickClock*2.8+k*Math.PI*2/34,rad=18+((k*29+tickClock*125)%112),x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad*1.3;
+  ctx.globalAlpha=.35+pulse*.58;ctx.fillStyle=k%2?gold:blue;ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;
+  ctx.beginPath();ctx.arc(x,y,1.5+pulse*2.2,0,Math.PI*2);ctx.fill();
+ }
+ // Cú nổ trắng ở nhịp cuối, sau đó thu thành hào quang.
+ if(p>.72){
+  const flash=Math.max(0,1-Math.abs(p-.86)/.14),radius=38+burst*100;
+  ctx.globalAlpha=flash*(.25+pulse*.45);ctx.fillStyle=hot;ctx.shadowColor=hot;ctx.shadowBlur=48;
+  ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=flash*.9;ctx.strokeStyle='#ffffff';ctx.lineWidth=5+flash*5;
+  ctx.beginPath();ctx.ellipse(cx,groundY,42+burst*145,16+burst*38,0,0,Math.PI*2);ctx.stroke();
+ }
  ctx.restore();
 }
 function draw(){
