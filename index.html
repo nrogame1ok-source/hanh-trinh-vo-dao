@@ -105,10 +105,10 @@ const earthSprite=new Image();earthSprite.src='assets/earth.svg?v=3';
 const namekSprite=new Image();namekSprite.src='assets/namek.svg?v=3';
 
 const ssj2Sprite=new Image();ssj2Sprite.src='assets/vegeta-ssj2.svg?v=1';
-const fusionSprite=new Image();fusionSprite.src='assets/vegito.svg?v=2';
-const fusionSsj2Sprite=new Image();fusionSsj2Sprite.src='assets/vegito-ssj2.svg?v=2';
-const fusionRegularSprite=new Image();fusionRegularSprite.src='assets/fusion-regular.svg?v=1';
-const fusionRegularSsj2Sprite=new Image();fusionRegularSsj2Sprite.src='assets/fusion-regular-ssj2.svg?v=1';
+const fusionSprite=new Image();fusionSprite.src='assets/vegito.svg?v=3';
+const fusionSsj2Sprite=new Image();fusionSsj2Sprite.src='assets/vegito-ssj2.svg?v=3';
+const fusionRegularSprite=new Image();fusionRegularSprite.src='assets/fusion-regular.svg?v=2';
+const fusionRegularSsj2Sprite=new Image();fusionRegularSsj2Sprite.src='assets/fusion-regular-ssj2.svg?v=2';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const pad=document.getElementById('joystick'),knob=document.getElementById('knob');
 const status=document.getElementById('status');
@@ -355,11 +355,11 @@ let cloudUserId=null,cloudReady=false,cloudInitRunning=false,cloudInitUserId=nul
 let worldChannel=null,worldChannelKey='',worldJoined=false,worldStarting=false,worldRealtimeClock=0,worldPresenceClock=0,worldRetryAt=0,worldRetryDelay=1000;
 const remotePlayers=new Map();
 function worldRoomName(){return 'nro-world-'+(selectedPlanet||'unselected')+'-'+activeMap;}
-function worldPlayerPayload(){return {userId:cloudUserId,name:String(hero.name||'Võ sinh').slice(0,24),x:Math.round(player.x),y:Math.round(player.y),map:activeMap,planet:selectedPlanet||'',form:activeTransformStage||0,fusion:fusionTime>0,facing:facingX<0?-1:1};}
+function worldPlayerPayload(){return {userId:cloudUserId,name:String(hero.name||'Võ sinh').slice(0,24),x:Math.round(player.x),y:Math.round(player.y),map:activeMap,planet:selectedPlanet||'',form:activeTransformStage||0,fusion:fusionTime>0,fusionMode:fusionMode==='potara'?'potara':'regular',facing:facingX<0?-1:1};}
 function acceptWorldPlayer(p){
  if(!p||!p.userId||p.userId===cloudUserId||p.planet!==(selectedPlanet||'')||Number(p.map)!==activeMap)return;
  const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y))return;
- remotePlayers.set(String(p.userId),{userId:String(p.userId),name:String(p.name||'Võ sinh').slice(0,24),x,y,form:Math.max(0,Math.min(transformForms.length,Number(p.form)||0)),fusion:!!p.fusion,facing:Number(p.facing)<0?-1:1});
+ remotePlayers.set(String(p.userId),{userId:String(p.userId),name:String(p.name||'Võ sinh').slice(0,24),x,y,planet:String(p.planet||''),form:Math.max(0,Math.min(transformForms.length,Number(p.form)||0)),fusion:!!p.fusion,fusionMode:p.fusionMode==='potara'?'potara':'regular',facing:Number(p.facing)<0?-1:1});
 }
 async function startWorldRealtime(){
  if(!cloudReady||!cloudUserId||!window.nroSupabase)return;
@@ -410,21 +410,22 @@ function updateWorldRealtime(dt){
 function drawRemotePlayers(){
  for(const p of remotePlayers.values()){
   if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
-  const sprite=p.planet==='earth'?earthSprite:p.planet==='namek'?namekSprite:(p.fusion?fusionSprite:vegetaSprite);
+  const sprite=p.fusion?(p.form>0?(p.fusionMode==='potara'?fusionSsj2Sprite:fusionRegularSsj2Sprite):(p.fusionMode==='potara'?fusionSprite:fusionRegularSprite)):(p.planet==='earth'?earthSprite:p.planet==='namek'?namekSprite:vegetaSprite);
   if(!sprite.complete||!sprite.naturalWidth)continue;
   const form=p.form||0,oldStage=activeTransformStage;
   ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.facing||1,1);
   ctx.fillStyle='#10182766';ctx.beginPath();ctx.ellipse(0,1,18,5,0,0,Math.PI*2);ctx.fill();
-  if(form>0){
+  if(p.fusion){const pulse=.5+.5*Math.sin(tickClock*8),gold=p.fusionMode==='potara';ctx.globalAlpha=.18+pulse*.12;ctx.fillStyle=gold?'#ffd85b':'#5be7ff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=24;ctx.beginPath();ctx.ellipse(0,-43,39+pulse*4,51+pulse*4,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.shadowBlur=0;}
+  if(form>0&&!p.fusion){
    const color=transformForms[form-1]?.color||'#ffe477';
    const pulse=.5+.5*Math.sin(tickClock*9);
    ctx.globalAlpha=.24+pulse*.12;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=20;
    ctx.beginPath();ctx.ellipse(0,-39,34+pulse*3,45+pulse*3,0,0,Math.PI*2);ctx.fill();
    ctx.globalAlpha=1;ctx.shadowBlur=0;
   }
-  ctx.imageSmoothingEnabled=true;ctx.drawImage(sprite,-32,-80,64,80);
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(sprite,p.fusion?-36:-32,p.fusion?-90:-80,p.fusion?72:64,p.fusion?90:80);
   activeTransformStage=form;
-  if(form>0&&p.planet!=='namek')drawTransformHair();
+  if(!p.fusion&&form>0&&p.planet!=='namek')drawTransformHair();
   activeTransformStage=oldStage;
   ctx.shadowBlur=0;ctx.fillStyle='#fff0a6';ctx.font='bold 11px system-ui';ctx.textAlign='center';
   ctx.strokeStyle='#101827';ctx.lineWidth=3;ctx.strokeText(p.name,0,-88);ctx.fillText(p.name,0,-88);
@@ -1025,8 +1026,9 @@ function drawStickHero(moving,runBob){
  // Bóng chân giữ nhân vật bám mặt đất khi chạy/nhảy pose.
  ctx.save();ctx.scale(1/pose.x,1/pose.y);ctx.globalAlpha=.22;
  ctx.fillStyle='#101827';ctx.beginPath();ctx.ellipse(0,1,17,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ if(fused){const pulse=.5+.5*Math.sin(tickClock*8),potara=fusionMode==='potara';ctx.save();ctx.globalAlpha=.2+pulse*.12;ctx.fillStyle=potara?'#ffd45a':'#58dcff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=27;ctx.beginPath();ctx.ellipse(0,-43,39+pulse*4,52+pulse*4,0,0,Math.PI*2);ctx.fill();ctx.restore();}
  ctx.imageSmoothingEnabled=true;
- ctx.drawImage(sprite,-32,-80,64,80);
+ ctx.drawImage(sprite,fused?-36:-32,fused?-90:-80,fused?72:64,fused?90:80);
  if(playerAction==='transform'){
   const yellPulse=.5+.5*Math.sin(tickClock*17);
   ctx.save();
