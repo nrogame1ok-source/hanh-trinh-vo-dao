@@ -108,7 +108,8 @@ const earthFormSprites=[1,2,3,4,5].map((stage)=>{const img=new Image();img.src='
 const namekSprite=new Image();namekSprite.src='assets/namek.svg?v=3';
 
 const ssj2Sprite=new Image();ssj2Sprite.src='assets/vegeta-ssj2.svg?v=1';
-const vegetaFormSprites=[vegetaSprite,ssj2Sprite,...['ssj4','blue','blue-complete','ultra-ego','ultra-ego-2','ultra-ego-3'].map(form=>{const img=new Image();img.src='assets/vegeta-'+form+'.svg?v=1';return img;})];
+const vegetaSsj1Sprite=new Image();vegetaSsj1Sprite.src='assets/vegeta-ssj1.svg?v=1';
+const vegetaFormSprites=[vegetaSsj1Sprite,ssj2Sprite,...['ssj4','blue','blue-complete','ultra-ego','ultra-ego-2','ultra-ego-3'].map(form=>{const img=new Image();img.src='assets/vegeta-'+form+'.svg?v=1';return img;})];
 const fusionSprite=new Image();fusionSprite.src='assets/vegito.svg?v=3';
 const fusionSsj2Sprite=new Image();fusionSsj2Sprite.src='assets/vegito-ssj2.svg?v=3';
 const fusionRegularSprite=new Image();fusionRegularSprite.src='assets/fusion-regular.svg?v=2';
@@ -478,7 +479,7 @@ function drawRemotePlayers(){
   }
   ctx.imageSmoothingEnabled=true;ctx.drawImage(sprite,p.fusion?-36:-32,p.fusion?-90:-80,p.fusion?72:64,p.fusion?90:80);
   activeTransformStage=form;
-  if(!p.fusion&&form>0&&p.planet!=='namek'&&p.planet!=='earth'&&form<3)drawTransformHair();
+  if(!p.fusion&&form>0&&p.planet!=='namek'&&p.planet!=='earth'&&p.planet!=='xayda'&&form<3)drawTransformHair();
   activeTransformStage=oldStage;
   ctx.shadowBlur=0;ctx.fillStyle='#fff0a6';ctx.font='bold 11px system-ui';ctx.textAlign='center';
   ctx.strokeStyle='#101827';ctx.lineWidth=3;ctx.strokeText(p.name,0,-88);ctx.fillText(p.name,0,-88);
@@ -1314,7 +1315,7 @@ function drawStickHero(moving,runBob){
   for(let k=0;k<2;k++){const side=k===0?-1:1;ctx.beginPath();ctx.moveTo(side*19,-62);ctx.lineTo(side*(23+yellPulse*2),-67-yellPulse*2);ctx.stroke();}
   ctx.restore();
  }
- if(!fused&&selectedPlanet!=='namek'&&selectedPlanet!=='earth'&&activeTransformStage>0&&activeTransformStage<3)drawTransformHair();
+ if(!fused&&selectedPlanet!=='namek'&&selectedPlanet!=='earth'&&selectedPlanet!=='xayda'&&activeTransformStage>0&&activeTransformStage<3)drawTransformHair();
  if(fusionTime>0&&!ssj2Form){const pulse=.5+.5*Math.sin(tickClock*9);ctx.save();ctx.globalAlpha=.75+pulse*.2;ctx.strokeStyle='#fff2a1';ctx.lineWidth=2;ctx.shadowColor='#f6c94e';ctx.shadowBlur=13;for(let k=0;k<4;k++){const side=k%2?1:-1,yy=-60+k*17,xx=side*(27+Math.sin(tickClock*12+k)*3);ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-side*7,yy+7);ctx.lineTo(xx+side*2,yy+13);ctx.stroke();}ctx.fillStyle='#ffe88a';ctx.font='900 7px system-ui';ctx.textAlign='center';ctx.shadowBlur=8;ctx.fillText(fusionMode==='potara'?'POTARA':'HỢP THỂ',0,-84);ctx.restore();}
  if(activeTransformStage>=2){
   const formColor=transformForms[activeTransformStage-1]?.color||'#fff6a0',pulse=.6+.4*Math.sin(tickClock*(activeTransformStage>=6?20:15));
