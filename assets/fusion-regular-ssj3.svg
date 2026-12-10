@@ -5,6 +5,15 @@
  <linearGradient id="pants" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9c8e3"/></linearGradient>
  <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#315fbd"/><stop offset="1" stop-color="#101d4d"/></linearGradient>
 </defs>
+<!-- SSJ3: long flowing mane behind the shoulders, not short spikes/three thin strands -->
+<g id="ssj3-long-hair" stroke="#8b4b0b" stroke-width="2.8" stroke-linejoin="round">
+ <path d="M39 27 Q24 30 18 49 Q12 69 17 91 Q19 111 10 139 Q29 132 38 111 Q45 91 43 70 L51 45Z" fill="url(#hair)"/>
+ <path d="M89 27 Q104 30 110 49 Q116 69 111 91 Q109 111 118 139 Q99 132 90 111 Q83 91 85 70 L77 45Z" fill="url(#hair)"/>
+ <path d="M47 31 Q38 51 42 76 Q45 103 34 132 Q53 119 58 94 L61 51Z" fill="url(#hair)"/>
+ <path d="M81 31 Q90 51 86 76 Q83 103 94 132 Q75 119 70 94 L67 51Z" fill="url(#hair)"/>
+ <path d="M25 49 Q19 86 23 119 M37 48 Q31 83 37 108 M103 49 Q109 86 105 119 M91 48 Q97 83 91 108" fill="none" stroke="#fff2b0" stroke-width="2.4" opacity=".85"/>
+</g>
+
 
 <!-- boots and powerful legs -->
 <path d="M43 108 L38 137 L25 147 Q22 153 30 155 L58 155 Q64 152 58 145 L56 135 L65 112Z" fill="url(#pants)" stroke="#10172b" stroke-width="3.5"/>
