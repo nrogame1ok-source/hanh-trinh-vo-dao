@@ -906,7 +906,7 @@ function update(dt){
  if(keys.has('arrowright')||keys.has('d'))x+=1;
  if(keys.has('arrowup')||keys.has('w'))y-=1;
  if(keys.has('arrowdown')||keys.has('s'))y+=1;
- if(transformFlashTime>0){x=0;y=0;}
+ if(transformFlashTime>0||fusionAnimTime>0){x=0;y=0;}
  let chargingSkill3=selectedPlanet==='xayda'&&xaydaRegenTime>0;if(chargingSkill3&&Math.hypot(x,y)>.08){finishXaydaRegen(true);chargingSkill3=false;}
  const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
  const mapMinX=activeMap*MAP_WIDTH+player.r,mapMaxX=(activeMap+1)*MAP_WIDTH-player.r;const wantedX=player.x+x*player.speed*dt;if((wantedX<mapMinX&&x<0)||(wantedX>mapMaxX&&x>0)){status.textContent='🗺️ Mở BẢN ĐỒ để chuyển sang khu vực khác.';}player.x=Math.max(mapMinX,Math.min(mapMaxX,wantedX));
