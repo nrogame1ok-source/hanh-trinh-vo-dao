@@ -140,7 +140,9 @@ function choosePlanet(id){
  if(selectedPlanet&&selectedPlanet!==id){status.textContent='Bạn đã khóa hành tinh '+(selectedPlanet==='earth'?'Trái Đất':selectedPlanet==='namek'?'Namek':'Xayda')+'.';return;}
  selectedPlanet=id;transformForms=id==='xayda'?vegetaTransformForms:earthTransformForms;planetTheme=profile;heroName.textContent=(hero.name||'Võ sinh')+' · '+profile.name;renderXaydaSkills();renderEarthSkills();updateTransformSkillLabel();const skillNames=id==='xayda'?['Đấm Galick','Đạn Ki Atomic','Tái tạo','Biến hình']:id==='earth'?['Đấm Dragon','Tái tạo','Biến hình','Tuyệt kỹ']:['Chưởng KI','Tái tạo','Biến hình','Tuyệt kỹ'];document.querySelectorAll('.skill-slot').forEach((b,i)=>{const label=b.querySelector('b'),icon=b.querySelector('.skill-icon');if(label)label.textContent=skillNames[i]||'';if(i===0&&icon)icon.textContent=id==='earth'?'🐉':id==='xayda'?'⚡':'💨';b.style.display=(i===4&&id!=='xayda')?'none':''});
  try{localStorage.setItem('htvd_planet',id)}catch(e){}
- planetSelect.classList.add('is-hidden');planetSelect.style.display='none';planetSelect.setAttribute('aria-hidden','true');saveGame();status.textContent='Đã khóa hành tinh '+(id==='earth'?'Trái Đất':id==='namek'?'Namek':'Xayda')+'. Chúc bạn chơi vui!';
+ planetSelect.classList.add('is-hidden');planetSelect.style.display='none';planetSelect.setAttribute('aria-hidden','true');
+ if(worldPresenceChannel&&worldPresenceJoined)worldPresenceChannel.track(worldPlayerPayload()).catch(e=>console.warn('World presence planet refresh failed',e));
+ saveGame();status.textContent='Đã khóa hành tinh '+(id==='earth'?'Trái Đất':id==='namek'?'Namek':'Xayda')+'. Chúc bạn chơi vui!';
 }
 document.querySelectorAll('#planetSelect .planet-choice[data-planet]').forEach(button=>{button.onclick=e=>{e.preventDefault();e.stopPropagation();choosePlanet(button.dataset.planet);};});
 planetMenuBtn.addEventListener('click',openCharacterInfo);
@@ -426,7 +428,7 @@ async function startWorldRealtime(){
  const room=worldRoomName();if(worldChannel&&worldChannelKey===room)return;
  if(worldStarting)return;
  worldStarting=true;
- const old=worldChannel;worldChannel=null;worldJoined=false;worldChannelKey=room;remotePlayers.clear();
+ const old=worldChannel;worldChannel=null;worldJoined=false;worldChannelKey=room;
  if(old){try{await old.unsubscribe();}catch(e){}}
  if(!cloudReady||!cloudUserId){worldStarting=false;return;}
  try{
@@ -492,6 +494,7 @@ async function startWorldPresence(){
      if(worldPresenceChannel===channel){worldPresenceChannel=null;worldPresenceChannelKey='';}
      worldPresenceRetryAt=Date.now()+worldPresenceRetryDelay;
      console.warn('World presence track/send failed',e);
+     status.textContent='Lỗi đồng bộ người chơi: '+String(e.message||e).slice(0,100);
      try{await channel.unsubscribe();}catch(ignore){}
     }
    }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
@@ -500,6 +503,7 @@ async function startWorldPresence(){
     worldPresenceRetryAt=Date.now()+worldPresenceRetryDelay;
     worldPresenceRetryDelay=Math.min(worldPresenceRetryDelay*2,15000);
     console.warn('World presence channel state',state,err||'');
+    status.textContent='Mất kết nối người chơi ('+state+')'+(err?.message?' · '+String(err.message).slice(0,80):'')+'.';
     try{await channel.unsubscribe();}catch(ignore){}
    }
   });
