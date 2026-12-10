@@ -658,7 +658,39 @@ const mapGuides=[
  {name:'Pháp sư lưu vong',emoji:'✨',color:'#a77a9e',message:'Ma thuật của Babidi làm vùng đất biến dạng. Hãy cẩn thận với những cánh cổng năng lượng.'},
  {name:'Đệ tử Kaioshin',emoji:'🌟',color:'#79a6ba',message:'Đây là thánh địa linh thiêng. Chỉ người có ý chí vững vàng mới vượt qua thử thách cuối.'}
 ];
+const mapResidents=[
+ {name:'Người đưa thư',emoji:'📮',color:'#b88b5c',message:'Ta thường đi khắp vùng này để chuyển tin. Hãy quan sát các lối nhỏ, chúng có thể dẫn đến cảnh vật thú vị.'},
+ {name:'Người giữ ốc đảo',emoji:'🌴',color:'#c49b56',message:'Ốc đảo là nơi nghỉ chân an toàn giữa sa mạc. Đừng đi quá xa khỏi dấu mốc cát.'},
+ {name:'Người nhặt thiên thạch',emoji:'☄️',color:'#8a9aa7',message:'Những mảnh đá phát sáng còn sót lại sau vụ va chạm. Chúng là dấu tích của một trận mưa sao.'},
+ {name:'Người canh cửa hang',emoji:'🪔',color:'#a17b55',message:'Các vách đá có nhiều khe hẹp. Hãy đi vòng qua những tảng đá lớn để khám phá hang sâu.'},
+ {name:'Thợ rèn',emoji:'⚒️',color:'#8b969b',message:'Khoáng thạch ở núi này rất cứng. Những lối men theo chân núi thường dễ đi hơn.'},
+ {name:'Người sửa tàu',emoji:'🛠️',color:'#a66c5c',message:'Các mảnh tàu vỡ được gom lại ở bãi đáp cũ. Khu vực quanh xác tàu vẫn còn nhiều chướng ngại.'},
+ {name:'Người hái thuốc',emoji:'🌿',color:'#8aa58b',message:'Sương mù che khuất nhiều lối đi. Hãy men theo những ngọn đèn để không lạc đường.'},
+ {name:'Người đưa tin',emoji:'📯',color:'#a28ab5',message:'Lối lên pháo đài có nhiều khúc quanh. Quan sát tháp canh để tìm hướng đi.'},
+ {name:'Võ sinh tập sự',emoji:'🥋',color:'#c3a36b',message:'Các võ sĩ thường khởi động ở sân ngoài trước khi bước vào võ đài chính.'},
+ {name:'Quân y doanh trại',emoji:'⛑️',color:'#b7a78e',message:'Lều quân y nằm ngoài tuyến tuần tra. Hãy chú ý những lối đi giữa các khu lều.'},
+ {name:'Người chăn đàn',emoji:'🐉',color:'#83a987',message:'Những con đường quanh làng được giữ sạch để người Namek đi lại dễ dàng.'},
+ {name:'Người trồng nấm',emoji:'🍄',color:'#9abf8c',message:'Nấm lớn mọc thành từng cụm. Hãy đi vòng quanh gốc nấm để ngắm các mầm non.'},
+ {name:'Thợ điện',emoji:'🔌',color:'#a28bc0',message:'Các dây dẫn nối giữa những tháp liên lạc. Tránh những đống thiết bị bỏ lại trên đường.'},
+ {name:'Người vận chuyển',emoji:'📦',color:'#b28da9',message:'Hàng hóa được chuyển qua các bậc thềm bên ngoài cung điện.'},
+ {name:'Người giữ bến',emoji:'⚓',color:'#85b39b',message:'Bờ đảo có nhiều lối nhỏ giữa hàng dừa. Hãy chú ý những khoảng trống dẫn ra biển.'},
+ {name:'Thợ xây',emoji:'🧱',color:'#a0a5aa',message:'Các con phố cũ bị chắn bởi gạch đá. Những đoạn đường thông thoáng thường nằm giữa các tòa nhà.'},
+ {name:'Nhà thực vật học',emoji:'🧬',color:'#a7b66f',message:'Đừng chạm vào các kén lạ. Chúng mọc dày ở những khu vực khuất nắng.'},
+ {name:'Người dựng khán đài',emoji:'🪚',color:'#c0aa78',message:'Lối đi quanh đấu trường được chừa rộng cho khán giả và võ sĩ.'},
+ {name:'Người nghiên cứu phép thuật',emoji:'📖',color:'#b18bb2',message:'Các cổng năng lượng tạo thành những vòng sáng. Hãy quan sát từ khoảng cách an toàn.'},
+ {name:'Người giữ đền',emoji:'🕊️',color:'#8db6c8',message:'Những bậc đá quanh thánh địa đã có từ rất lâu. Hãy đi chậm và ngắm cảnh.'}
+];
 function getMapGuidePosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.78,y:world.h*(index%2?.76:.72)};}
+function getMapResidentPosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.32,y:world.h*(index%2?.36:.64)};}
+function drawMapResident(index){
+ const p=getMapResidentPosition(index),g=mapResidents[index];
+ ctx.save();ctx.fillStyle='#10182788';ctx.beginPath();ctx.ellipse(p.x,p.y+13,19,7,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(p.x,p.y-13,9,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=g.color;ctx.fillRect(p.x-12,p.y-5,24,23);
+ ctx.fillStyle='#fff1bd';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(g.emoji+' '+g.name,p.x,p.y-37);
+ ctx.restore();
+}
+function talkToMapResident(index){const g=mapResidents[index];showDialog(g.name,g.message+' Hãy tiếp tục khám phá khu vực nhé!',null);}
 function drawMapGuide(index){
  const p=getMapGuidePosition(index),g=mapGuides[index];
  ctx.save();ctx.fillStyle='#10182788';ctx.beginPath();ctx.ellipse(p.x,p.y+13,19,7,0,0,Math.PI*2);ctx.fill();
@@ -835,7 +867,7 @@ document.getElementById('shopSlotFilter').addEventListener('change',renderShop);
 function openShop(){renderShop();shopPanel.classList.add('open');shopPanel.setAttribute('aria-hidden','false')}
 function closeShop(){shopPanel.classList.remove('open');shopPanel.setAttribute('aria-hidden','true')}
 document.getElementById('shopClose').addEventListener('click',closeShop);shopPanel.addEventListener('click',e=>{if(e.target===shopPanel)closeShop()});shopItems.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const stock=shopStock.find(x=>x[0]===b.dataset.buy),item=itemCatalog.find(x=>x.id===b.dataset.buy);if(!stock||!item)return;const price=stock[1];if(hero.coins<price||inventory.length>=24){renderShop();return;}hero.coins-=price;inventory.push({...getShopItem(item),stars:0,spl:[]});saveGame();renderShop();if(inventoryPanel.classList.contains('open'))renderInventory();status.textContent='Đã mua '+item.name+'!';});
-talkBtn.addEventListener('click',()=>{const gp=getMapGuidePosition(activeMap);const targets=[{d:distance(player,shopkeeper),run:openShop},{d:distance(player,scout),run:talkToScout},{d:distance(player,elder),run:talkToElder},{d:distance(player,gp),run:()=>talkToMapGuide(activeMap)}].sort((a,b)=>a.d-b.d);if(targets[0]&&targets[0].d<115)targets[0].run()});
+talkBtn.addEventListener('click',()=>{const gp=getMapGuidePosition(activeMap),rp=getMapResidentPosition(activeMap);const targets=[{d:distance(player,shopkeeper),run:openShop},{d:distance(player,scout),run:talkToScout},{d:distance(player,elder),run:talkToElder},{d:distance(player,gp),run:()=>talkToMapGuide(activeMap)},{d:distance(player,rp),run:()=>talkToMapResident(activeMap)}].sort((a,b)=>a.d-b.d);if(targets[0]&&targets[0].d<115)targets[0].run()});
 function defeatMonster(m){
   m.alive=false;m.respawn=(m.worldBoss||m.isStoryBoss)?180:(m.isSuper?90:m.isElite?30:8);const d=monsterTypes[m.type];if(disciple||discipleSupport)grantDiscipleExp(d.exp);const expGain=Math.round(d.exp*(1+equipmentPotential/100));const goldGain=Math.round(((m.worldBoss||m.isStoryBoss)?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5)))*(1+equipmentGold/100));gainExp(d.exp);hero.coins+=goldGain;const rewardLines=['💪 +'+expGain+' SM','🪙 +'+goldGain+' vàng'];if(selectedPlanet==='xayda'){const unlockStage=m.worldBoss?5:(['serpent','dark','phoenix','frieza','perfect_cell','kid_buu'].includes(m.type)?4:['dodoria','zarbon','ginyu','dabura','majin_buu'].includes(m.type)?3:m.type==='boss'?3:0);if(unlockStage&&!transformUnlocked(unlockStage)){hero.transformUnlocks=[...new Set([...(Array.isArray(hero.transformUnlocks)?hero.transformUnlocks:[]),unlockStage])];rewardLines.push('⚡ Mở khóa '+transformForms[unlockStage-1].name);saveGame();}}if(!m.worldBoss)rewardLines.push(...giveLoot(m));
  if(m.worldBoss){worldBossDefeated=true;}
@@ -993,7 +1025,7 @@ function update(dt){
  }else if(activeMap===mapZones.length-1&&player.x>=exitX&&Math.abs(player.y-exitY)<105){
   player.x=exitX-8;status.textContent='🏆 Bạn đã đến khu vực cuối cùng!';
  }
- const guidePos=getMapGuidePosition(activeMap),nearElder=distance(player,elder)<105,nearScout=distance(player,scout)<105,nearShop=distance(player,shopkeeper)<105,nearGuide=distance(player,guidePos)<105;const talkTargets=[{d:distance(player,shopkeeper),label:'🛒 CỬA HÀNG'},{d:distance(player,scout),label:'NÓI CHUYỆN'},{d:distance(player,elder),label:'NÓI CHUYỆN'},{d:distance(player,guidePos),label:'📜 HỎI THĂM'}].sort((a,b)=>a.d-b.d);talkBtn.style.display=(nearElder||nearScout||nearShop||nearGuide)?'block':'none';talkBtn.textContent=talkTargets[0]?.label||'NÓI CHUYỆN';
+ const guidePos=getMapGuidePosition(activeMap),residentPos=getMapResidentPosition(activeMap),nearElder=distance(player,elder)<105,nearScout=distance(player,scout)<105,nearShop=distance(player,shopkeeper)<105,nearGuide=distance(player,guidePos)<105,nearResident=distance(player,residentPos)<105;const talkTargets=[{d:distance(player,shopkeeper),label:'🛒 CỬA HÀNG'},{d:distance(player,scout),label:'NÓI CHUYỆN'},{d:distance(player,elder),label:'NÓI CHUYỆN'},{d:distance(player,guidePos),label:'📜 HỎI THĂM'},{d:distance(player,residentPos),label:'💬 TRÒ CHUYỆN'}].sort((a,b)=>a.d-b.d);talkBtn.style.display=(nearElder||nearScout||nearShop||nearGuide||nearResident)?'block':'none';talkBtn.textContent=talkTargets[0]?.label||'NÓI CHUYỆN';
  if(n>.08){facingX=x/(Math.hypot(x,y)||1);facingY=y/(Math.hypot(x,y)||1);walkTime+=dt*11;}else walkTime=0;
  if(actionTime>0)actionTime=Math.max(0,actionTime-dt);else playerAction='';
  if(transformFlashTime>0){transformFlashTime=Math.max(0,transformFlashTime-dt);if(transformFlashTime===0&&pendingTransformStage>0){activeTransformStage=pendingTransformStage;pendingTransformStage=0;ssj2Form=true;updateTransformSkillLabel();saveGame();updateHud();const form=transformForms[activeTransformStage-1];status.textContent='⚡ '+form.name+'! Hao '+form.drain+' KI/giây. Hết KI tự về dạng thường.';}}
@@ -1342,7 +1374,7 @@ function draw(){
  if(shopkeeper.x>=mapStart&&shopkeeper.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(shopkeeper.x,shopkeeper.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(shopkeeper.x,shopkeeper.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8b633f';ctx.fillRect(shopkeeper.x-11,shopkeeper.y-4,22,22);ctx.fillStyle='#ffe08a';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('🛒 '+shopkeeper.name,shopkeeper.x,shopkeeper.y-34);ctx.textAlign='left';}
  // NPC Đội trưởng tuần tra
  if(scout.x>=mapStart&&scout.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(scout.x,scout.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(scout.x,scout.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#547c9f';ctx.fillRect(scout.x-11,scout.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText((mainChapter<=20&&mainMissions[mainChapter-1].npc==='bo'?'❗ ':'')+scout.name,scout.x,scout.y-34);ctx.textAlign='left';}
- drawMapGuide(activeMap);
+ drawMapGuide(activeMap);drawMapResident(activeMap);
  // Monsters: vòng mờ biểu thị ranh giới bãi quái
  for(const m of monsters){if(Math.floor(m.homeX/MAP_WIDTH)!==activeMap||!m.alive)continue;const d=monsterTypes[m.type];ctx.fillStyle='#10182066';ctx.beginPath();ctx.ellipse(m.x,m.y+12,m.worldBoss?25:17,5,0,0,Math.PI*2);ctx.fill();
  if(m.hit>0){ctx.save();ctx.globalAlpha=Math.min(1,m.hit/.18);ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(m.x,m.y-5,m.worldBoss?24:18,0,Math.PI*2);ctx.fill();ctx.restore();}drawMonsterSprite(m,d);if(m.isStoryBoss){ctx.font='bold 10px system-ui';ctx.fillStyle='#ff9c8d';ctx.fillText('BOSS CỐT TRUYỆN',m.x,m.y-34);}else if(m.isSuper||m.isElite){ctx.font='bold 10px system-ui';ctx.fillStyle=m.isSuper?'#ff8cf1':'#ffe08a';ctx.fillText(m.isSuper?'SIÊU QUÁI':'TINH ANH',m.x,m.y-29);}ctx.textAlign='left';const bossBar=!!(m.worldBoss||m.isStoryBoss);drawBar(m.x-(bossBar?34:(m.isSuper||m.isElite?23:18)),m.y-(bossBar?34:(m.isSuper||m.isElite?24:17)),bossBar?68:(m.isSuper||m.isElite?46:36),bossBar?7:(m.isSuper||m.isElite?6:5),m.hp/m.maxHp,bossBar?'#ff514d':(m.isSuper?'#d94bce':(m.isElite?'#f2b84b':'#e65b55')));}
