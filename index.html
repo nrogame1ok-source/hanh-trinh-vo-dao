@@ -1242,66 +1242,66 @@ function drawMapLandmarks(zoneIndex,sx){
  const landmarkX=sx+MAP_WIDTH*.52;
  ctx.save();
  switch(zoneIndex){
-  case 0: // Làng Kakarot: nhà mái ngói
+  case 0: { // Làng Kakarot: nhà mái ngói
    for(let i=0;i<4;i++){const x=sx+MAP_WIDTH*(.22+i*.17),y=mid+(i%2?145:-135);ctx.fillStyle='#76533b';ctx.fillRect(x-42,y-20,84,54);ctx.fillStyle='#b86d4d';ctx.beginPath();ctx.moveTo(x-52,y-20);ctx.lineTo(x,y-58);ctx.lineTo(x+52,y-20);ctx.closePath();ctx.fill();ctx.fillStyle='#e4c58a';ctx.fillRect(x-9,y+2,18,32);}
-   break;
-  case 1: // Sa mạc: gò cát uốn lượn
+   break; }
+  case 1: { // Sa mạc: gò cát uốn lượn
    for(let i=0;i<5;i++){const x=sx+MAP_WIDTH*(.12+i*.19),y=mid+(i%2?210:-190);ctx.fillStyle='#f0d18a55';ctx.beginPath();ctx.ellipse(x,y,190,52,-.12,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffe6ad77';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y-8,150,.12,Math.PI-.12);ctx.stroke();}
-   break;
-  case 2: // Thung lũng Sao Băng: hố thiên thạch
+   break; }
+  case 2: { // Thung lũng Sao Băng: hố thiên thạch
    for(let i=0;i<3;i++){const x=sx+MAP_WIDTH*(.27+i*.24),y=mid+(i-1)*115;ctx.fillStyle='#252b2c88';ctx.beginPath();ctx.ellipse(x,y,95,55,.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b8a16d';ctx.lineWidth=8;ctx.stroke();ctx.fillStyle='#e7d08a99';ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.fill();}
-   break;
-  case 3: // Hang Bọ Cạp: miệng hang
+   break; }
+  case 3: { // Hang Bọ Cạp: miệng hang
    ctx.fillStyle='#241d18aa';ctx.beginPath();ctx.ellipse(landmarkX,mid,210,125,0,Math.PI,Math.PI*2);ctx.lineTo(landmarkX+210,mid+18);ctx.lineTo(landmarkX-210,mid+18);ctx.closePath();ctx.fill();ctx.strokeStyle='#d0a16a';ctx.lineWidth=18;ctx.beginPath();ctx.arc(landmarkX,mid,185,Math.PI,Math.PI*2);ctx.stroke();
-   break;
-  case 4: // Núi Đá: đỉnh núi nhọn
+   break; }
+  case 4: { // Núi Đá: đỉnh núi nhọn
    for(let i=0;i<6;i++){const x=sx+MAP_WIDTH*(.08+i*.17),h=180+(i%3)*75,y=world.h-90;ctx.fillStyle='#414a50';ctx.beginPath();ctx.moveTo(x-115,y);ctx.lineTo(x,y-h);ctx.lineTo(x+125,y);ctx.closePath();ctx.fill();ctx.fillStyle='#c3c9c5';ctx.beginPath();ctx.moveTo(x-22,y-h+35);ctx.lineTo(x,y-h);ctx.lineTo(x+28,y-h+42);ctx.closePath();ctx.fill();}
-   break;
-  case 5: // Căn cứ Pảy Pảy: xác tàu
+   break; }
+  case 5: { // Căn cứ Pảy Pảy: xác tàu
    ctx.save();ctx.translate(landmarkX,mid);ctx.rotate(-.12);ctx.fillStyle='#4a3432';ctx.fillRect(-180,-48,360,96);ctx.fillStyle='#c47d63';ctx.fillRect(-130,-72,115,145);ctx.fillRect(35,-92,72,184);ctx.fillStyle='#1a2732';ctx.fillRect(-95,-35,40,34);ctx.fillRect(48,-48,45,42);ctx.strokeStyle='#d7a17b';ctx.lineWidth=8;ctx.strokeRect(-180,-48,360,96);ctx.restore();
-   break;
-  case 6: // Thành phố ma: bia đá và đèn lồng
+   break; }
+  case 6: { // Thành phố ma: bia đá và đèn lồng
    for(let i=0;i<7;i++){const x=sx+MAP_WIDTH*(.12+i*.12),y=mid+(i%2?155:-155);ctx.fillStyle='#354252';ctx.fillRect(x-17,y-55,34,90);ctx.fillStyle='#9ab7c7';ctx.fillRect(x-24,y-62,48,10);ctx.fillStyle='#9eeaff';ctx.shadowColor='#9eeaff';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(x,y-73,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
-   break;
-  case 7: // Pháo đài: tháp thành
+   break; }
+  case 7: { // Pháo đài: tháp thành
    for(let i=0;i<5;i++){const x=sx+MAP_WIDTH*(.16+i*.17),y=mid+(i%2?145:-145);ctx.fillStyle='#352d43';ctx.fillRect(x-30,y-100,60,150);ctx.fillStyle='#b99bd2';ctx.beginPath();ctx.moveTo(x-42,y-100);ctx.lineTo(x,y-155);ctx.lineTo(x+42,y-100);ctx.closePath();ctx.fill();}
-   break;
-  case 8: // Võ đài: sàn đấu
+   break; }
+  case 8: { // Võ đài: sàn đấu
    ctx.fillStyle='#a68b5b';ctx.beginPath();ctx.ellipse(landmarkX,mid,230,130,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8c18b';ctx.beginPath();ctx.ellipse(landmarkX,mid,190,96,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#765d3d';ctx.lineWidth=8;ctx.stroke();ctx.strokeStyle='#fff0bd';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(landmarkX-170,mid);ctx.lineTo(landmarkX+170,mid);ctx.moveTo(landmarkX,mid-80);ctx.lineTo(landmarkX,mid+80);ctx.stroke();
-   break;
-  case 9: // Doanh trại: hàng lều
+   break; }
+  case 9: { // Doanh trại: hàng lều
    for(let i=0;i<6;i++){const x=sx+MAP_WIDTH*(.13+i*.13),y=mid+(i%2?150:-150);ctx.fillStyle='#6d6250';ctx.beginPath();ctx.moveTo(x-48,y+38);ctx.lineTo(x,y-40);ctx.lineTo(x+48,y+38);ctx.closePath();ctx.fill();ctx.fillStyle='#c2b9a5';ctx.fillRect(x-5,y+2,10,36);}
-   break;
-  case 10: // Làng Mori: nhà nấm Namek
+   break; }
+  case 10: { // Làng Mori: nhà nấm Namek
    for(let i=0;i<4;i++){const x=sx+MAP_WIDTH*(.2+i*.18),y=mid+(i%2?140:-140);ctx.fillStyle='#8bb58c';ctx.fillRect(x-28,y-8,56,48);ctx.fillStyle='#d5a0c5';ctx.beginPath();ctx.ellipse(x,y-15,60,30,0,Math.PI,Math.PI*2);ctx.fill();}
-   break;
-  case 11: // Thung lũng: nấm khổng lồ
+   break; }
+  case 11: { // Thung lũng: nấm khổng lồ
    for(let i=0;i<5;i++){const x=sx+MAP_WIDTH*(.16+i*.16),y=mid+(i%2?160:-160),h=75+(i%3)*25;ctx.fillStyle='#d1d0a0';ctx.fillRect(x-9,y-h,18,h+35);ctx.fillStyle='#a3c58c';ctx.beginPath();ctx.ellipse(x,y-h,58,25,0,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#f1d9a1';ctx.beginPath();ctx.arc(x-18,y-h-7,5,0,Math.PI*2);ctx.arc(x+18,y-h-7,5,0,Math.PI*2);ctx.fill();}
-   break;
-  case 12: // Căn cứ Ginyu: tháp công nghệ
+   break; }
+  case 12: { // Căn cứ Ginyu: tháp công nghệ
    for(let i=0;i<4;i++){const x=sx+MAP_WIDTH*(.2+i*.2),y=mid+(i%2?145:-145);ctx.fillStyle='#343047';ctx.fillRect(x-38,y-95,76,150);ctx.strokeStyle='#c5a6e6';ctx.lineWidth=5;ctx.strokeRect(x-28,y-82,56,120);ctx.fillStyle='#c5a6e6';ctx.fillRect(x-7,y-135,14,38);}
-   break;
-  case 13: // Frieza: cung điện bậc thang
+   break; }
+  case 13: { // Frieza: cung điện bậc thang
    ctx.fillStyle='#393047';ctx.fillRect(landmarkX-190,mid-35,380,105);ctx.fillStyle='#755a82';ctx.fillRect(landmarkX-135,mid-105,270,75);ctx.fillStyle='#d5a2d5';ctx.fillRect(landmarkX-72,mid-170,144,70);ctx.fillStyle='#201c2a';ctx.fillRect(landmarkX-24,mid-10,48,80);
-   break;
-  case 14: // Đảo Kame: cây dừa
+   break; }
+  case 14: { // Đảo Kame: cây dừa
    for(let i=0;i<6;i++){const x=sx+MAP_WIDTH*(.12+i*.14),y=mid+(i%2?160:-160);ctx.strokeStyle='#72543a';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(x,y+65);ctx.quadraticCurveTo(x-12,y,x,y-55);ctx.stroke();ctx.strokeStyle='#80bf8b';ctx.lineWidth=9;for(let a=0;a<5;a++){ctx.beginPath();ctx.moveTo(x,y-55);ctx.quadraticCurveTo(x+Math.cos(a*1.25)*55,y-95+Math.sin(a*1.25)*35,x+Math.cos(a*1.25)*95,y-65+Math.sin(a*1.25)*45);ctx.stroke();}}
-   break;
-  case 15: // Thành phố hoang: nhà cao tầng đổ nát
+   break; }
+  case 15: { // Thành phố hoang: nhà cao tầng đổ nát
    for(let i=0;i<7;i++){const x=sx+MAP_WIDTH*(.1+i*.12),y=world.h-70,h=110+(i%4)*38;ctx.fillStyle='#444b50';ctx.fillRect(x-27,y-h,54,h);ctx.fillStyle='#c5c9c7';for(let w=0;w<3;w++)ctx.fillRect(x-18+w*15,y-h+18,7,12);ctx.fillStyle='#252d35';ctx.fillRect(x-35,y-12,70,12);}
-   break;
-  case 16: // Đảo Xé: kén sinh học
+   break; }
+  case 16: { // Đảo Xé: kén sinh học
    for(let i=0;i<5;i++){const x=sx+MAP_WIDTH*(.15+i*.15),y=mid+(i%2?150:-150);ctx.fillStyle='#465638';ctx.beginPath();ctx.ellipse(x,y,32,65,.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d6e58a';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,22,54,.25,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#c6d477';ctx.beginPath();ctx.arc(x,y-20,6,0,Math.PI*2);ctx.fill();}
-   break;
-  case 17: // Cell Games: khán đài
+   break; }
+  case 17: { // Cell Games: khán đài
    for(let side=0;side<2;side++){const x=landmarkX+(side?260:-260);ctx.fillStyle='#514d42';ctx.beginPath();ctx.moveTo(x-95,mid+115);ctx.lineTo(x-55,mid-105);ctx.lineTo(x+55,mid-105);ctx.lineTo(x+95,mid+115);ctx.closePath();ctx.fill();ctx.strokeStyle='#e4d49a';ctx.lineWidth=5;for(let j=0;j<5;j++){ctx.beginPath();ctx.moveTo(x-65+j*8,mid-70+j*35);ctx.lineTo(x+65-j*8,mid-70+j*35);ctx.stroke();}}
-   break;
-  case 18: // Thế giới Ma Bư: cổng ma thuật
+   break; }
+  case 18: { // Thế giới Ma Bư: cổng ma thuật
    for(let i=0;i<3;i++){const x=sx+MAP_WIDTH*(.28+i*.22),y=mid+(i-1)*45;ctx.strokeStyle=i===1?'#f1a0d5':'#a77a9e';ctx.lineWidth=12;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=22;ctx.beginPath();ctx.ellipse(x,y,62,105,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#25192d88';ctx.beginPath();ctx.ellipse(x,y,48,88,0,0,Math.PI*2);ctx.fill();}
-   break;
-  case 19: // Thánh địa Kaioshin: cây thiêng và bệ đá
+   break; }
+  case 19: { // Thánh địa Kaioshin: cây thiêng và bệ đá
    ctx.fillStyle='#7d9eaa';ctx.fillRect(landmarkX-150,mid+20,300,18);ctx.fillRect(landmarkX-105,mid-15,210,35);ctx.fillStyle='#a5d8e8';ctx.beginPath();ctx.arc(landmarkX,mid-95,42,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d8f4ff';ctx.lineWidth=8;ctx.beginPath();ctx.arc(landmarkX,mid-95,62,0,Math.PI*2);ctx.stroke();for(let i=0;i<4;i++){const x=landmarkX-230+i*150;ctx.fillStyle='#507b82';ctx.fillRect(x-10,mid-15,20,120);ctx.beginPath();ctx.arc(x,mid-20,48,Math.PI,Math.PI*2);ctx.fill();}
-   break;
+   break; }
  }
  ctx.restore();
 
