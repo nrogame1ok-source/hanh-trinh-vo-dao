@@ -943,7 +943,7 @@ const mainMissions=[
  {chapter:2,title:'Thu thập đùi gà',npc:'master',types:['sand'],need:10,brief:'Đánh quái vật quanh làng để thu thập 10 đùi gà.',reward:80,item:'Đùi gà'},
  {chapter:3,title:'Tìm Sao Băng',npc:'bo',types:['bandit'],need:1,brief:'Tìm dấu vết Sao Băng bằng cách đánh bại quái bay canh giữ nó.',reward:100,item:'Sao Băng'},
  {chapter:4,title:'Quái mẹ xuất hiện',npc:'bo',types:['scorpion'],need:3,brief:'Đánh bại 3 Quái Mẹ đang quấy phá khu vực.',reward:130},
- {chapter:5,title:'Rèn luyện sức mạnh',npc:'master',types:['golem'],need:5,brief:'Tiếp tục luyện tập và đánh bại 5 Quái Bay để nâng cao sức mạnh.',reward:160},
+ {chapter:5,title:'Rèn luyện sức mạnh',npc:'master',types:['golem'],need:5,brief:'Tiếp tục luyện tập và đánh bại 5 Thạch nhân bay để nâng cao sức mạnh.',reward:160},
  {chapter:6,title:'Tàu Pảy Pảy',npc:'bo',types:['boss'],need:1,brief:'Truy tìm và đánh bại Tàu Pảy Pảy.',reward:220},
  {chapter:7,title:'Truyện Đôrêmon tập 1',npc:'master',types:['ghost'],need:1,brief:'Đánh bại quái mạnh để tìm Truyện Đôrêmon tập 1, sau đó báo cáo Sư phụ.',reward:180,item:'Truyện Đôrêmon tập 1'},
  {chapter:8,title:'Thử thách Boss trùm',npc:'bo',types:['serpent','dark','phoenix'],need:3,brief:'Đánh bại các Boss: Akkuman, Tambourine và Drum.',reward:260},
@@ -1281,7 +1281,7 @@ function updateHud(){
  if(mainChapter>20){questTitle.textContent='Hoàn thành 20 chương NRO';questProgress.textContent='Con đường chiến binh đã mở ra!';return;}
  const m=mainMissions[mainChapter-1];questTitle.textContent='Chương '+m.chapter+': '+m.title;
  if(missionState===0)questProgress.textContent='Đến gặp '+(m.npc==='master'?'Sư phụ':'Bò Mộng')+' để nhận nhiệm vụ';
- else if(missionState===1)questProgress.textContent=(m.item?'Thu thập '+m.item:m.brief)+' ('+Math.min(missionProgress,m.need)+'/'+m.need+')';
+ else if(missionState===1)questProgress.textContent=m.brief+' ('+Math.min(missionProgress,m.need)+'/'+m.need+')';
  else questProgress.textContent='Đã hoàn thành! Quay lại '+(m.npc==='master'?'Sư phụ':'Bò Mộng')+' để báo cáo';
 }
 function blackFlagBonusRate(){return hero.blackFlagActive?.10:0;}
