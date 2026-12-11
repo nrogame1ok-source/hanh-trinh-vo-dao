@@ -1837,6 +1837,30 @@ function drawBossArenas(zoneIndex){
   ctx.restore();
  }
 }
+function drawCampTrailNetwork(zoneIndex,sx){
+ // Đường nhánh dẫn từ trục chính tới các cụm bãi quái; chỉ là lớp nền, không tạo va chạm.
+ const groups=new Map();
+ for(const m of monsters){
+  if(m.mapIndex!==zoneIndex||m.worldBoss||m.isStoryBoss)continue;
+  const rank=m.isSuper?'super':m.isElite?'elite':'normal';
+  const x=Number.isFinite(m.homeX)?m.homeX:m.x,y=Number.isFinite(m.homeY)?m.homeY:m.y;
+  const key=rank+':'+Math.floor((x-sx)/850)+':'+Math.floor(y/1150);
+  let g=groups.get(key);if(!g){g={x:0,y:0,count:0};groups.set(key,g);}
+  g.x+=x;g.y+=y;g.count++;
+ }
+ for(const g of groups.values()){
+  if(g.count<2)continue;
+  const x=g.x/g.count,y=g.y/g.count;
+  const roadY=world.h*.5;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(x,roadY);
+  ctx.bezierCurveTo(x+(x-sx-MAP_WIDTH*.5)*.12,roadY+(y-roadY)*.22,x-(x-sx-MAP_WIDTH*.5)*.08,y-(y-roadY)*.2,x,y);
+  ctx.strokeStyle='#171b1a35';ctx.lineWidth=34;ctx.stroke();
+  ctx.strokeStyle='#8b795755';ctx.lineWidth=25;ctx.stroke();
+  ctx.strokeStyle='#e1c99a45';ctx.lineWidth=13;ctx.setLineDash([18,15]);ctx.stroke();ctx.setLineDash([]);
+  ctx.restore();
+ }
+}
 function drawMapLandmarks(zoneIndex,sx){
  const zone=mapZones[zoneIndex],mid=world.h*.5;
  ctx.save();
@@ -1959,7 +1983,7 @@ function draw(){
  rewardFeed.style.left=Math.max(4,Math.min(vw-Number(rewardFeed.offsetWidth||150)-4,player.x-camX+30))+'px';rewardFeed.style.top=Math.max(4,Math.min(vh-Number(rewardFeed.offsetHeight||30)-4,player.y-camY-18))+'px';
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
  ctx.save();ctx.translate(-camX,-camY);
- const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawMapLandmarks(activeMap,sx);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const road=(lineWidth,color)=>{ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);ctx.stroke();};road(104,'#4b4230');road(86,zone.accent);drawBossArenas(activeMap);drawMapObstacles(activeMap);drawMonsterCampMarkers(activeMap);ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillText('CHƯƠNG '+(activeMap+1)+' · '+zone.short,sx+MAP_WIDTH/2,82);
+ const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawMapLandmarks(activeMap,sx);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const road=(lineWidth,color)=>{ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);ctx.stroke();};road(104,'#4b4230');road(86,zone.accent);drawCampTrailNetwork(activeMap,sx);drawBossArenas(activeMap);drawMapObstacles(activeMap);drawMonsterCampMarkers(activeMap);ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillText('CHƯƠNG '+(activeMap+1)+' · '+zone.short,sx+MAP_WIDTH/2,82);
  // Cổng quay lại map trước ở đầu đường và cổng sang map ở cuối đường.
  const gateY=world.h*.49;
  function drawGate(gx,label,open){
