@@ -449,7 +449,7 @@ async function startWorldRealtime(){
  worldStarting=true;
  const old=worldChannel;worldChannel=null;worldJoined=false;worldChannelKey=room;
  if(old){try{await old.unsubscribe();}catch(e){}}
- if(!cloudReady||!cloudUserId){worldStarting=false;return;}
+ if(!cloudReady||!cloudUserId||room!==worldRoomName()){worldStarting=false;worldRetryAt=Date.now();return;}
  try{
   const channel=window.nroSupabase.channel(room,{config:{presence:{key:cloudUserId},broadcast:{self:false}}});
   channel.on('presence',{event:'sync'},()=>{
@@ -464,6 +464,7 @@ async function startWorldRealtime(){
   worldChannel=channel;worldStarting=false;
   channel.subscribe(async (state,err)=>{
    if(worldChannel!==channel)return;
+   if(worldChannelKey!==worldRoomName()){worldJoined=false;worldChannel=null;worldChannelKey='';worldRetryAt=Date.now();try{await channel.unsubscribe();}catch(ignore){}return;}
    if(state==='SUBSCRIBED'){
     worldJoined=true;worldRetryAt=0;worldRetryDelay=1000;
     try{await channel.track(worldPlayerPayload());status.textContent='Đã kết nối online · '+(planetProfiles[selectedPlanet]?.name||'Hành tinh')+' · '+(mapZones[activeMap]?.short||('Map '+activeMap));}catch(e){status.textContent='Online đã vào phòng nhưng chưa gửi được vị trí.';}
@@ -484,7 +485,7 @@ async function startWorldPresence(){
  const old=worldPresenceChannel;
  worldPresenceChannel=null;worldPresenceJoined=false;worldPresenceChannelKey=room;remotePlayers.clear();
  if(old){try{await old.unsubscribe();}catch(e){}}
- if(!cloudReady||!cloudUserId){worldPresenceStarting=false;return;}
+ if(!cloudReady||!cloudUserId||room!==worldPresenceRoomName()){worldPresenceStarting=false;worldPresenceRetryAt=Date.now();return;}
  try{
   const channel=window.nroSupabase.channel(room,{config:{presence:{key:String(cloudUserId)},broadcast:{self:false}}});
   channel.on('presence',{event:'sync'},()=>{
@@ -500,6 +501,7 @@ async function startWorldPresence(){
   worldPresenceChannel=channel;worldPresenceStarting=false;
   channel.subscribe(async(state,err)=>{
    if(worldPresenceChannel!==channel)return;
+   if(worldPresenceChannelKey!==worldPresenceRoomName()){worldPresenceJoined=false;worldPresenceChannel=null;worldPresenceChannelKey='';worldPresenceRetryAt=Date.now();try{await channel.unsubscribe();}catch(ignore){}return;}
    if(state==='SUBSCRIBED'){
     worldPresenceJoined=true;worldPresenceRetryAt=0;worldPresenceRetryDelay=1000;
     try{
