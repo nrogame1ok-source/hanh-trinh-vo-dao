@@ -1074,7 +1074,8 @@ function buildMissionNavPath(goalX,goalY,mapIndex,startX=player.x,startY=player.
  const ids=[];for(let id=goalId;id!==-1&&id!==startId;id=parent[id])ids.push(id);
  ids.reverse();
  const path=ids.map(id=>({x:mapIndex*MAP_WIDTH+(id%cols+.5)*cell,y:(Math.floor(id/cols)+.5)*cell}));
- path.push({x:goalX,y:goalY});
+ const goalBlocked=mapObstacles.some(o=>o.map===mapIndex&&Math.hypot(goalX-o.x,goalY-o.y)<o.r+bodyRadius+9);
+ if(!goalBlocked)path.push({x:goalX,y:goalY});
  return path;
 }
 function planMissionNavLeg(target){
