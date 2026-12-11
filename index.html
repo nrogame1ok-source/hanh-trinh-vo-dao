@@ -826,7 +826,7 @@ async function initializeCloudSave(sessionOverride){
    positionMissionNpcs();updateHud();
    // The shared save queue performs the initial insert and retries transient failures.
   }
-  cloudReady=true;cloudLastWrite=Date.now();
+  cloudReady=true;cloudLastWrite=row?Date.now():0;
   startWorldRealtime();
   startWorldPresence();
   queueCloudSave(JSON.stringify(buildSaveData()));
