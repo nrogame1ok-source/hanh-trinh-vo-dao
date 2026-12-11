@@ -89,7 +89,7 @@
   if(session&&session.user){gate.style.display='none';badge.style.display='block';label.textContent=session.user.email||'Đã đăng nhập';if(planetAccountStatus&&!window.nroCloudLoading&&!window.nroCloudLoaded)planetAccountStatus.textContent='✓ Đang đăng nhập: '+(session.user.email||'Tài khoản người chơi');}
   else{gate.style.display='flex';badge.style.display='none';if(planetAccountStatus)planetAccountStatus.textContent='Chưa đăng nhập tài khoản';}
  }
- client.auth.onAuthStateChange((event,session)=>{showSession(session);if(session&&session.user){setTimeout(()=>requestCloudSync(session),0);}else if(event==='SIGNED_OUT'&&window.nroStopCloudSync){window.nroStopCloudSync();}});
+ client.auth.onAuthStateChange((event,session)=>{showSession(session);if(session&&session.user){const eventUserId=String(session.user.id);setTimeout(async()=>{try{const {data,error}=await client.auth.getSession();if(!error&&data.session?.user&&String(data.session.user.id)===eventUserId)requestCloudSync(data.session);}catch(e){console.warn('Deferred auth sync check failed',e);}},0);}else if(event==='SIGNED_OUT'&&window.nroStopCloudSync){window.nroStopCloudSync();}});
  client.auth.getSession().then(({data,error})=>{
   if(error){message.textContent='Không kiểm tra được phiên đăng nhập. Hãy đăng nhập lại.';return;}
   showSession(data.session);
