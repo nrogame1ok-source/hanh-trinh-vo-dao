@@ -1023,7 +1023,7 @@ function missionNavTarget(){
 }
 function missionNavCellBlocked(col,row,mapIndex){
  const x=mapIndex*MAP_WIDTH+(col+.5)*MISSION_NAV_CELL,y=(row+.5)*MISSION_NAV_CELL;
- return mapObstacles.some(o=>o.map===mapIndex&&Math.hypot(x-o.x,y-o.y)<o.r+player.r+9);
+ return mapObstacles.some(o=>o.map===mapIndex&&Math.hypot(x-o.x,y-o.y)<o.r+bodyRadius+9);
 }
 function missionNavNearestFree(col,row,cols,rows,mapIndex){
  for(let radius=0;radius<8;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
@@ -1042,10 +1042,10 @@ function missionNavHeapPop(heap){
  const root=heap[0],last=heap.pop();if(heap.length){let i=0;while(true){let l=i*2+1,r=l+1;if(l>=heap.length)break;let c=r<heap.length&&heap[r].f<heap[l].f?r:l;if(heap[c].f>=last.f)break;heap[i]=heap[c];i=c;}heap[i]=last;}
  return root;
 }
-function buildMissionNavPath(goalX,goalY,mapIndex){
+function buildMissionNavPath(goalX,goalY,mapIndex,startX=player.x,startY=player.y,bodyRadius=player.r){
  const cell=MISSION_NAV_CELL,cols=Math.ceil(MAP_WIDTH/cell),rows=Math.ceil(world.h/cell),total=cols*rows;
  const toCell=(x,y)=>({col:Math.max(0,Math.min(cols-1,Math.floor((x-mapIndex*MAP_WIDTH)/cell))),row:Math.max(0,Math.min(rows-1,Math.floor(y/cell)))});
- const start=toCell(player.x,player.y),goal=toCell(goalX,goalY);
+ const start=toCell(startX,startY),goal=toCell(goalX,goalY);
  const startId=missionNavNearestFree(start.col,start.row,cols,rows,mapIndex),goalId=missionNavNearestFree(goal.col,goal.row,cols,rows,mapIndex);
  if(startId<0||goalId<0)return null;
  const gScore=new Float64Array(total);gScore.fill(Infinity);
@@ -1188,6 +1188,18 @@ document.getElementById('autoBagToggle').addEventListener('change',e=>autoSettin
 document.getElementById('autoResetAnchor').addEventListener('click',()=>{autoFarmAnchor={x:player.x,y:player.y,map:activeMap};status.textContent='Đã đặt lại khu vực AUTO tại vị trí hiện tại.';});
 function getAutoTarget(){let target=null,best=Infinity;if(!autoFarm||!autoFarmAnchor||autoFarmAnchor.map!==activeMap)return null;for(const m of monsters){if(Math.floor(m.homeX/MAP_WIDTH)!==activeMap||!m.alive)continue;const isBoss=!!(m.worldBoss||m.isStoryBoss||m.type==='boss'),isElite=!!(m.isSuper||m.isElite);if(autoMode==='farm'&&(isBoss||isElite))continue;if(autoMode==='elite'&&!isElite)continue;if(autoMode==='boss'&&!isBoss)continue;if(autoMode!=='boss'&&Math.hypot(m.homeX-autoFarmAnchor.x,m.homeY-autoFarmAnchor.y)>680)continue;if(autoSettings.stopFull&&inventory.length>=100)continue;const d=distance(player,m);const score=d-(isBoss&&autoMode==='all'?35:0);if(score<best){best=score;target=m}}return target;}
 const autoFarmNav={target:null,map:-1,path:[],index:0,replan:0,lastX:0,lastY:0};
+const discipleNav={target:null,map:-1,path:[],index:0,replan:0,lastGoalX:0,lastGoalY:0};
+const supportDiscipleNav={target:null,map:-1,path:[],index:0,replan:0,lastGoalX:0,lastGoalY:0};
+function getDisciplePathDirection(unit,goalX,goalY,dt,nav){
+ nav.replan=Math.max(0,nav.replan-dt);
+ const goalMoved=Math.hypot(goalX-nav.lastGoalX,goalY-nav.lastGoalY)>60;
+ if(nav.map!==activeMap||!nav.path.length||nav.replan<=0||goalMoved){
+  nav.map=activeMap;nav.path=buildMissionNavPath(goalX,goalY,activeMap,unit.x,unit.y,14)||[];nav.index=0;nav.replan=.8;nav.lastGoalX=goalX;nav.lastGoalY=goalY;
+ }
+ while(nav.index<nav.path.length&&Math.hypot(unit.x-nav.path[nav.index].x,unit.y-nav.path[nav.index].y)<24)nav.index++;
+ const point=nav.path[nav.index]||{x:goalX,y:goalY},dx=point.x-unit.x,dy=point.y-unit.y,len=Math.hypot(dx,dy);
+ return len>5?{x:dx/len,y:dy/len,dx,dy}:{x:0,y:0,dx:0,dy:0};
+}
 function getAutoFarmDirection(target,preferredRange,dt){
  const dx=target.x-player.x,dy=target.y-player.y,dist=Math.hypot(dx,dy)||1;
  if(dist<=preferredRange)return {x:0,y:0};
@@ -1455,8 +1467,8 @@ function update(dt){
    }
    let goalX=anchorX,goalY=anchorY;
    if(target){goalX=target.x-(target.x>=disciple.x?36:-36);goalY=target.y+12;}
-   const dx=goalX-disciple.x,dy=goalY-disciple.y,len=Math.hypot(dx,dy);
-   if(len>5){const step=Math.min(len,125*dt);disciple.x+=dx/len*step;disciple.y+=dy/len*step;}
+   const discipleDir=getDisciplePathDirection(disciple,goalX,goalY,dt,discipleNav);const len=Math.hypot(discipleDir.x,discipleDir.y);
+   if(len>0){const step=Math.min(125*dt,Math.hypot(discipleDir.dx,discipleDir.dy));disciple.x+=discipleDir.x*step;disciple.y+=discipleDir.y*step;}
    if(target&&distance(disciple,target)<52){
     discipleAttackClock-=dt;
     if(discipleAttackClock<=0){
@@ -1476,7 +1488,7 @@ function update(dt){
    if(supportSkillClock<=0){
     if(sid==='namek'){const hp=sl>=5?15:6+sl*1.5,ki=sl>=5?15:8+sl*1.2;hero.hp=Math.min(hero.maxHp,hero.hp+hero.maxHp*hp/100);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*ki/100);if(sl>=5)discipleShieldHP=Math.max(discipleShieldHP,hero.maxHp*.10);supportSkillClock=sl>=5?30:Math.max(8,13-sl);status.textContent=sl>=5?'Sinh Mệnh Namek!':'Đệ Namek dùng Trị thương Namek!';}
     else if(sid==='mabu'){const hp=sl>=5?20:8+sl*1.5,ki=sl>=5?15:5+sl;hero.hp=Math.min(hero.maxHp,hero.hp+hero.maxHp*hp/100);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*ki/100);if(sl>=5){if(disciple){const dg=discipleGearStats(disciple),dm=disciple.maxHp+dg.hp;disciple.hp=Math.min(dm,disciple.hp+dm*.10);}if(discipleSupport){const sg=discipleGearStats(discipleSupport),sm=discipleSupport.maxHp+sg.hp;discipleSupport.hp=Math.min(sm,discipleSupport.hp+sm*.10);}}supportSkillClock=sl>=5?35:Math.max(9,14-sl);status.textContent=sl>=5?'Ma Thuật Phục Sinh!':'Đệ Mabư dùng Hồi phục!';}
-    else if(sid==='cell'){supportDamagePct=sl>=5?20:12+sl*2;supportBuffTime=sl>=5?10:7+sl*.5;supportDamagePct=sl>=5?20:12+sl*2;supportBuffTime=sl>=5?10:7+sl*.5;supportSkillClock=sl>=5?35:Math.max(10,18-sl);status.textContent=sl>=5?'Hoàn Hảo Tuyệt Đối!':'Đệ Cell dùng Cường hóa!';}
+    else if(sid==='cell'){supportDamagePct=sl>=5?20:12+sl*2;supportBuffTime=sl>=5?10:7+sl*.5;supportSkillClock=sl>=5?35:Math.max(10,18-sl);status.textContent=sl>=5?'Hoàn Hảo Tuyệt Đối!':'Đệ Cell dùng Cường hóa!';}
     else if(sid==='whis'){const hp=sl>=5?25:4+sl*2,ki=sl>=5?25:4+sl*2;hero.hp=Math.min(hero.maxHp,hero.hp+hero.maxHp*hp/100);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*ki/100);supportDamagePct=sl>=5?25:8+sl*3;supportBuffTime=sl>=5?8:5+sl*.5;supportSkillClock=sl>=5?40:Math.max(8,12-sl);status.textContent=sl>=5?'Thiên Sứ Hội!':'Whis dùng Thiên sứ gia hộ!';}
     updateHud();
    }
@@ -1493,8 +1505,8 @@ function update(dt){
    }
    let goalX=anchorX,goalY=anchorY;
    if(target){goalX=target.x-(target.x>=discipleSupport.x?36:-36);goalY=target.y+12;}
-   const dx=goalX-discipleSupport.x,dy=goalY-discipleSupport.y,len=Math.hypot(dx,dy);
-   if(len>5){const step=Math.min(len,118*dt);discipleSupport.x+=dx/len*step;discipleSupport.y+=dy/len*step;}
+   const supportDir=getDisciplePathDirection(discipleSupport,goalX,goalY,dt,supportDiscipleNav);const len=Math.hypot(supportDir.x,supportDir.y);
+   if(len>0){const step=Math.min(118*dt,Math.hypot(supportDir.dx,supportDir.dy));discipleSupport.x+=supportDir.x*step;discipleSupport.y+=supportDir.y*step;}
    if(target&&distance(discipleSupport,target)<52){
     supportAttackClock-=dt;
     if(supportAttackClock<=0){
