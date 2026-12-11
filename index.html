@@ -1199,7 +1199,9 @@ function getDisciplePathDirection(unit,goalX,goalY,dt,nav){
   nav.map=activeMap;nav.path=buildMissionNavPath(goalX,goalY,activeMap,unit.x,unit.y,14)||[];nav.index=0;nav.replan=.8;nav.lastGoalX=goalX;nav.lastGoalY=goalY;
  }
  while(nav.index<nav.path.length&&Math.hypot(unit.x-nav.path[nav.index].x,unit.y-nav.path[nav.index].y)<24)nav.index++;
- const point=nav.path[nav.index]||{x:goalX,y:goalY},dx=point.x-unit.x,dy=point.y-unit.y,len=Math.hypot(dx,dy);
+ const point=nav.path[nav.index];
+ if(!point)return {x:0,y:0,dx:0,dy:0};
+ const dx=point.x-unit.x,dy=point.y-unit.y,len=Math.hypot(dx,dy);
  return len>5?{x:dx/len,y:dy/len,dx,dy}:{x:0,y:0,dx:0,dy:0};
 }
 function getAutoFarmDirection(target,preferredRange,dt){
