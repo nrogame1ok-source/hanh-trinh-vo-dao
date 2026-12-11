@@ -564,67 +564,83 @@ function drawSsjAura(cx,baseY,color,intensity=.8,phase=tickClock,stage=1,planet=
  const height=(ssj3?158:ssj4?128:god?105:blue?122:ego?135:116)*intensity;
  ctx.save();ctx.globalCompositeOperation='lighter';
  if(ego){
-  // Ultra Ego: một khối khí tím lớn, cuộn và bùng lên thành các dải lửa rộng.
-  // Tránh các ngọn nhọn nhỏ lặp đều khiến aura trông như chiếc lược.
-  const surge=.5+.5*Math.sin(phase*3.7),auraW=91*intensity,auraH=(194+surge*15)*intensity;
-  const violet='#6720b5',purple='#9638ed',magenta='#d477ff',pale='#f0c5ff';
-  const floor=ctx.createRadialGradient(cx,baseY,2,cx,baseY,auraW*1.5);
-  floor.addColorStop(0,'#a64bff66');floor.addColorStop(.45,'#7624c944');floor.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.globalAlpha=.82;ctx.fillStyle=floor;ctx.beginPath();ctx.ellipse(cx,baseY-3,auraW*1.12,21*intensity,0,0,Math.PI*2);ctx.fill();
+  // Ultra Ego: aura rộng, dày sát nhân vật và tan dần ra ngoài.
+  const surge=.5+.5*Math.sin(phase*3.7);
+  const auraW=148*intensity,auraH=(218+surge*18)*intensity;
+  const purple='#7926d1',magenta='#bd5cff',pale='#edc2ff';
+  // Lớp khí khuếch tán rộng: màu đậm gần nhân vật, nhạt dần ở rìa xa.
+  const haze=ctx.createRadialGradient(cx,baseY-66*intensity,18*intensity,cx,baseY-66*intensity,auraW*1.48);
+  haze.addColorStop(0,'#8d32e9aa');
+  haze.addColorStop(.28,'#8b2de477');
+  haze.addColorStop(.58,'#8b2de43d');
+  haze.addColorStop(.82,'#8b2de414');
+  haze.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.globalAlpha=.95;ctx.fillStyle=haze;ctx.beginPath();ctx.ellipse(cx,baseY-auraH*.43,auraW*1.42,auraH*.68,0,0,Math.PI*2);ctx.fill();
 
-  // Silhouette liền mạch: chân aura dày, phần trên vươn thành các dòng lửa lớn.
-  const sway=Math.sin(phase*2.8)*auraW*.035;
+  // Vành năng lượng dày ôm sát đường bao nhân vật.
+  const rim=ctx.createRadialGradient(cx,baseY-45*intensity,24*intensity,cx,baseY-45*intensity,auraW*.92);
+  rim.addColorStop(0,'#a94cff00');rim.addColorStop(.28,'#a94cff20');
+  rim.addColorStop(.55,'#9a38ef88');rim.addColorStop(.76,'#7622c94c');rim.addColorStop(1,'#7622c900');
+  ctx.globalAlpha=.9;ctx.fillStyle=rim;ctx.beginPath();ctx.ellipse(cx,baseY-auraH*.39,auraW*.98,auraH*.62,0,0,Math.PI*2);ctx.fill();
+
+  const sway=Math.sin(phase*2.8)*auraW*.025;
   ctx.beginPath();
-  ctx.moveTo(cx-auraW*.78,baseY+5);
-  ctx.bezierCurveTo(cx-auraW*1.12,baseY-auraH*.18,cx-auraW*.72,baseY-auraH*.37,cx-auraW*.88+sway,baseY-auraH*.57);
-  ctx.bezierCurveTo(cx-auraW*.48,baseY-auraH*.48,cx-auraW*.58,baseY-auraH*.79,cx-auraW*.22+sway,baseY-auraH*.91);
-  ctx.bezierCurveTo(cx-auraW*.18,baseY-auraH*.72,cx-auraW*.05,baseY-auraH*.7,cx+sway,baseY-auraH);
-  ctx.bezierCurveTo(cx+auraW*.13,baseY-auraH*.77,cx+auraW*.34,baseY-auraH*.73,cx+auraW*.31,baseY-auraH*.94);
-  ctx.bezierCurveTo(cx+auraW*.72,baseY-auraH*.76,cx+auraW*.48,baseY-auraH*.53,cx+auraW*.96-sway,baseY-auraH*.59);
-  ctx.bezierCurveTo(cx+auraW*.72,baseY-auraH*.38,cx+auraW*1.12,baseY-auraH*.22,cx+auraW*.77,baseY+5);
+  ctx.moveTo(cx-auraW*.86,baseY+5);
+  ctx.bezierCurveTo(cx-auraW*1.13,baseY-auraH*.16,cx-auraW*.88,baseY-auraH*.34,cx-auraW*.94+sway,baseY-auraH*.55);
+  ctx.bezierCurveTo(cx-auraW*.59,baseY-auraH*.49,cx-auraW*.68,baseY-auraH*.78,cx-auraW*.28+sway,baseY-auraH*.91);
+  ctx.bezierCurveTo(cx-auraW*.18,baseY-auraH*.74,cx-auraW*.08,baseY-auraH*.72,cx+sway,baseY-auraH);
+  ctx.bezierCurveTo(cx+auraW*.16,baseY-auraH*.78,cx+auraW*.39,baseY-auraH*.73,cx+auraW*.36,baseY-auraH*.94);
+  ctx.bezierCurveTo(cx+auraW*.78,baseY-auraH*.77,cx+auraW*.61,baseY-auraH*.53,cx+auraW*.99-sway,baseY-auraH*.58);
+  ctx.bezierCurveTo(cx+auraW*.84,baseY-auraH*.36,cx+auraW*1.12,baseY-auraH*.2,cx+auraW*.86,baseY+5);
   ctx.closePath();
   const shell=ctx.createLinearGradient(cx,baseY-auraH,cx,baseY);
-  shell.addColorStop(0,'#c77affee');shell.addColorStop(.28,'#8d35e9ee');shell.addColorStop(.72,'#6320b9e8');shell.addColorStop(1,'#35105dcc');
-  ctx.globalAlpha=.84+surge*.07;ctx.fillStyle=shell;ctx.shadowColor=purple;ctx.shadowBlur=34;ctx.fill();
+  shell.addColorStop(0,'#b967f0b8');shell.addColorStop(.22,'#a044f0e8');
+  shell.addColorStop(.62,'#7926d1ee');shell.addColorStop(1,'#4b167dcc');
+  ctx.globalAlpha=.9+surge*.05;ctx.fillStyle=shell;ctx.shadowColor=purple;ctx.shadowBlur=42;ctx.fill();
 
-  // Những dải lửa lớn uốn cong bên trong, không chia thành từng răng nhọn.
+  // Các luồng lửa bản rộng, hòa vào khối khí thay vì thành nét mảnh.
   const ribbons=[
-   {side:-1,from:.72,to:.27,peak:.62,phase:0},
-   {side:-1,from:.42,to:.10,peak:.83,phase:2.1},
-   {side:1,from:.72,to:.32,peak:.66,phase:1.4},
-   {side:1,from:.38,to:.12,peak:.86,phase:3.2}
+   {side:-1,from:.78,to:.25,peak:.62,phase:0},
+   {side:-1,from:.48,to:.08,peak:.84,phase:2.1},
+   {side:1,from:.78,to:.29,peak:.66,phase:1.4},
+   {side:1,from:.46,to:.10,peak:.86,phase:3.2}
   ];
   for(const r of ribbons){
-   const drift=Math.sin(phase*3.1+r.phase)*auraW*.035;
+   const drift=Math.sin(phase*3.1+r.phase)*auraW*.028;
    const bx=cx+r.side*auraW*r.from,tipX=cx+r.side*auraW*r.to+drift;
-   const tipY=baseY-auraH*r.peak;
-   ctx.beginPath();ctx.moveTo(bx,baseY+2);
-   ctx.bezierCurveTo(bx+r.side*auraW*.13,baseY-auraH*.22,tipX-r.side*auraW*.2,tipY+auraH*.2,tipX,tipY);
-   ctx.bezierCurveTo(tipX-r.side*auraW*.02,tipY+auraH*.34,bx-r.side*auraW*.18,baseY-auraH*.31,bx,baseY+2);
+   const tipY=baseY-auraH*r.peak,thick=auraW*.18;
+   ctx.beginPath();ctx.moveTo(bx-thick,baseY+2);
+   ctx.bezierCurveTo(bx+r.side*thick,baseY-auraH*.2,tipX-r.side*thick*1.5,tipY+auraH*.2,tipX,tipY);
+   ctx.bezierCurveTo(tipX+r.side*thick*.35,tipY+auraH*.36,bx-r.side*thick*1.2,baseY-auraH*.32,bx+thick,baseY+2);
    ctx.closePath();
    const ribbon=ctx.createLinearGradient(0,tipY,0,baseY);
-   ribbon.addColorStop(0,'#edb0ffdd');ribbon.addColorStop(.38,'#b65cffcc');ribbon.addColorStop(1,'#7825c966');
-   ctx.globalAlpha=.52+surge*.12;ctx.fillStyle=ribbon;ctx.shadowColor=magenta;ctx.shadowBlur=19;ctx.fill();
+   ribbon.addColorStop(0,'#e4aaffcc');ribbon.addColorStop(.3,'#bd5cffd9');
+   ribbon.addColorStop(.72,'#8e32e9b8');ribbon.addColorStop(1,'#6820b966');
+   ctx.globalAlpha=.68+surge*.1;ctx.fillStyle=ribbon;ctx.shadowColor=magenta;ctx.shadowBlur=26;ctx.fill();
   }
 
-  // Lõi năng lượng sáng mềm ở giữa thân aura.
-  const core=ctx.createRadialGradient(cx,baseY-auraH*.43,4,cx,baseY-auraH*.48,auraW*.72);
-  core.addColorStop(0,'#f4d8ff99');core.addColorStop(.28,'#d28aff66');core.addColorStop(.68,'#a64bff30');core.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.globalAlpha=.9;ctx.fillStyle=core;ctx.beginPath();ctx.ellipse(cx,baseY-auraH*.47,auraW*.48,auraH*.39,0,0,Math.PI*2);ctx.fill();
+  // Viền tím sáng dày ở gần người, tắt dần khi đi ra ngoài.
+  ctx.globalAlpha=.72;ctx.strokeStyle='#c477ff';ctx.lineWidth=7*intensity;
+  ctx.shadowColor='#a33cff';ctx.shadowBlur=25;
+  ctx.beginPath();ctx.ellipse(cx,baseY-48*intensity,auraW*.72,auraH*.43,0,0,Math.PI*2);ctx.stroke();
+  const core=ctx.createRadialGradient(cx,baseY-auraH*.42,4,cx,baseY-auraH*.45,auraW*.72);
+  core.addColorStop(0,'#f0d0ff77');core.addColorStop(.3,'#ce8aff55');
+  core.addColorStop(.68,'#a64bff22');core.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.globalAlpha=.86;ctx.fillStyle=core;ctx.beginPath();ctx.ellipse(cx,baseY-auraH*.45,auraW*.62,auraH*.42,0,0,Math.PI*2);ctx.fill();
 
-  // Tia sét tím trắng phóng ra hai bên, số lượng ít và có nhịp tự nhiên.
-  for(let i=0;i<5;i++){
-   const side=i%2?-1:1,q=(phase*53+i*41)%145;
-   const x=cx+side*auraW*(.62+(i%3)*.12),y=baseY-18-q;
-   ctx.globalAlpha=.25+.55*(1-q/145);ctx.strokeStyle=i%2?pale:magenta;
-   ctx.lineWidth=2+surge;ctx.lineCap='round';ctx.shadowColor=magenta;ctx.shadowBlur=17;
-   ctx.beginPath();ctx.moveTo(x,y+15);ctx.lineTo(x+side*8,y+4);ctx.lineTo(x-side*4,y-5);ctx.lineTo(x+side*10,y-19);ctx.lineTo(x+side*5,y-29);ctx.stroke();
+  // Tia sét và hạt năng lượng nằm ngoài khối khí, nét phụ nhỏ hơn aura chính.
+  for(let i=0;i<6;i++){
+   const side=i%2?-1:1,q=(phase*49+i*37)%165;
+   const x=cx+side*auraW*(.76+(i%3)*.13),y=baseY-20-q;
+   ctx.globalAlpha=.22+.5*(1-q/165);ctx.strokeStyle=i%2?pale:magenta;
+   ctx.lineWidth=2.2+surge;ctx.lineCap='round';ctx.shadowColor=magenta;ctx.shadowBlur=18;
+   ctx.beginPath();ctx.moveTo(x,y+16);ctx.lineTo(x+side*9,y+4);ctx.lineTo(x-side*4,y-6);ctx.lineTo(x+side*11,y-21);ctx.stroke();
   }
-  for(let i=0;i<12;i++){
-   const side=i%2?-1:1,q=(phase*27+i*23)%175;
-   const x=cx+side*auraW*(.36+(i%6)*.13),y=baseY-12-q;
-   ctx.globalAlpha=.18+.48*(1-q/175);ctx.fillStyle=i%3===0?pale:magenta;ctx.shadowColor=magenta;ctx.shadowBlur=11;
-   ctx.beginPath();ctx.arc(x,y,1.4+(i%3)*.45,0,Math.PI*2);ctx.fill();
+  for(let i=0;i<14;i++){
+   const side=i%2?-1:1,q=(phase*25+i*19)%195;
+   const x=cx+side*auraW*(.58+(i%7)*.105),y=baseY-12-q;
+   ctx.globalAlpha=.14+.42*(1-q/195);ctx.fillStyle=i%3===0?pale:magenta;ctx.shadowColor=magenta;ctx.shadowBlur=12;
+   ctx.beginPath();ctx.arc(x,y,1.5+(i%3)*.4,0,Math.PI*2);ctx.fill();
   }
  }
  if(!ego){
