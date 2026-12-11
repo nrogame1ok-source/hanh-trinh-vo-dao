@@ -1021,15 +1021,15 @@ function missionNavTarget(){
  positionMissionNpcs();
  return {map:mainChapter-1,npc,x:npc==='master'?elder.x:scout.x,y:npc==='master'?elder.y:scout.y,name:npc==='master'?'Sư phụ':'Bò Mộng'};
 }
-function missionNavCellBlocked(col,row,mapIndex){
+function missionNavCellBlocked(col,row,mapIndex,bodyRadius=player.r){
  const x=mapIndex*MAP_WIDTH+(col+.5)*MISSION_NAV_CELL,y=(row+.5)*MISSION_NAV_CELL;
  return mapObstacles.some(o=>o.map===mapIndex&&Math.hypot(x-o.x,y-o.y)<o.r+bodyRadius+9);
 }
-function missionNavNearestFree(col,row,cols,rows,mapIndex){
+function missionNavNearestFree(col,row,cols,rows,mapIndex,bodyRadius=player.r){
  for(let radius=0;radius<8;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
   if(Math.abs(dx)+Math.abs(dy)>radius)continue;
   const x=col+dx,y=row+dy;if(x<0||x>=cols||y<0||y>=rows)continue;
-  if(!missionNavCellBlocked(x,y,mapIndex))return y*cols+x;
+  if(!missionNavCellBlocked(x,y,mapIndex,bodyRadius))return y*cols+x;
  }
  return -1;
 }
@@ -1046,7 +1046,7 @@ function buildMissionNavPath(goalX,goalY,mapIndex,startX=player.x,startY=player.
  const cell=MISSION_NAV_CELL,cols=Math.ceil(MAP_WIDTH/cell),rows=Math.ceil(world.h/cell),total=cols*rows;
  const toCell=(x,y)=>({col:Math.max(0,Math.min(cols-1,Math.floor((x-mapIndex*MAP_WIDTH)/cell))),row:Math.max(0,Math.min(rows-1,Math.floor(y/cell)))});
  const start=toCell(startX,startY),goal=toCell(goalX,goalY);
- const startId=missionNavNearestFree(start.col,start.row,cols,rows,mapIndex),goalId=missionNavNearestFree(goal.col,goal.row,cols,rows,mapIndex);
+ const startId=missionNavNearestFree(start.col,start.row,cols,rows,mapIndex,bodyRadius),goalId=missionNavNearestFree(goal.col,goal.row,cols,rows,mapIndex,bodyRadius);
  if(startId<0||goalId<0)return null;
  const gScore=new Float64Array(total);gScore.fill(Infinity);
  const parent=new Int32Array(total);parent.fill(-1);
@@ -1061,8 +1061,8 @@ function buildMissionNavPath(goalX,goalY,mapIndex,startX=player.x,startY=player.
   if(id===goalId){found=true;break;}closed[id]=1;
   const x=id%cols,y=Math.floor(id/cols);
   for(const [dx,dy] of dirs){
-   const nx=x+dx,ny=y+dy;if(nx<0||nx>=cols||ny<0||ny>=rows||missionNavCellBlocked(nx,ny,mapIndex))continue;
-   if(dx&&dy&&(missionNavCellBlocked(x+dx,y,mapIndex)||missionNavCellBlocked(x,y+dy,mapIndex)))continue;
+   const nx=x+dx,ny=y+dy;if(nx<0||nx>=cols||ny<0||ny>=rows||missionNavCellBlocked(nx,ny,mapIndex,bodyRadius))continue;
+   if(dx&&dy&&(missionNavCellBlocked(x+dx,y,mapIndex,bodyRadius)||missionNavCellBlocked(x,y+dy,mapIndex,bodyRadius)))continue;
    const nid=ny*cols+nx;if(closed[nid])continue;
    const ng=gScore[id]+(dx&&dy?Math.SQRT2:1);
    if(ng>=gScore[nid])continue;
