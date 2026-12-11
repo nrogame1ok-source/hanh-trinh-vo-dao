@@ -436,9 +436,11 @@ function worldPlayerPayload(){return {userId:cloudUserId,name:String(hero.name||
 function broadcastFusionStart(){if(!worldPresenceChannel||!worldPresenceJoined)return;const sourceX=Number.isFinite(disciple?.x)?disciple.x:player.x-48,sourceY=Number.isFinite(disciple?.y)?disciple.y:player.y+18;worldPresenceChannel.send({type:'broadcast',event:'fusion_start',payload:{player:worldPlayerPayload(),sourceX,sourceY,duration:2800}}).catch(e=>console.warn('Fusion animation broadcast failed',e));}
 function broadcastTransformStart(stage){if(!worldPresenceChannel||!worldPresenceJoined)return;worldPresenceChannel.send({type:'broadcast',event:'transform_start',payload:{player:worldPlayerPayload(),targetForm:stage,duration:2400}}).catch(e=>console.warn('Transform animation broadcast failed',e));}
 function acceptWorldPlayer(p){
- if(!p||!p.userId||String(p.userId)===String(cloudUserId)||Number(p.map)!==Number(activeMap))return;
- const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y))return;
- const id=String(p.userId),old=remotePlayers.get(id);remotePlayers.set(id,{userId:id,name:String(p.name||'Võ sinh').slice(0,24),x,y,planet:String(p.planet||''),form:Math.max(0,Math.min(p.planet==='xayda'?8:5,Number(p.form)||0)),fusion:!!p.fusion,fusionMode:p.fusionMode==='potara'?'potara':'regular',facing:Number(p.facing)<0?-1:1,fusionAnimStart:old?.fusionAnimStart||0,fusionAnimDuration:old?.fusionAnimDuration||2800,fusionSourceX:old?.fusionSourceX??(x-48),fusionSourceY:old?.fusionSourceY??(y+18),transformAnimStart:old?.transformAnimStart||0,transformAnimDuration:old?.transformAnimDuration||2400,transformFromForm:old?.transformFromForm??Math.max(0,Math.min(transformForms.length,Number(p.form)||0))});
+ if(!p||typeof p.userId!=='string'||!p.userId||p.userId.length>128||p.userId===String(cloudUserId)||Number(p.map)!==Number(activeMap))return;
+ const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>60000||y>2300)return;
+ const planet=['earth','namek','xayda'].includes(p.planet)?p.planet:'earth';
+ const id=String(p.userId),old=remotePlayers.get(id),form=Math.max(0,Math.min(planet==='xayda'?8:5,Number(p.form)||0));
+ remotePlayers.set(id,{userId:id,name:String(p.name||'Võ sinh').slice(0,24),x:old?.x??x,y:old?.y??y,targetX:x,targetY:y,lastSeen:Date.now(),planet,form,fusion:!!p.fusion,fusionMode:p.fusionMode==='potara'?'potara':'regular',facing:Number(p.facing)<0?-1:1,fusionAnimStart:old?.fusionAnimStart||0,fusionAnimDuration:old?.fusionAnimDuration||2800,fusionSourceX:old?.fusionSourceX??(x-48),fusionSourceY:old?.fusionSourceY??(y+18),transformAnimStart:old?.transformAnimStart||0,transformAnimDuration:old?.transformAnimDuration||2400,transformFromForm:old?.transformFromForm??form});
 }
 async function startWorldRealtime(){
  if(!cloudReady||!cloudUserId||!window.nroSupabase)return;
@@ -487,9 +489,9 @@ async function startWorldPresence(){
   const channel=window.nroSupabase.channel(room,{config:{presence:{key:String(cloudUserId)},broadcast:{self:false}}});
   channel.on('presence',{event:'sync'},()=>{
    if(worldPresenceChannel!==channel)return;
-   remotePlayers.clear();
-   const state=channel.presenceState()||{};
-   Object.keys(state).forEach(key=>{const entries=state[key]||[];entries.forEach(entry=>acceptWorldPlayer(entry));});
+   const state=channel.presenceState()||{},seen=new Set();
+   Object.keys(state).forEach(key=>{const entries=state[key]||[];entries.forEach(entry=>{if(entry&&typeof entry.userId==='string'){seen.add(entry.userId);acceptWorldPlayer(entry);}});});
+   for(const id of remotePlayers.keys())if(!seen.has(id))remotePlayers.delete(id);
    status.textContent='Online · '+(mapZones[activeMap]?.short||('Map '+activeMap))+' · '+remotePlayers.size+' người khác';
   });
   channel.on('broadcast',{event:'position'},({payload})=>{if(worldPresenceChannel===channel)acceptWorldPlayer(payload);});
@@ -534,6 +536,8 @@ async function startWorldPresence(){
 function updateWorldRealtime(dt){
  if(!cloudReady||!cloudUserId)return;
  worldRealtimeClock+=dt;worldPresenceClock+=dt;
+ const now=Date.now(),blend=1-Math.exp(-Math.max(0,Math.min(.1,dt))*12);
+ for(const [id,p] of remotePlayers){if(now-(p.lastSeen||now)>12000){remotePlayers.delete(id);continue;}const dx=(p.targetX??p.x)-p.x,dy=(p.targetY??p.y)-p.y;if(Math.abs(dx)>1200||Math.abs(dy)>700){p.x=p.targetX??p.x;p.y=p.targetY??p.y;}else{p.x+=dx*blend;p.y+=dy*blend;}}
  if((!worldChannel||worldChannelKey!==worldRoomName())&&Date.now()>=worldRetryAt)startWorldRealtime();
  if((!worldPresenceChannel||worldPresenceChannelKey!==worldPresenceRoomName())&&Date.now()>=worldPresenceRetryAt)startWorldPresence();
  if(worldPresenceChannel&&worldPresenceJoined&&worldPresenceClock>=.3){
