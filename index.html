@@ -2241,6 +2241,62 @@ function drawMapLighting(zoneIndex,sx,timeMs=0){
  ctx.globalAlpha=cave?.72:.35;ctx.fillStyle=edge;ctx.fillRect(sx,0,MAP_WIDTH,world.h);
  ctx.restore();
 }
+function drawMapDepthLayers(zoneIndex,sx,timeMs=0){
+ // Ba lớp cảnh quan trang trí tạo chiều sâu; giữ trống trục đường và khu vực chiến đấu.
+ const t=timeMs/1000,zone=mapZones[zoneIndex],seed=zoneIndex*31;
+ const palettes=[
+  ['#294b3d','#416b4e','#73936a'],['#765b3c','#9b7548','#c29a5e'],
+  ['#3d4a50','#58636a','#879397'],['#302b28','#4b4037','#75634e'],
+  ['#3c484b','#59666a','#87999a'],['#493a36','#665047','#967064'],
+  ['#263c4a','#3c5966','#6c8992'],['#342c4c','#51436d','#8874a5'],
+  ['#69573d','#92784d','#b79b68'],['#414b48','#59645b','#899185'],
+  ['#285044','#3e705e','#75a58a'],['#315b59','#4c8277','#83b5a0'],
+  ['#302d48','#4d4569','#8275a0'],['#405b70','#668da5','#a9c8d8'],
+  ['#315747','#4d7859','#83a875'],['#38464b','#53666b','#83969a'],
+  ['#35452d','#566d3d','#8da45b'],['#6d5c42','#967d54','#bba06d'],
+  ['#472f4d','#6b4a70','#a274a1'],['#2c4d63','#47758b','#80a9bb']
+ ];
+ const p=palettes[zoneIndex]||palettes[0];
+ ctx.save();ctx.beginPath();ctx.rect(sx,0,MAP_WIDTH,world.h);ctx.clip();
+ // Dãy địa hình xa, dịch chuyển rất nhẹ tạo cảm giác parallax.
+ for(let side=0;side<2;side++){
+  const yBase=side===0?0:world.h;
+  ctx.fillStyle=p[0];ctx.globalAlpha=.72;ctx.beginPath();ctx.moveTo(sx,yBase);
+  for(let i=0;i<=12;i++){
+   const x=sx+i*MAP_WIDTH/12;
+   const h=54+((i*67+seed*3)%95);
+   ctx.lineTo(x,side===0?h:world.h-h);
+  }
+  ctx.lineTo(sx+MAP_WIDTH,yBase);ctx.closePath();ctx.fill();
+ }
+ // Các công trình đặc trưng đặt sát mép trên/dưới, tránh đường chính ở giữa.
+ for(let i=0;i<5;i++){
+  const x=sx+95+i*(MAP_WIDTH-190)/4+Math.sin(t*.12+i+zoneIndex)*3;
+  const w=42+(i%3)*13,h=62+(i*29+seed)%54;
+  const y=i%2===0?world.h*.12:world.h*.88;
+  ctx.globalAlpha=.82;ctx.fillStyle=p[1];ctx.strokeStyle=p[2];ctx.lineWidth=2;
+  ctx.beginPath();
+  if([7,12,18,19].includes(zoneIndex)){
+   ctx.moveTo(x-w,y);ctx.lineTo(x-w*.72,y-h*.55);ctx.lineTo(x-w*.28,y-h);ctx.lineTo(x+w*.28,y-h);ctx.lineTo(x+w*.72,y-h*.55);ctx.lineTo(x+w,y);ctx.closePath();
+  }else if([3,5,6,9,15].includes(zoneIndex)){
+   ctx.moveTo(x-w,y);ctx.lineTo(x-w,y-h*.62);ctx.quadraticCurveTo(x,y-h*1.28,x+w,y-h*.62);ctx.lineTo(x+w,y);ctx.closePath();
+  }else{
+   ctx.rect(x-w,y-h,w*2,h);
+   ctx.moveTo(x-w*.65,y-h);ctx.lineTo(x,y-h-18);ctx.lineTo(x+w*.65,y-h);
+  }
+  ctx.fill();ctx.stroke();
+  ctx.globalAlpha=.28;ctx.fillStyle=p[2];
+  for(let win=0;win<3;win++)ctx.fillRect(x-w*.55+win*w*.48,y-h*.62,4,9);
+ }
+ // Tiền cảnh cỏ/đá thấp ở sát hai mép màn chơi.
+ ctx.globalAlpha=.42;ctx.fillStyle=p[2];
+ for(let i=0;i<26;i++){
+  const x=sx+((i*149+seed*11)%MAP_WIDTH),edge=i%2===0?world.h*.035:world.h*.965;
+  const y=edge+(i%2===0?1:-1)*(i%5)*7;
+  ctx.beginPath();ctx.ellipse(x,y,12+(i%4)*3,5+(i%3)*2,(i%5)*.3,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
 function drawMapLandmarks(zoneIndex,sx){
  const zone=mapZones[zoneIndex],mid=world.h*.5;
  ctx.save();
@@ -2445,7 +2501,7 @@ function draw(timeMs=0){
  rewardFeed.style.left=Math.max(4,Math.min(vw-Number(rewardFeed.offsetWidth||150)-4,player.x-camX+30))+'px';rewardFeed.style.top=Math.max(4,Math.min(vh-Number(rewardFeed.offsetHeight||30)-4,player.y-camY-18))+'px';
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
  ctx.save();ctx.translate(-camX,-camY);
- const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawTerrainDetails(activeMap,sx);drawMapLandmarks(activeMap,sx);drawMapAtmosphere(activeMap,sx,timeMs);drawMapLighting(activeMap,sx,timeMs);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const roadPath=()=>{ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);};
+ const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawMapDepthLayers(activeMap,sx,timeMs);drawTerrainDetails(activeMap,sx);drawMapLandmarks(activeMap,sx);drawMapAtmosphere(activeMap,sx,timeMs);drawMapLighting(activeMap,sx,timeMs);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const roadPath=()=>{ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);};
  // Trục đường có lề tối, mặt đường theo màu vùng và vạch dẫn hướng ở giữa.
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  roadPath();ctx.strokeStyle='#18211f88';ctx.lineWidth=122;ctx.stroke();
