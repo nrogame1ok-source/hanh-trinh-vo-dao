@@ -2097,6 +2097,65 @@ function drawTerrainDetails(zoneIndex,sx){
  }
  ctx.globalAlpha=1;ctx.restore();
 }
+function drawMapAtmosphere(zoneIndex,sx,timeMs=0){
+ // Hạt khí quyển chuyển động theo thời gian; tọa độ gameplay và va chạm không bị tác động.
+ const t=timeMs/1000,styles=[
+  ['leaf','#cce99a','#78b86d'],['dust','#f2d39a','#c08c50'],['heat','#f3d49a','#b6a16c'],
+  ['mist','#d6c4a0','#a5b8b5'],['stone','#d5ded8','#8f9a9b'],['smoke','#d8aa91','#926e69'],
+  ['mist','#c5e8ed','#7ba9b5'],['arcane','#d9b8ff','#9878c4'],['dust','#f5dfae','#b49a69'],
+  ['dust','#d5c8ad','#8f8877'],['leaf','#d4efad','#82bd91'],['leaf','#d8efb6','#83c4a0'],
+  ['arcane','#d7bdff','#8f7bd0'],['snow','#f0fbff','#a8d8ef'],['leaf','#d2f3c2','#7ec7a6'],
+  ['smoke','#d4dcda','#87969a'],['spore','#d8ed91','#8fb35a'],['dust','#f6e5b7','#c2a56d'],
+  ['arcane','#f1b8e7','#a86fba'],['arcane','#d5f5ff','#83c5e5']
+ ];
+ const st=styles[zoneIndex]||styles[0],kind=st[0],primary=st[1],secondary=st[2];
+ const seed=zoneIndex*977;
+ ctx.save();ctx.beginPath();ctx.rect(sx,0,MAP_WIDTH,world.h);ctx.clip();
+ // Lớp sương nền nhẹ chỉ áp dụng ở hang, thành phố ma và vùng ma lực.
+ if(kind==='mist'||kind==='smoke'||kind==='arcane'){
+  ctx.globalAlpha=.035+.018*(.5+.5*Math.sin(t*.42+zoneIndex));
+  ctx.fillStyle=primary;ctx.fillRect(sx,0,MAP_WIDTH,world.h);
+  for(let band=0;band<3;band++){
+   const x=sx+((t*(kind==='arcane'?13:7)+band*690+seed)%MAP_WIDTH);
+   const y=180+band*440+Math.sin(t*.22+band+zoneIndex)*35;
+   ctx.globalAlpha=kind==='arcane'?.10:.075;ctx.fillStyle=secondary;
+   ctx.beginPath();ctx.ellipse(x,y,190,42+band*7,.04,0,Math.PI*2);ctx.fill();
+  }
+ }
+ for(let i=0;i<38;i++){
+  const baseX=(i*173+seed*3)%(MAP_WIDTH+80)-40;
+  const baseY=(i*257+seed*7)%(world.h+60)-30;
+  const speed=.22+(i%7)*.075,drift=Math.sin(t*.7+i*1.9+zoneIndex)*12;
+  let x=sx+((baseX+(kind==='dust'?t*speed*32:t*speed*13)+MAP_WIDTH*2)%MAP_WIDTH);
+  let y=baseY+drift;
+  if(kind==='snow')y=(baseY+t*(18+i%5*8))%world.h;
+  else if(kind==='leaf'||kind==='spore')y=(baseY+t*(7+i%4*3)+Math.sin(t+i)*14)%world.h;
+  else if(kind==='dust')y=(baseY+Math.sin(t*.5+i)*18+world.h)%world.h;
+  else if(kind==='mist'||kind==='smoke')y=baseY+Math.sin(t*.24+i*.8)*24;
+  const size=kind==='snow'?1.8+i%4*.65:kind==='arcane'?1.5+i%3:1.2+i%3*.55;
+  const pulse=.38+.32*(.5+.5*Math.sin(t*1.4+i*2.1));
+  ctx.globalAlpha=pulse;
+  if(kind==='dust'||kind==='smoke'){
+   ctx.fillStyle=primary;ctx.beginPath();ctx.ellipse(x,y,size*2.5,size*.8,Math.sin(i)*.3,0,Math.PI*2);ctx.fill();
+  }else if(kind==='leaf'){
+   ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t+i)*.8);ctx.fillStyle=primary;ctx.beginPath();ctx.ellipse(0,0,size*1.8,size*.7,.25,0,Math.PI*2);ctx.fill();ctx.restore();
+  }else if(kind==='snow'){
+   ctx.strokeStyle=primary;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-size,y);ctx.lineTo(x+size,y);ctx.moveTo(x,y-size);ctx.lineTo(x,y+size);ctx.stroke();
+  }else{
+   ctx.shadowColor=primary;ctx.shadowBlur=kind==='arcane'?12:7;ctx.fillStyle=primary;ctx.beginPath();ctx.arc(x,y,size,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   if(kind==='arcane'&&i%5===0){ctx.strokeStyle=secondary;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-size*3,y);ctx.lineTo(x+size*3,y);ctx.stroke();}
+  }
+ }
+ // Vệt nhiệt / luồng khí chéo ở các vùng khô và vùng có gió.
+ if(['dust','heat','snow'].includes(kind)){
+  ctx.globalAlpha=kind==='snow'?.24:.17;ctx.strokeStyle=secondary;ctx.lineWidth=1.4;
+  for(let i=0;i<10;i++){
+   const x=sx+((i*211+seed+t*(kind==='snow'?8:22))%MAP_WIDTH),y=130+((i*307+seed*2)%(world.h-260));
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(kind==='snow'?4:18),y+(kind==='snow'?12:2));ctx.stroke();
+  }
+ }
+ ctx.restore();
+}
 function drawMapLandmarks(zoneIndex,sx){
  const zone=mapZones[zoneIndex],mid=world.h*.5;
  ctx.save();
@@ -2291,7 +2350,7 @@ function drawMapFoliage(t,zoneIndex){
  }
  ctx.restore();
 }
-function draw(){
+function draw(timeMs=0){
  normalizePlayerWorldPosition();
  const mapStart=activeMap*MAP_WIDTH,mapEnd=(activeMap+1)*MAP_WIDTH;
   // Camera khóa theo tâm nhân vật, chỉ dừng ở rìa bản đồ.
@@ -2301,7 +2360,7 @@ function draw(){
  rewardFeed.style.left=Math.max(4,Math.min(vw-Number(rewardFeed.offsetWidth||150)-4,player.x-camX+30))+'px';rewardFeed.style.top=Math.max(4,Math.min(vh-Number(rewardFeed.offsetHeight||30)-4,player.y-camY-18))+'px';
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
  ctx.save();ctx.translate(-camX,-camY);
- const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawTerrainDetails(activeMap,sx);drawMapLandmarks(activeMap,sx);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const roadPath=()=>{ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);};
+ const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawTerrainDetails(activeMap,sx);drawMapLandmarks(activeMap,sx);drawMapAtmosphere(activeMap,sx,timeMs);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const roadPath=()=>{ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);};
  // Trục đường có lề tối, mặt đường theo màu vùng và vạch dẫn hướng ở giữa.
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  roadPath();ctx.strokeStyle='#18211f88';ctx.lineWidth=122;ctx.stroke();
@@ -2409,7 +2468,7 @@ if(selectedPlanet&&planetProfiles[selectedPlanet]){
 }
 positionMissionNpcs();updateHud();
 let saveClock=0;
-function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);updateDamageTexts(dt);draw();requestAnimationFrame(frame)}
+function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);updateDamageTexts(dt);draw(t);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 addEventListener('pagehide',saveGame);addEventListener('beforeunload',saveGame);
 })();
