@@ -423,8 +423,8 @@ document.getElementById('discipleBtn').addEventListener('click',()=>{renderDisci
 document.getElementById('recruitDisciple').addEventListener('click',()=>{renderDisciple();status.textContent='Chọn một trong 6 loại đệ ở danh sách phía trên.'});
 discipleInfo.addEventListener('click',e=>{const release=e.target.closest('[data-release-disciple]');if(release){const slot=release.dataset.releaseDisciple,leaving=slot==='support'?discipleSupport:disciple;if(!leaving)return;if(!confirm('Cho '+leaving.name+' rời đội để trống vị trí chiêu mộ đệ mới? Trang bị của đệ sẽ được trả lại túi đồ.'))return;if(slot==='fighter'&&fusionTime>0)endDiscipleFusion();for(const item of Object.values(leaving.gear||{})){if(item)inventory.push(item);}if(slot==='support'){discipleSupport=null;supportSkillClock=0;supportBuffTime=0;supportDamagePct=0;}else{disciple=null;discipleAttackClock=0;}if(discipleEditTarget===slot)discipleEditTarget='fighter';discipleGearPickerSlot=null;renderDisciple();renderInventory();saveGame();status.textContent=leaving.name+' đã rời đội. Bạn có thể chiêu mộ đệ mới!';return;}const btn=e.target.closest('[data-recruit-disciple]');if(!btn)return;const t=discipleType(btn.dataset.recruitDisciple);if(!t||((disciple?1:0)+(discipleSupport?1:0))>=2)return;if((disciple&&disciple.id===t.id)||(discipleSupport&&discipleSupport.id===t.id))return;let role=btn.dataset.role||t.role;if(role==='flex')role=!disciple?'fighter':'support';if(role==='fighter'){if(disciple){status.textContent='Bạn đã có đệ chiến đấu. Whis có thể chọn làm hỗ trợ.';return;}disciple=makeDisciple(t,'fighter');}else{if(discipleSupport){status.textContent='Bạn đã có đệ hỗ trợ. Whis có thể chọn làm chiến đấu.';return;}discipleSupport=makeDisciple(t,'support');}renderDisciple();saveGame();status.textContent='Đã chiêu mộ '+t.name+'!';});
 fusionBtn.addEventListener('click',()=>{if(!disciple)return;if(fusionTime>0){endDiscipleFusion();renderDisciple();saveGame();status.textContent='Đã tách hợp thể!';return;}startDiscipleFusion(false);renderDisciple();saveGame();status.textContent='Hợp thể thường thành công! Kéo dài 10 phút.'});function renderPotaraRequirement(message=''){const el=document.getElementById('potaraRequirement');if(!el)return;const coins=Math.max(0,Number(hero.coins)||0),sm=Math.max(0,Number(hero.sm)||0),missingGold=Math.max(0,1000000-coins),missingSm=Math.max(0,1000000-sm);el.style.display=potaraOwned?'none':'block';potaraBtn.style.display=potaraOwned?'none':'';if(potaraOwned)return;el.style.color=missingGold>0||missingSm>0?'#ffb2a8':'#a9e6b4';el.textContent=message||`💰 Điều kiện: 1.000.000 vàng + 1.000.000 SM · Hiện có: ${coins.toLocaleString('vi-VN')} vàng và ${sm.toLocaleString('vi-VN')} SM · ${missingGold>0?'Thiếu '+missingGold.toLocaleString('vi-VN')+' vàng':'Đủ vàng'} · ${missingSm>0?'Thiếu '+missingSm.toLocaleString('vi-VN')+' SM':'Đủ SM'}`;potaraBtn.disabled=missingGold>0||missingSm>0;potaraBtn.textContent='💍 Nhận bông tai · 1.000.000 vàng + 1.000.000 SM';}potaraBtn.addEventListener('click',()=>{if(potaraOwned)return;const coins=Math.max(0,Number(hero.coins)||0),sm=Math.max(0,Number(hero.sm)||0),missingGold=Math.max(0,1000000-coins),missingSm=Math.max(0,1000000-sm);if(missingGold>0||missingSm>0){renderPotaraRequirement(`❌ Chưa đủ điều kiện! Còn thiếu ${missingGold.toLocaleString('vi-VN')} vàng và ${missingSm.toLocaleString('vi-VN')} SM.`);status.textContent='Cần 1.000.000 vàng và 1.000.000 SM để nhận bông tai Potara.';return;}hero.coins-=1000000;potaraOwned=true;equipped.potara={id:'potara_earring',name:'Bông tai Potara',slot:'potara',icon:'💍',damage:0,hp:0,ki:0,armor:0,flatArmor:0,spl:[]};renderPotaraIcon();renderDisciple();renderInventory();renderPotaraRequirement();saveGame();status.textContent='💍 Đã nhận bông tai Potara và đặt vào ô trang bị!';});
-let SAVE_KEY='htvd_save_v1',BACKUP_KEY='htvd_save_backup_v1';
-function useAccountSaveNamespace(userId){const safe=String(userId||'').replace(/[^a-zA-Z0-9_-]/g,'');SAVE_KEY='htvd_save_v1_'+safe;BACKUP_KEY='htvd_save_backup_v1_'+safe;}
+let SAVE_KEY='htvd_save_v1',BACKUP_KEY='htvd_save_backup_v1',CLOUD_PENDING_KEY='htvd_cloud_pending_v1';
+function useAccountSaveNamespace(userId){const safe=String(userId||'').replace(/[^a-zA-Z0-9_-]/g,'');SAVE_KEY='htvd_save_v1_'+safe;BACKUP_KEY='htvd_save_backup_v1_'+safe;CLOUD_PENDING_KEY='htvd_cloud_pending_v1_'+safe;}
 let cloudUserId=null,cloudReady=false,cloudInitRunning=false,cloudInitUserId=null,cloudInitGeneration=0,cloudSaveTimer=null,cloudPendingSave=null,cloudLastWrite=0,cloudSaveRetryDelay=2000;
 let worldChannel=null,worldChannelKey='',worldJoined=false,worldStarting=false,worldRealtimeClock=0,worldPresenceClock=0,worldRetryAt=0,worldRetryDelay=1000;
 let worldPresenceChannel=null,worldPresenceChannelKey='',worldPresenceJoined=false,worldPresenceStarting=false,worldPresenceRetryAt=0,worldPresenceRetryDelay=1000;
@@ -752,8 +752,9 @@ function drawRemotePlayers(){
 }function queueCloudSave(snapshot){
  if(!cloudReady||!cloudUserId)return;
  cloudPendingSave=snapshot;
+ try{localStorage.setItem(CLOUD_PENDING_KEY,snapshot);}catch(e){console.warn('Could not persist cloud save queue',e);}
  if(cloudSaveTimer)return;
- const targetUserId=cloudUserId;
+ const targetUserId=cloudUserId,pendingKey=CLOUD_PENDING_KEY;
  const wait=Math.max(1000,cloudSaveRetryDelay,30000-(Date.now()-cloudLastWrite));
  cloudSaveTimer=setTimeout(async()=>{
   cloudSaveTimer=null;
@@ -765,7 +766,7 @@ function drawRemotePlayers(){
   try{const result=await window.nroSupabase.from('game_saves').upsert({user_id:targetUserId,save_data:saveData,updated_at:new Date().toISOString()},{onConflict:'user_id'});error=result.error||null;}catch(e){error=e;}
   if(cloudUserId!==targetUserId)return;
   if(error){if(!cloudPendingSave)cloudPendingSave=pending;status.textContent='Lưu cloud tạm lỗi · Đang tự thử lại: '+String(error.message||'Lỗi mạng').slice(0,80);cloudSaveRetryDelay=Math.min(60000,Math.max(2000,cloudSaveRetryDelay*2));if(cloudPendingSave)queueCloudSave(cloudPendingSave);return;}
-  cloudLastWrite=Date.now();cloudSaveRetryDelay=2000;status.textContent='Đã lưu cloud.';
+  cloudLastWrite=Date.now();cloudSaveRetryDelay=2000;try{if(localStorage.getItem(pendingKey)===pending)localStorage.removeItem(pendingKey);}catch(e){console.warn('Could not clear cloud save queue',e);}status.textContent='Đã lưu cloud.';
   if(cloudPendingSave)queueCloudSave(cloudPendingSave);
  },wait);
 }
@@ -781,7 +782,9 @@ async function initializeCloudSave(sessionOverride){
  if(cloudReady&&cloudUserId===nextUserId)return;
  cloudInitRunning=true;cloudInitUserId=nextUserId;const initToken=++cloudInitGeneration;window.nroCloudLoading=true;window.nroCloudLoaded=false;
  useAccountSaveNamespace(nextUserId);cloudUserId=nextUserId;cloudReady=false;cloudPendingSave=null;
- let localAccountSave=localStorage.getItem(SAVE_KEY),validLocalAccountSave=parseValidSave(localAccountSave);
+ let storedPendingCloudSave=localStorage.getItem(CLOUD_PENDING_KEY),validPendingCloudSave=parseValidSave(storedPendingCloudSave);
+ if(storedPendingCloudSave&&!validPendingCloudSave){try{localStorage.removeItem(CLOUD_PENDING_KEY);}catch(e){}}
+ let localAccountSave=validPendingCloudSave?storedPendingCloudSave:localStorage.getItem(SAVE_KEY),validLocalAccountSave=validPendingCloudSave||parseValidSave(localAccountSave);
  if(!validLocalAccountSave){const localBackup=localStorage.getItem(BACKUP_KEY);validLocalAccountSave=parseValidSave(localBackup);if(validLocalAccountSave)localAccountSave=localBackup;}
  // Start with a clean runtime while preserving this account's local save for fallback/recovery.
  try{localStorage.setItem(SAVE_KEY,freshStartSave);loadGame();syncPlanetSelectVisibility();}catch(e){console.warn('Could not reset local account state',e);}
@@ -807,7 +810,7 @@ async function initializeCloudSave(sessionOverride){
    if(nameInput)nameInput.value=hero.name||'';
    choosePlanet(pendingPlanet);
   };
-  if(row){
+  if(row&&!validPendingCloudSave){
    const cloudRaw=JSON.stringify(row.save_data);
    localStorage.setItem(SAVE_KEY,cloudRaw);
    loadGame();
@@ -817,12 +820,12 @@ async function initializeCloudSave(sessionOverride){
    positionMissionNpcs();updateHud();
   }else{
    // Chưa có save cloud: tiếp tục save cục bộ cùng tài khoản nếu có, nếu không tạo nhân vật mới.
-   const initialSave=validLocalAccountSave?localAccountSave:freshStartSave;
+   const initialSave=validPendingCloudSave?storedPendingCloudSave:(validLocalAccountSave?localAccountSave:freshStartSave);
    localStorage.setItem(SAVE_KEY,initialSave);
    loadGame();
    restorePendingPlanetChoice();
    syncPlanetSelectVisibility();
-   if(accountLine)accountLine.textContent='Chưa có save cloud · Đang tạo nhân vật mới cho tài khoản này';
+   if(accountLine)accountLine.textContent=validPendingCloudSave?'Đang khôi phục save chờ đồng bộ trên máy...':'Chưa có save cloud · Đang tạo nhân vật mới cho tài khoản này';
    positionMissionNpcs();updateHud();
    // The shared save queue performs the initial insert and retries transient failures.
   }
@@ -830,7 +833,7 @@ async function initializeCloudSave(sessionOverride){
   startWorldRealtime();
   startWorldPresence();
   queueCloudSave(JSON.stringify(buildSaveData()));
-  status.textContent=row?'Đã nạp save cloud · Đồng bộ đã sẵn sàng.':'Đã nạp nhân vật · Đang tạo save cloud.';
+  status.textContent=validPendingCloudSave?'Đã khôi phục save đang chờ đồng bộ.':(row?'Đã nạp save cloud · Đồng bộ đã sẵn sàng.':'Đã nạp nhân vật · Đang tạo save cloud.');
  }catch(e){if(initToken===cloudInitGeneration){if(validLocalAccountSave){try{localStorage.setItem(SAVE_KEY,localAccountSave);loadGame();syncPlanetSelectVisibility();positionMissionNpcs();updateHud();}catch(restoreError){console.warn('Local save recovery failed',restoreError);}}cloudUserId=null;cloudReady=false;}status.textContent='Đồng bộ cloud gặp lỗi mạng. Save trên máy vẫn được giữ.';console.warn('Cloud save init failed',e);}
  finally{if(initToken===cloudInitGeneration){cloudInitRunning=false;cloudInitUserId=null;window.nroCloudLoading=false;if(cloudReady)window.nroCloudLoaded=true;}}
 }
