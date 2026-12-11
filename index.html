@@ -2200,6 +2200,47 @@ function drawMapAtmosphere(zoneIndex,sx,timeMs=0){
  }
  ctx.restore();
 }
+function drawMapLighting(zoneIndex,sx,timeMs=0){
+ // Ánh sáng môi trường và nguồn sáng trang trí; không thay đổi tầm nhìn hay gameplay.
+ const t=timeMs/1000,styles=[
+  ['#f5d99a',.10],['#f6c77e',.12],['#f4a76b',.13],['#b7c7c4',.24],['#d8e2dc',.12],
+  ['#e8a17b',.20],['#9bcbd8',.22],['#b99af0',.20],['#f4d49a',.11],['#b6c1b2',.17],
+  ['#c3efb3',.12],['#a9e3d4',.13],['#bca8ef',.22],['#c9eaff',.24],['#b4e9c7',.13],
+  ['#a9c5ce',.22],['#c9e77d',.15],['#f2d49d',.12],['#f0a9e0',.23],['#9bdcf5',.22]
+ ];
+ const st=styles[zoneIndex]||styles[0],cave=[3,5,6,9,12,15].includes(zoneIndex);
+ ctx.save();ctx.beginPath();ctx.rect(sx,0,MAP_WIDTH,world.h);ctx.clip();
+ if(cave){ctx.fillStyle='rgba(8,13,24,.22)';ctx.fillRect(sx,0,MAP_WIDTH,world.h);}
+ const glow=(x,y,r,color,a)=>{
+  const g=ctx.createRadialGradient(x,y,2,x,y,r);
+  g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.globalAlpha=a;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+ };
+ // Ánh sáng nền theo sắc thái riêng của từng vùng.
+ ctx.globalCompositeOperation='lighter';
+ const pulse=.82+.18*Math.sin(t*.8+zoneIndex*1.7);
+ glow(sx+MAP_WIDTH*.5,world.h*.48,Math.min(MAP_WIDTH*.48,560),st[0],st[1]*pulse);
+ // Các đèn mốc cố định ở lối vào và điểm tập trung của bản đồ.
+ const lamps=[
+  [MAP_WIDTH*.12,world.h*.34,105],
+  [MAP_WIDTH*.50,world.h*.51,135],
+  [MAP_WIDTH*.88,world.h*.66,105]
+ ];
+ for(let i=0;i<lamps.length;i++){
+  const [lx,ly,r]=lamps[i];
+  const flicker=.78+.22*Math.sin(t*(2.1+i*.37)+zoneIndex+i*2);
+  glow(sx+lx,ly,r,st[0],(cave?.22:.11)*flicker);
+  ctx.globalAlpha=(cave?.32:.16)*flicker;ctx.fillStyle=st[0];
+  ctx.beginPath();ctx.arc(sx+lx,ly,2.2+(i%2),0,Math.PI*2);ctx.fill();
+ }
+ // Vignette mỏng tạo chiều sâu, không che khuất đường đi và nhân vật.
+ ctx.globalCompositeOperation='source-over';
+ const edge=ctx.createLinearGradient(sx,0,sx+MAP_WIDTH,0);
+ edge.addColorStop(0,'rgba(5,10,18,.16)');edge.addColorStop(.16,'rgba(5,10,18,0)');
+ edge.addColorStop(.84,'rgba(5,10,18,0)');edge.addColorStop(1,'rgba(5,10,18,.16)');
+ ctx.globalAlpha=cave?.72:.35;ctx.fillStyle=edge;ctx.fillRect(sx,0,MAP_WIDTH,world.h);
+ ctx.restore();
+}
 function drawMapLandmarks(zoneIndex,sx){
  const zone=mapZones[zoneIndex],mid=world.h*.5;
  ctx.save();
@@ -2404,7 +2445,7 @@ function draw(timeMs=0){
  rewardFeed.style.left=Math.max(4,Math.min(vw-Number(rewardFeed.offsetWidth||150)-4,player.x-camX+30))+'px';rewardFeed.style.top=Math.max(4,Math.min(vh-Number(rewardFeed.offsetHeight||30)-4,player.y-camY-18))+'px';
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
  ctx.save();ctx.translate(-camX,-camY);
- const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawTerrainDetails(activeMap,sx);drawMapLandmarks(activeMap,sx);drawMapAtmosphere(activeMap,sx,timeMs);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const roadPath=()=>{ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);};
+ const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawTerrainDetails(activeMap,sx);drawMapLandmarks(activeMap,sx);drawMapAtmosphere(activeMap,sx,timeMs);drawMapLighting(activeMap,sx,timeMs);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const roadPath=()=>{ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);};
  // Trục đường có lề tối, mặt đường theo màu vùng và vạch dẫn hướng ở giữa.
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  roadPath();ctx.strokeStyle='#18211f88';ctx.lineWidth=122;ctx.stroke();
