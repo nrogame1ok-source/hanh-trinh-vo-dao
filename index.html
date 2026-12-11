@@ -1193,7 +1193,7 @@ const supportDiscipleNav={target:null,map:-1,path:[],index:0,replan:0,lastGoalX:
 function getDisciplePathDirection(unit,goalX,goalY,dt,nav){
  nav.replan=Math.max(0,nav.replan-dt);
  const goalMoved=Math.hypot(goalX-nav.lastGoalX,goalY-nav.lastGoalY)>60;
- if(nav.map!==activeMap||!nav.path.length||nav.replan<=0||goalMoved){
+ if(nav.map!==activeMap||nav.replan<=0||goalMoved){
   nav.map=activeMap;nav.path=buildMissionNavPath(goalX,goalY,activeMap,unit.x,unit.y,14)||[];nav.index=0;nav.replan=.8;nav.lastGoalX=goalX;nav.lastGoalY=goalY;
  }
  while(nav.index<nav.path.length&&Math.hypot(unit.x-nav.path[nav.index].x,unit.y-nav.path[nav.index].y)<24)nav.index++;
