@@ -765,7 +765,7 @@ function drawRemotePlayers(){
   try{const result=await window.nroSupabase.from('game_saves').upsert({user_id:targetUserId,save_data:saveData,updated_at:new Date().toISOString()},{onConflict:'user_id'});error=result.error||null;}catch(e){error=e;}
   if(cloudUserId!==targetUserId)return;
   if(error){if(!cloudPendingSave)cloudPendingSave=pending;status.textContent='Lưu cloud tạm lỗi · Đang tự thử lại: '+String(error.message||'Lỗi mạng').slice(0,80);cloudSaveRetryDelay=Math.min(60000,Math.max(2000,cloudSaveRetryDelay*2));if(cloudPendingSave)queueCloudSave(cloudPendingSave);return;}
-  cloudLastWrite=Date.now();cloudSaveRetryDelay=2000;
+  cloudLastWrite=Date.now();cloudSaveRetryDelay=2000;status.textContent='Đã lưu cloud.';
   if(cloudPendingSave)queueCloudSave(cloudPendingSave);
  },wait);
 }
@@ -824,16 +824,13 @@ async function initializeCloudSave(sessionOverride){
    syncPlanetSelectVisibility();
    if(accountLine)accountLine.textContent='Chưa có save cloud · Đang tạo nhân vật mới cho tài khoản này';
    positionMissionNpcs();updateHud();
-   const localData=parseValidSave(initialSave);
-   const {error:uploadError}=await window.nroSupabase.from('game_saves').upsert({user_id:nextUserId,save_data:localData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-   if(initToken!==cloudInitGeneration)return;
-   if(uploadError){status.textContent='Chưa tạo được save cloud: '+String(uploadError.message||'Không xác định').slice(0,110);cloudUserId=null;return;}
+   // The shared save queue performs the initial insert and retries transient failures.
   }
   cloudReady=true;cloudLastWrite=Date.now();
   startWorldRealtime();
   startWorldPresence();
   queueCloudSave(JSON.stringify(buildSaveData()));
-  status.textContent='Đã đồng bộ nhân vật lên cloud.';
+  status.textContent=row?'Đã nạp save cloud · Đồng bộ đã sẵn sàng.':'Đã nạp nhân vật · Đang tạo save cloud.';
  }catch(e){if(initToken===cloudInitGeneration){if(validLocalAccountSave){try{localStorage.setItem(SAVE_KEY,localAccountSave);loadGame();syncPlanetSelectVisibility();positionMissionNpcs();updateHud();}catch(restoreError){console.warn('Local save recovery failed',restoreError);}}cloudUserId=null;cloudReady=false;}status.textContent='Đồng bộ cloud gặp lỗi mạng. Save trên máy vẫn được giữ.';console.warn('Cloud save init failed',e);}
  finally{if(initToken===cloudInitGeneration){cloudInitRunning=false;cloudInitUserId=null;window.nroCloudLoading=false;if(cloudReady)window.nroCloudLoaded=true;}}
 }
@@ -850,7 +847,7 @@ function syncPlanetSelectVisibility(){
  }
 }
 function stopCloudSync(){
- cloudInitGeneration++;cloudInitRunning=false;cloudInitUserId=null;cloudReady=false;cloudUserId=null;cloudPendingSave=null;cloudSaveRetryDelay=2000;window.nroCloudLoading=false;window.nroCloudLoaded=false;
+ cloudInitGeneration++;cloudInitRunning=false;cloudInitUserId=null;cloudReady=false;cloudUserId=null;cloudPendingSave=null;cloudLastWrite=0;cloudSaveRetryDelay=2000;window.nroCloudLoading=false;window.nroCloudLoaded=false;
  const oldWorldChannel=worldChannel;worldChannel=null;worldChannelKey='';worldJoined=false;worldStarting=false;
  const oldWorldPresenceChannel=worldPresenceChannel;worldPresenceChannel=null;worldPresenceChannelKey='';worldPresenceJoined=false;worldPresenceStarting=false;remotePlayers.clear();
  if(oldWorldChannel){try{oldWorldChannel.unsubscribe();}catch(e){}}
@@ -867,7 +864,7 @@ function loadGame(){try{let raw=localStorage.getItem(SAVE_KEY),d=parseValidSave(
 function exportSaveFile(){try{saveGame();const raw=localStorage.getItem(SAVE_KEY);if(!raw)throw new Error('Không có dữ liệu lưu');const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hanh-trinh-vo-dao-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Đã xuất file sao lưu nhân vật.';}catch(e){status.textContent='Không thể xuất file sao lưu trên thiết bị này.';}}
 document.getElementById('exportSaveBtn').addEventListener('click',exportSaveFile);
 document.getElementById('importSaveBtn').addEventListener('click',()=>document.getElementById('importSaveFile').click());
-document.getElementById('importSaveFile').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const imported=JSON.parse(String(reader.result||''));if(!isValidSaveData(imported))throw new Error('File lưu không hợp lệ');const current=localStorage.getItem(SAVE_KEY);if(current){try{const check=JSON.parse(current);if(check&&check.hero)localStorage.setItem(BACKUP_KEY,current);}catch(err){}}localStorage.setItem(SAVE_KEY,JSON.stringify(imported));status.textContent='Đã nhận file sao lưu. Đang tải lại nhân vật...';location.reload();}catch(err){status.textContent='File sao lưu lỗi hoặc không đúng định dạng. Dữ liệu hiện tại vẫn được giữ.';}e.target.value='';};reader.onerror=()=>{status.textContent='Không đọc được file sao lưu.';e.target.value='';};reader.readAsText(file);});
+document.getElementById('importSaveFile').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const imported=JSON.parse(String(reader.result||''));if(!isValidSaveData(imported))throw new Error('File lưu không hợp lệ');const current=localStorage.getItem(SAVE_KEY);if(current){try{const check=JSON.parse(current);if(parseValidSave(current))localStorage.setItem(BACKUP_KEY,current);}catch(err){}}localStorage.setItem(SAVE_KEY,JSON.stringify(imported));status.textContent='Đã nhận file sao lưu. Đang tải lại nhân vật...';location.reload();}catch(err){status.textContent='File sao lưu lỗi hoặc không đúng định dạng. Dữ liệu hiện tại vẫn được giữ.';}e.target.value='';};reader.onerror=()=>{status.textContent='Không đọc được file sao lưu.';e.target.value='';};reader.readAsText(file);});
 function renderSkillMenu(){transformForms=selectedPlanet==='xayda'?vegetaTransformForms:earthTransformForms;updateTransformSkillLabel();const planet=planetProfiles[selectedPlanet]||planetProfiles.earth;document.getElementById('skillPlanetName').textContent='Hành tinh: '+planet.name+' · Kỹ năng đang trang bị';const names=selectedPlanet==='xayda'?['Đấm Galick','Đạn Ki Atomic','Tái tạo','Biến hình Saiyan']:selectedPlanet==='earth'?['Đấm Dragon','Tái tạo','Biến hình','Tuyệt kỹ']:['Chưởng KI','Tái tạo','Biến hình','Tuyệt kỹ'];const details=selectedPlanet==='xayda'?['Đòn đánh nhanh, gây sát thương theo sức đánh.','Bắn đạn Ki Atomic gây sát thương lớn.','Hồi HP/KI và tăng sát thương tạm thời.','Chọn một trong 5 cấp Super Saiyan. Chạm nút skill 4 để bật/tắt; mỗi cấp hao KI/giây khác nhau.']:selectedPlanet==='earth'?['Cú đấm cận chiến có tầm ngắn, ra đòn chậm hơn Galick nhưng gây sát thương nhỉnh hơn. Có 7 cấp nâng cấp.','Tiêu hao KI để hồi HP.','Biến hình tăng sức mạnh trong thời gian ngắn.','Thi triển tuyệt kỹ gây sát thương lên quái ở gần.']:['Phóng chưởng KI tấn công mục tiêu phía trước.','Tiêu hao KI để hồi HP.','Biến hình tăng sức mạnh trong thời gian ngắn.','Thi triển tuyệt kỹ gây sát thương lên quái ở gần.'];document.getElementById('skillList').innerHTML=names.map((name,i)=>'<article class="skill-info-card"><strong>'+(i+1)+'. '+name+'</strong><small>'+details[i]+'</small></article>').join('');renderXaydaSkills();renderEarthSkills();renderTransformChoices();}
 function openSkillMenu(){renderSkillMenu();skillPanel.classList.add('open');skillPanel.setAttribute('aria-hidden','false')}
 document.getElementById('skillList').addEventListener('click',e=>{const b=e.target.closest('[data-transform-stage]');if(!b)return;const stage=Number(b.dataset.transformStage);if(!transformUnlocked(stage)){status.textContent='Cấp biến hình này chưa được mở khóa.';return;}selectedTransformStage=stage;hero.transformStage=stage;updateTransformSkillLabel();renderSkillMenu();saveGame();status.textContent='Đã chọn '+transformForms[stage-1].name+'. Chạm nút biến hình để kích hoạt.';});
