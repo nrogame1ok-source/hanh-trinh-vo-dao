@@ -1452,10 +1452,11 @@ function update(dt){
    }else discipleAttackClock=Math.max(0,discipleAttackClock-dt);
   }else{disciple.x=null;disciple.y=null;}
  }
+ supportBuffTime=Math.max(0,supportBuffTime-dt);if(supportBuffTime<=0)supportDamagePct=0;teamDamageBuffTime=Math.max(0,teamDamageBuffTime-dt);if(teamDamageBuffTime<=0)teamDamageBuffPct=0;
  if(discipleSupport&&(Number(discipleSupport.hp)||0)>0){
   discipleSupport.command=discipleSupport.command||'follow';
   if(discipleSupport.command!=='home'){
-   supportSkillClock-=dt;supportBuffTime=Math.max(0,supportBuffTime-dt);teamDamageBuffTime=Math.max(0,teamDamageBuffTime-dt);if(teamDamageBuffTime<=0)teamDamageBuffPct=0;
+   supportSkillClock-=dt;
    const st=discipleType(discipleSupport.type||discipleSupport.id),sl=specialLevel(discipleSupport),sid=st?.id;
    if(supportSkillClock<=0){
     if(sid==='namek'){const hp=sl>=5?15:6+sl*1.5,ki=sl>=5?15:8+sl*1.2;hero.hp=Math.min(hero.maxHp,hero.hp+hero.maxHp*hp/100);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*ki/100);if(sl>=5)discipleShieldHP=Math.max(discipleShieldHP,hero.maxHp*.10);supportSkillClock=sl>=5?30:Math.max(8,13-sl);status.textContent=sl>=5?'Sinh Mệnh Namek!':'Đệ Namek dùng Trị thương Namek!';}
@@ -1464,7 +1465,6 @@ function update(dt){
     else if(sid==='whis'){const hp=sl>=5?25:4+sl*2,ki=sl>=5?25:4+sl*2;hero.hp=Math.min(hero.maxHp,hero.hp+hero.maxHp*hp/100);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*ki/100);supportDamagePct=sl>=5?25:8+sl*3;supportBuffTime=sl>=5?8:5+sl*.5;supportSkillClock=sl>=5?40:Math.max(8,12-sl);status.textContent=sl>=5?'Thiên Sứ Hội!':'Whis dùng Thiên sứ gia hộ!';}
     updateHud();
    }
-   if(supportBuffTime<=0)supportDamagePct=0;
    const mode=discipleSupport.command,anchorX=player.x+38,anchorY=player.y+24;
    if(!Number.isFinite(discipleSupport.x))discipleSupport.x=anchorX;
    if(!Number.isFinite(discipleSupport.y))discipleSupport.y=anchorY;
