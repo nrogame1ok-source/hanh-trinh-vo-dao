@@ -435,6 +435,11 @@ function worldPresenceRoomName(){return 'nro-world-map-'+activeMap;}
 function worldPlayerPayload(){return {userId:cloudUserId,name:String(hero.name||'Võ sinh').slice(0,24),x:Math.round(player.x),y:Math.round(player.y),map:activeMap,planet:selectedPlanet||'',form:activeTransformStage||0,fusion:fusionTime>0,fusionMode:fusionMode==='potara'?'potara':'regular',facing:facingX<0?-1:1};}
 function broadcastFusionStart(){if(!worldPresenceChannel||!worldPresenceJoined)return;const sourceX=Number.isFinite(disciple?.x)?disciple.x:player.x-48,sourceY=Number.isFinite(disciple?.y)?disciple.y:player.y+18;worldPresenceChannel.send({type:'broadcast',event:'fusion_start',payload:{player:worldPlayerPayload(),sourceX,sourceY,duration:2800}}).catch(e=>console.warn('Fusion animation broadcast failed',e));}
 function broadcastTransformStart(stage){if(!worldPresenceChannel||!worldPresenceJoined)return;worldPresenceChannel.send({type:'broadcast',event:'transform_start',payload:{player:worldPlayerPayload(),targetForm:stage,duration:2400}}).catch(e=>console.warn('Transform animation broadcast failed',e));}
+function worldPresenceHasPlayer(channel,userId){
+ if(!channel||typeof userId!=='string'||!userId)return false;
+ const state=channel.presenceState?.()||{};
+ return Object.values(state).some(entries=>Array.isArray(entries)&&entries.some(entry=>entry&&String(entry.userId||'')===userId));
+}
 function acceptWorldPlayer(p){
  if(!p||typeof p.userId!=='string'||!p.userId||p.userId.length>128||p.userId===String(cloudUserId)||Number(p.map)!==Number(activeMap))return;
  const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>60000||y>2300)return;
@@ -499,9 +504,9 @@ async function startWorldPresence(){
    for(const id of remotePlayers.keys())if(!seen.has(id))remotePlayers.delete(id);
    status.textContent='Online · '+(mapZones[activeMap]?.short||('Map '+activeMap))+' · '+remotePlayers.size+' người khác';
   });
-  channel.on('broadcast',{event:'position'},({payload})=>{if(worldPresenceChannel===channel)acceptWorldPlayer(payload);});
-  channel.on('broadcast',{event:'fusion_start'},({payload})=>{if(worldPresenceChannel!==channel||!payload?.player)return;acceptWorldPlayer(payload.player);const remote=remotePlayers.get(String(payload.player.userId));if(!remote)return;remote.fusion=true;remote.fusionMode=payload.player.fusionMode==='potara'?'potara':'regular';remote.fusionAnimStart=Date.now();remote.fusionAnimDuration=Math.max(500,Math.min(5000,Number(payload.duration)||2800));remote.fusionSourceX=Number.isFinite(Number(payload.sourceX))?Number(payload.sourceX):remote.x-48;remote.fusionSourceY=Number.isFinite(Number(payload.sourceY))?Number(payload.sourceY):remote.y+18;});
-  channel.on('broadcast',{event:'transform_start'},({payload})=>{if(worldPresenceChannel!==channel||!payload?.player)return;acceptWorldPlayer(payload.player);const remote=remotePlayers.get(String(payload.player.userId));if(!remote)return;remote.transformFromForm=remote.form||0;remote.transformTargetForm=Math.max(1,Math.min(8,Number(payload.targetForm)||1));remote.transformAnimStart=Date.now();remote.transformAnimDuration=Math.max(500,Math.min(5000,Number(payload.duration)||2400));});
+  channel.on('broadcast',{event:'position'},({payload})=>{if(worldPresenceChannel===channel&&payload&&worldPresenceHasPlayer(channel,payload.userId))acceptWorldPlayer(payload);});
+  channel.on('broadcast',{event:'fusion_start'},({payload})=>{if(worldPresenceChannel!==channel||!payload?.player||!worldPresenceHasPlayer(channel,payload.player.userId))return;acceptWorldPlayer(payload.player);const remote=remotePlayers.get(String(payload.player.userId));if(!remote)return;remote.fusion=true;remote.fusionMode=payload.player.fusionMode==='potara'?'potara':'regular';remote.fusionAnimStart=Date.now();remote.fusionAnimDuration=Math.max(500,Math.min(5000,Number(payload.duration)||2800));remote.fusionSourceX=Number.isFinite(Number(payload.sourceX))?Number(payload.sourceX):remote.x-48;remote.fusionSourceY=Number.isFinite(Number(payload.sourceY))?Number(payload.sourceY):remote.y+18;});
+  channel.on('broadcast',{event:'transform_start'},({payload})=>{if(worldPresenceChannel!==channel||!payload?.player||!worldPresenceHasPlayer(channel,payload.player.userId))return;acceptWorldPlayer(payload.player);const remote=remotePlayers.get(String(payload.player.userId));if(!remote)return;remote.transformFromForm=remote.form||0;remote.transformTargetForm=Math.max(1,Math.min(8,Number(payload.targetForm)||1));remote.transformAnimStart=Date.now();remote.transformAnimDuration=Math.max(500,Math.min(5000,Number(payload.duration)||2400));});
   worldPresenceChannel=channel;worldPresenceStarting=false;
   channel.subscribe(async(state,err)=>{
    if(worldPresenceChannel!==channel)return;
