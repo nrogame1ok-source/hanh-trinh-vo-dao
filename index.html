@@ -1293,7 +1293,7 @@ function interactMission(npc){
  if(mainChapter>20){showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Con đã hoàn thành 20 chương chính tuyến. Hãy tiếp tục rèn luyện sức mạnh!',null);return;}
  const m=mainMissions[mainChapter-1];
  if(m.npc!==npc){showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Nhiệm vụ tiếp theo của con đang do '+(m.npc==='master'?'Sư phụ':'Bò Mộng')+' hướng dẫn. Hãy đến gặp đúng người nhé!',null);return;}
- if(missionState===0)showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Nhiệm vụ '+m.chapter+': '+m.title+'. '+m.brief,()=>{missionState=1;missionProgress=0;updateHud();});
+ if(missionState===0)showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Nhiệm vụ '+m.chapter+': '+m.title+'. '+m.brief,()=>{missionState=1;missionProgress=0;updateHud();saveGame();});
  else if(missionState===1)showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Con hãy hoàn thành nhiệm vụ trước đã nhé. '+m.brief,null);
  else showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Làm tốt lắm! Con nhận được '+m.reward+' SM và '+(m.reward/2|0)+' vàng.',()=>{hero.coins+=m.reward/2|0;gainExp(m.reward);mainChapter++;missionState=0;missionProgress=0;positionMissionNpcs();updateHud();saveGame();});
 }
