@@ -1342,6 +1342,26 @@ function drawMonsterCampMarkers(zoneIndex){
   ctx.save();
   ctx.fillStyle=g.rank==='super'?'#ff4fc018':g.rank==='elite'?'#ffc34b16':'#101a1b20';
   ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
+  // Cụm dấu tích trang trí nằm sát mép bãi, không che khu vực trung tâm.
+  for(let mark=0;mark<6;mark++){
+   const angle=(mark/6)*Math.PI*2+(zoneIndex*.19);
+   const mx=x+Math.cos(angle)*rx*.82,my=y+Math.sin(angle)*ry*.82;
+   ctx.save();ctx.translate(mx,my);
+   if(g.rank==='normal'){
+    ctx.fillStyle=mark%2?'#65736a':'#8c806b';
+    ctx.beginPath();ctx.moveTo(-7,4);ctx.lineTo(-4,-5);ctx.lineTo(4,-7);ctx.lineTo(8,2);ctx.lineTo(3,6);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#d2d2b477';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-2,-3);ctx.lineTo(3,-5);ctx.stroke();
+   }else if(g.rank==='elite'){
+    ctx.fillStyle='#76552d';ctx.fillRect(-5,-8,10,16);
+    ctx.strokeStyle='#ffe09a';ctx.lineWidth=1.8;ctx.strokeRect(-5,-8,10,16);
+    ctx.strokeStyle=color;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(3,0);ctx.lineTo(0,5);ctx.lineTo(-3,0);ctx.closePath();ctx.stroke();
+   }else{
+    ctx.shadowColor=color;ctx.shadowBlur=8;ctx.fillStyle='#704a8b';
+    ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(6,-1);ctx.lineTo(3,8);ctx.lineTo(-3,8);ctx.lineTo(-6,-1);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#ffd9ff';ctx.lineWidth=1.4;ctx.stroke();
+   }
+   ctx.restore();
+  }
   ctx.strokeStyle=color;ctx.globalAlpha=.82;ctx.lineWidth=g.rank==='normal'?2:3;ctx.setLineDash(g.rank==='normal'?[8,10]:g.rank==='elite'?[5,7]:[]);
   ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
   // Cổng đánh dấu lối vào bãi, đồng bộ với điểm cuối của đường nhánh.
