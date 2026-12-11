@@ -2160,6 +2160,45 @@ function drawMapLandmarks(zoneIndex,sx){
  }
  ctx.restore();
 }
+function drawMapFoliage(t,zoneIndex){
+ const {x,y,r}=t,variant=(zoneIndex*3+Math.round(x/97)+Math.round(y/83))%4;
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#10182055';ctx.beginPath();ctx.ellipse(4,r*.62,r*1.15,r*.42,0,0,Math.PI*2);ctx.fill();
+ if([0,10,11,14].includes(zoneIndex)){ // cây lá ở làng và vùng Namek
+  ctx.fillStyle='#654a32';ctx.fillRect(-r*.16,-r*.1,r*.32,r*.95);
+  const greens=zoneIndex===14?['#4e956d','#79b77a','#a0ce85']:['#315f43','#477d50','#67945c'];
+  for(let j=0;j<3;j++){ctx.fillStyle=greens[j];ctx.beginPath();ctx.arc((j-1)*r*.48,-r*.35+(j===1?-r*.2:0),r*(j===1?.72:.62),0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle='#d5e9a0aa';ctx.beginPath();ctx.arc(-r*.25,-r*.62,r*.22,0,Math.PI*2);ctx.fill();
+ }else if(zoneIndex===1){ // xương rồng sa mạc
+  ctx.strokeStyle='#4e7650';ctx.lineWidth=Math.max(5,r*.32);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,r*.45);ctx.lineTo(0,-r*.9);ctx.moveTo(0,-r*.1);ctx.lineTo(-r*.55,-r*.1);ctx.lineTo(-r*.55,-r*.48);ctx.moveTo(0,r*.12);ctx.lineTo(r*.52,r*.12);ctx.lineTo(r*.52,-r*.3);ctx.stroke();
+  ctx.fillStyle='#9eae69';ctx.beginPath();ctx.arc(-r*.1,-r*.82,2.5,0,Math.PI*2);ctx.fill();
+ }else if([2,4].includes(zoneIndex)){ // đá nhọn vùng núi
+  ctx.fillStyle=variant%2?'#687477':'#858d8a';ctx.beginPath();ctx.moveTo(-r,-r*.15);ctx.lineTo(-r*.35,-r*.95);ctx.lineTo(r*.08,-r*.5);ctx.lineTo(r*.55,-r*1.12);ctx.lineTo(r,r*.35);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#d5ded688';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r*.25,-r*.65);ctx.lineTo(r*.05,-r*.28);ctx.lineTo(r*.48,-r*.82);ctx.stroke();
+ }else if(zoneIndex===3){ // cột nhũ đá trong hang
+  ctx.fillStyle='#8c704e';ctx.beginPath();ctx.moveTo(-r*.75,-r);ctx.lineTo(r*.65,-r*.72);ctx.lineTo(r*.28,r*.9);ctx.lineTo(-r*.2,r*.45);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#d1b17a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r*.35,-r*.6);ctx.lineTo(r*.05,r*.2);ctx.stroke();
+ }else if([5,9,12,15].includes(zoneIndex)){ // thùng hàng, cọc máy và phế tích
+  ctx.fillStyle=zoneIndex===12?'#51476c':zoneIndex===5?'#745044':'#555e64';ctx.fillRect(-r*.72,-r*.65,r*1.45,r*1.2);
+  ctx.strokeStyle=zoneIndex===12?'#c5a6e6':'#c5b9a4';ctx.lineWidth=2;ctx.strokeRect(-r*.72,-r*.65,r*1.45,r*1.2);
+  ctx.beginPath();ctx.moveTo(-r*.55,-r*.35);ctx.lineTo(r*.5,r*.35);ctx.moveTo(r*.5,-r*.35);ctx.lineTo(-r*.5,r*.35);ctx.stroke();
+ }else if([6,7,18,19].includes(zoneIndex)){ // bia đá và tinh thể năng lượng
+  ctx.fillStyle=zone.accent+'bb';ctx.beginPath();ctx.moveTo(0,-r*1.25);ctx.lineTo(r*.65,-r*.2);ctx.lineTo(r*.25,r*.65);ctx.lineTo(-r*.35,r*.65);ctx.lineTo(-r*.7,-r*.2);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#f2f5ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-r*.95);ctx.lineTo(0,r*.45);ctx.stroke();
+ }else if([8,17].includes(zoneIndex)){ // cọc ranh giới võ đài
+  ctx.fillStyle='#8c754e';ctx.fillRect(-r*.22,-r*.8,r*.44,r*1.35);ctx.fillStyle=zone.accent;ctx.fillRect(-r*.8,-r*.85,r*1.6,r*.2);
+  ctx.strokeStyle='#e8d9ad';ctx.lineWidth=2;ctx.strokeRect(-r*.22,-r*.8,r*.44,r*1.35);
+ }else if(zoneIndex===13){ // tinh thể băng
+  ctx.fillStyle='#9fc5d7';ctx.beginPath();ctx.moveTo(0,-r*1.3);ctx.lineTo(r*.55,-r*.2);ctx.lineTo(r*.22,r*.7);ctx.lineTo(-r*.3,r*.45);ctx.lineTo(-r*.62,-r*.25);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#effaff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-r*1.05);ctx.lineTo(0,r*.45);ctx.stroke();
+ }else if(zoneIndex===16){ // cụm kén sinh học
+  ctx.fillStyle='#657b43';ctx.beginPath();ctx.ellipse(0,0,r*.62,r*1.15,.18,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d6e58a';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#c6d477';ctx.beginPath();ctx.arc(-r*.15,-r*.35,r*.16,0,Math.PI*2);ctx.fill();
+ }else{ // mầm cây nhỏ ở khu vực còn lại
+  ctx.strokeStyle=zone.accent;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,r*.5);ctx.lineTo(0,-r*.7);ctx.moveTo(0,-r*.15);ctx.quadraticCurveTo(-r,-r*.8,-r*.8,-r*.85);ctx.moveTo(0,-r*.35);ctx.quadraticCurveTo(r*.8,-r*.95,r*.8,-r*.9);ctx.stroke();
+ }
+ ctx.restore();
+}
 function draw(){
  normalizePlayerWorldPosition();
  const mapStart=activeMap*MAP_WIDTH,mapEnd=(activeMap+1)*MAP_WIDTH;
@@ -2218,7 +2257,7 @@ function draw(){
  }
  // Cổng được vẽ ở lớp trên cùng để không bị cảnh vật che.
  
- for(const t of trees){if(t.x<mapStart||t.x>=mapEnd)continue;ctx.fillStyle='#1c392e';ctx.beginPath();ctx.arc(t.x+4,t.y+7,t.r+3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#477d50';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#67945c';ctx.beginPath();ctx.arc(t.x-5,t.y-6,t.r*.48,0,Math.PI*2);ctx.fill()}
+ for(const t of trees){if(t.x<mapStart||t.x>=mapEnd)continue;drawMapFoliage(t,activeMap)}
  // NPC Trưởng lão
  if(elder.x>=mapStart&&elder.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(elder.x,elder.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(elder.x,elder.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d7b65d';ctx.fillRect(elder.x-11,elder.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText((mainChapter<=20&&mainMissions[mainChapter-1].npc==='master'?'❗ ':'')+elder.name,elder.x,elder.y-34);}
  // NPC Cửa hàng làng
