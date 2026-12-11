@@ -1367,7 +1367,25 @@ function handleMonsterHitRequest(payload){
  if(m.hp<=0){m.alive=false;m.respawn=(m.worldBoss||m.isStoryBoss)?180:(m.isSuper?90:m.isElite?30:8);if(m.worldBoss)worldBossDefeated=true;}
  sendMonsterNetworkState(m,payload.attackerId,dealt);
 }
-function applyMonsterNetworkState(payload){if(!payload||typeof payload.key!=='string')return;const m=monsters.find(item=>monsterNetworkKey(item)===payload.key);if(!m)return;const hp=Number(payload.hp);if(!Number.isFinite(hp))return;const wasAlive=m.alive;m.hp=Math.max(0,Math.min(m.maxHp,hp));m.hit=.18;const dealt=Math.max(0,Number(payload.dealt)||0);if(dealt>0)popDamage(m.x,m.y-24,dealt,'#ffe27a');if(dealt>0&&String(payload.attackerId||'')===String(cloudUserId||'')){hero.hp=Math.min(hero.maxHp,hero.hp+dealt*equipmentLifeSteal/100);hero.ki=Math.min(hero.maxKi,hero.ki+dealt*equipmentKiSteal/100);updateHud();}if(payload.alive===false){if(wasAlive&&String(payload.attackerId||'')===String(cloudUserId||'')){defeatMonster(m);}else{m.alive=false;m.respawn=Math.max(0,Number(payload.respawn)||0);if(m.worldBoss)worldBossDefeated=true;}}else if(payload.alive===true){m.alive=true;m.respawn=Math.max(0,Number(payload.respawn)||0);if(m.worldBoss)worldBossDefeated=false;}}
+function applyMonsterNetworkState(payload){
+ if(!payload||typeof payload.key!=='string')return;
+ const m=monsters.find(item=>monsterNetworkKey(item)===payload.key);if(!m)return;
+ const hp=Number(payload.hp);if(!Number.isFinite(hp))return;
+ const wasAlive=m.alive,previousHp=Math.max(0,Number(m.hp)||0),nextHp=Math.max(0,Math.min(m.maxHp,hp));
+ const dealt=Math.max(0,Number(payload.dealt)||0),appliedDealt=Math.min(dealt,Math.max(0,previousHp-nextHp));
+ m.hp=nextHp;m.hit=.18;
+ // Only grant hit effects for HP that this state update actually removed.
+ // Duplicate or stale packets therefore cannot grant lifesteal/KI repeatedly.
+ if(appliedDealt>0)popDamage(m.x,m.y-24,appliedDealt,'#ffe27a');
+ if(appliedDealt>0&&String(payload.attackerId||'')===String(cloudUserId||'')){
+  hero.hp=Math.min(hero.maxHp,hero.hp+appliedDealt*equipmentLifeSteal/100);
+  hero.ki=Math.min(hero.maxKi,hero.ki+appliedDealt*equipmentKiSteal/100);updateHud();
+ }
+ if(payload.alive===false){
+  if(wasAlive&&String(payload.attackerId||'')===String(cloudUserId||'')){m.alive=false;m.respawn=Math.max(0,Number(payload.respawn)||0);if(m.worldBoss)worldBossDefeated=true;defeatMonster(m);}
+  else{m.alive=false;m.respawn=Math.max(0,Number(payload.respawn)||0);if(m.worldBoss)worldBossDefeated=true;}
+ }else if(payload.alive===true){m.alive=true;m.respawn=Math.max(0,Number(payload.respawn)||0);if(m.worldBoss)worldBossDefeated=false;}
+}
 function hitMonster(m,damage){if(selectedPlanet==='xayda')damage=Math.round(damage*(1+xaydaDamageBuffPct/100)*transformDamageMultiplier());damage=Math.round(damage*(1+equipmentDamagePct/100));if(supportBuffTime>0&&supportDamagePct>0)damage=Math.round(damage*(1+supportDamagePct/100));const totalCrit=Math.min(50,Math.max(0,equipmentCrit+(hero.statCrit||0)));const critical=totalCrit>0&&Math.random()*100<totalCrit;if(critical)damage=Math.round(damage*(1.5+Math.max(0,hero.statCritDamage||0)/100));if(cloudReady&&worldJoined&&worldChannel&&getWorldCombatHostId()!==String(cloudUserId)){worldChannel.send({type:'broadcast',event:'monster_hit_request',payload:{key:monsterNetworkKey(m),damage:Math.max(0,Math.round(damage)),attackerId:String(cloudUserId)}}).catch(()=>{});return;}const dealt=Math.min(damage,m.hp);m.hp-=damage;m.hit=.18;popDamage(m.x,m.y-24,dealt,critical?'#ff8bdf':'#ffe27a');if(dealt>0){hero.hp=Math.min(hero.maxHp,hero.hp+dealt*equipmentLifeSteal/100);hero.ki=Math.min(hero.maxKi,hero.ki+dealt*equipmentKiSteal/100);updateHud();}if(m.hp<=0)defeatMonster(m);sendMonsterNetworkState(m,cloudUserId,dealt);}
 function playAction(name,duration=.38){playerAction=name;actionTime=duration}
 function attack(){
