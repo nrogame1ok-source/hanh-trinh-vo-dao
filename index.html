@@ -242,6 +242,11 @@ function drawMapObstacles(zoneIndex){
   else if(o.kind===1){ctx.fillStyle='#6c5b4a';ctx.fillRect(o.x-o.r*.75,o.y-o.r*.55,o.r*1.5,o.r*1.15);ctx.fillStyle='#a68a69';ctx.fillRect(o.x-o.r*.55,o.y-o.r*.4,o.r*.22,o.r*.85);ctx.fillRect(o.x+o.r*.22,o.y-o.r*.4,o.r*.22,o.r*.85);}
   else if(o.kind===2){ctx.strokeStyle='#70543b';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(o.x-o.r,o.y+o.r*.35);ctx.lineTo(o.x+o.r,o.y-o.r*.35);ctx.stroke();ctx.strokeStyle='#8baf73';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(o.x-o.r*.3,o.y);ctx.lineTo(o.x-o.r*.7,o.y-o.r*.7);ctx.moveTo(o.x+o.r*.2,o.y);ctx.lineTo(o.x+o.r*.7,o.y-o.r*.65);ctx.stroke();}
   else{ctx.fillStyle='#59616a';ctx.save();ctx.translate(o.x,o.y);ctx.rotate(-.18);ctx.fillRect(-o.r*.85,-o.r*.45,o.r*1.7,o.r*.9);ctx.fillStyle='#a8b3b3';ctx.fillRect(-o.r*.55,-o.r*.28,o.r*.35,o.r*.24);ctx.fillRect(o.r*.15,-o.r*.28,o.r*.35,o.r*.24);ctx.restore();}
+  // Viền tách vật cản khỏi nền, giúp người chơi nhận ra mép va chạm.
+  ctx.globalAlpha=.72;ctx.strokeStyle='#172127';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(o.x,o.y,o.r*1.02,o.r*.82,-.08,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=.5;ctx.strokeStyle=o.kind===0?'#d5e0d4':o.kind===1?'#c6a47d':o.kind===2?'#b1c89a':'#c2d0d5';ctx.lineWidth=1.7;
+  ctx.beginPath();ctx.ellipse(o.x-o.r*.08,o.y-o.r*.12,o.r*.82,o.r*.62,-.08,Math.PI*1.08,Math.PI*1.88);ctx.stroke();
   ctx.restore();
  }
 }
