@@ -1865,8 +1865,7 @@ function drawCampTrailNetwork(zoneIndex,sx){
   const rx=Math.max(74,Math.min(205,(g.maxX-g.minX)/2+62));
   const ry=Math.max(58,Math.min(145,(g.maxY-g.minY)/2+48));
   const towardRoad=roadY-y;
-  const edgeScale=1/Math.sqrt((towardRoad*towardRoad)/(ry*ry));
-  const endX=x,endY=y+towardRoad*edgeScale*.88;
+  const endX=x,endY=y+(Math.abs(towardRoad)<1?0:Math.sign(towardRoad)*ry*.88);
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   ctx.beginPath();ctx.moveTo(x,roadY);
   ctx.bezierCurveTo(x+(x-sx-MAP_WIDTH*.5)*.12,roadY+(endY-roadY)*.22,x-(x-sx-MAP_WIDTH*.5)*.08,endY-(endY-roadY)*.2,endX,endY);
