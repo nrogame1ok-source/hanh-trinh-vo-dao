@@ -219,8 +219,15 @@ for(let z=0;z<mapZones.length;z++){const base=z*MAP_WIDTH;for(let k=0;k<34;k++){
 const mapObstacles=[];
 const obstacleLayout=[[390,270],[900,390],[1450,260],[1660,380],[560,1180],[1120,1060],[1450,1220],[1680,1130]];
 for(let z=0;z<mapZones.length;z++)for(let k=0;k<obstacleLayout.length;k++){
- const [ox,oy]=obstacleLayout[k],r=27+((z*7+k*11)%17);
- mapObstacles.push({map:z,x:z*MAP_WIDTH+mapLocalX(ox),y:mapLocalY(oy+((z*31+k*17)%65)-32),r,kind:(z+k)%4});
+ const [baseX,baseY]=obstacleLayout[k];
+ // Biến thiên theo từng map để bố cục đá/tàn tích không bị lặp nguyên xi.
+ // Giữ vật cản ở hai dải trên/dưới, tránh trục đường chính và vùng trung tâm bãi quái.
+ const xJitter=((z*97+k*53)%181)-90;
+ const yJitter=((z*43+k*29)%91)-45;
+ const ox=Math.max(180,Math.min(1740,baseX+xJitter));
+ const oy=baseY<750?Math.max(210,Math.min(490,baseY+yJitter)):Math.max(1010,Math.min(1320,baseY+yJitter));
+ const r=27+((z*7+k*11)%17);
+ mapObstacles.push({map:z,x:z*MAP_WIDTH+mapLocalX(ox),y:mapLocalY(oy),r,kind:(z+k)%4});
 }
 function collidesWithMapObstacle(x,y){
  return mapObstacles.some(o=>o.map===activeMap&&Math.hypot(x-o.x,y-o.y)<o.r+player.r-5);
