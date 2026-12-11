@@ -1193,7 +1193,7 @@ function getAutoFarmDirection(target,preferredRange,dt){
  if(dist<=preferredRange)return {x:0,y:0};
  autoFarmNav.replan=Math.max(0,autoFarmNav.replan-dt);
  const targetMoved=Math.hypot(target.x-autoFarmNav.lastX,target.y-autoFarmNav.lastY)>65;
- if(autoFarmNav.target!==target||autoFarmNav.map!==activeMap||!autoFarmNav.path.length||autoFarmNav.replan<=0||targetMoved){
+ if(autoFarmNav.target!==target||autoFarmNav.map!==activeMap||autoFarmNav.replan<=0||targetMoved){
   autoFarmNav.target=target;autoFarmNav.map=activeMap;autoFarmNav.path=buildMissionNavPath(target.x,target.y,activeMap)||[];autoFarmNav.index=0;autoFarmNav.replan=.65;autoFarmNav.lastX=target.x;autoFarmNav.lastY=target.y;
  }
  while(autoFarmNav.index<autoFarmNav.path.length&&distance(player,autoFarmNav.path[autoFarmNav.index])<24)autoFarmNav.index++;
