@@ -566,9 +566,9 @@ function drawSsjAura(cx,baseY,color,intensity=.8,phase=tickClock,stage=1,planet=
  if(ego){
   const surge=.5+.5*Math.sin(phase*5.2),breath=Math.sin(phase*3.1);
   const outerW=(104+surge*13)*intensity,outerH=(252+surge*27)*intensity;
-  const red='#ff382f',hot='#ff7965';
+  const red='#8b35d6',hot='#e18aff',deep='#35105f';
   const envelope=ctx.createRadialGradient(cx,baseY-outerH*.48,8,cx,baseY-outerH*.48,outerW*1.55);
-  envelope.addColorStop(0,'#ff302f22');envelope.addColorStop(.62,'#ff302f16');envelope.addColorStop(1,'rgba(0,0,0,0)');
+  envelope.addColorStop(0,'#8b35d622');envelope.addColorStop(.62,'#8b35d616');envelope.addColorStop(1,'rgba(0,0,0,0)');
   ctx.globalAlpha=.95;ctx.fillStyle=envelope;ctx.beginPath();ctx.ellipse(cx,baseY-outerH*.47,outerW*1.22,outerH*.58,0,0,Math.PI*2);ctx.fill();
   for(let layer=0;layer<3;layer++){
    const spread=layer===0?1:layer===1?.91:1.08;
@@ -582,14 +582,14 @@ function drawSsjAura(cx,baseY,color,intensity=.8,phase=tickClock,stage=1,planet=
    ctx.bezierCurveTo(cx+outerW*1.43*spread,baseY-outerH*1.08,cx+outerW*1.65*spread,baseY-outerH*.7,cx+outerW*1.62*spread,baseY-outerH*.36);
    ctx.bezierCurveTo(cx+outerW*1.58*spread,baseY-outerH*.08,cx+outerW*1.35*spread,baseY-outerH*.02,cx+outerW*.78*spread,baseY+8);
    ctx.globalAlpha=layer===0?.10:layer===1?.25:.88;
-   ctx.strokeStyle=layer===2?hot:red;ctx.lineWidth=layer===2?5+surge*2:layer===1?13:25;
+   ctx.strokeStyle=layer===2?hot:layer===1?deep:red;ctx.lineWidth=layer===2?5+surge*2:layer===1?13:25;
    ctx.shadowColor=red;ctx.shadowBlur=layer===2?28:layer===1?35:48;
    ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
   }
   for(let i=0;i<10;i++){
    const side=i%2?-1:1,q=(phase*48+i*27)%150;
    const x=cx+side*(outerW*(.82+(i%4)*.2)),y=baseY-18-q;
-   ctx.globalAlpha=.18+.5*(1-q/150);ctx.strokeStyle=i%3?'#ff4a3d':'#ffb0a1';
+   ctx.globalAlpha=.18+.5*(1-q/150);ctx.strokeStyle=i%3?'#a84cff':'#f0c0ff';
    ctx.lineWidth=2+surge*1.5;ctx.shadowColor=red;ctx.shadowBlur=18;
    ctx.beginPath();ctx.moveTo(x,y+14);ctx.lineTo(x+side*(8+breath*4),y);ctx.lineTo(x+side*2,y-18);ctx.stroke();
   }
