@@ -1886,7 +1886,22 @@ function drawBossArenas(zoneIndex){
    if(a===6)continue;
    ctx.fillStyle='#292b35';ctx.fillRect(px-11,py-20,22,40);ctx.fillStyle=accent;ctx.fillRect(px-13,py-22,26,6);
   }
-  ctx.fillStyle='#f5d58d';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('KHU VỰC BOSS',x,y-r*.67);
+  // Biển đấu trường nổi bật, có biểu tượng cảnh báo và viền theo màu vùng.
+  const signY=y-r*.67,signText='ĐẤU TRƯỜNG BOSS';
+  ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  const signW=ctx.measureText(signText).width+54,signH=29;
+  ctx.fillStyle='#111923ed';ctx.fillRect(x-signW/2,signY-signH/2,signW,signH);
+  ctx.strokeStyle=accent;ctx.lineWidth=2.5;ctx.strokeRect(x-signW/2,signY-signH/2,signW,signH);
+  ctx.fillStyle='#ffcc68';ctx.beginPath();ctx.moveTo(x-signW/2+16,signY-9);ctx.lineTo(x-signW/2+25,signY+8);ctx.lineTo(x-signW/2+7,signY+8);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#4b3020';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-signW/2+16,signY-4);ctx.lineTo(x-signW/2+16,signY+2);ctx.stroke();
+  ctx.fillStyle='#fff1cf';ctx.fillText(signText,x+8,signY+4);
+  // Hai đèn hiệu nhỏ giúp nhận ra đấu trường từ xa.
+  for(const side of [-1,1]){
+   const bx=x+side*(r*.9),by=y-r*.48;
+   ctx.fillStyle='#242b35';ctx.fillRect(bx-4,by-17,8,27);
+   ctx.fillStyle=accent;ctx.shadowColor=accent;ctx.shadowBlur=12;
+   ctx.beginPath();ctx.arc(bx,by-19,6,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  }
   ctx.restore();
  }
 }
