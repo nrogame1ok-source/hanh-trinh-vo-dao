@@ -1305,6 +1305,38 @@ function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonste
 }
 function addCampChampions(baseType,x,y){const base=monsterTypes[baseType];for(const rank of ['elite','super']){const key=baseType+'_'+rank,isSuper=rank==='super';monsterTypes[key]={...base,name:(isSuper?'Siêu quái ':'Tinh anh ')+base.name,hp:Math.round(base.hp*(isSuper?6:3)),damage:Math.round(base.damage*(isSuper?2:1.5)),exp:Math.round(base.exp*(isSuper?6:3)),color:isSuper?'#d94bce':'#f2b84b'};const m=addMonster(key,x+(isSuper?28:-28),y+(isSuper?22:-22));m.baseType=baseType;m.isElite=!isSuper;m.isSuper=isSuper;m.leash=185;}}
  for(const type of ['wolf','sand','bandit','scorpion','golem','boss','ghost','serpent','dark','phoenix','tournament','dragon']){const camp=monsters.filter(m=>m.type===type&&!m.isElite&&!m.isSuper);if(!camp.length)continue;const cx=camp.reduce((sum,p)=>sum+p.x,0)/camp.length,cy=camp.reduce((sum,p)=>sum+p.y,0)/camp.length;addCampChampions(type,cx,cy+35);}
+function drawMonsterCampMarkers(zoneIndex){
+ const start=zoneIndex*MAP_WIDTH,groups=new Map();
+ for(const m of monsters){
+  if(m.mapIndex!==zoneIndex||m.worldBoss||m.isStoryBoss)continue;
+  const rank=m.isSuper?'super':m.isElite?'elite':'normal';
+  const x=Number.isFinite(m.homeX)?m.homeX:m.x,y=Number.isFinite(m.homeY)?m.homeY:m.y;
+  const cellX=Math.floor((x-start)/850),cellY=Math.floor(y/1150),key=rank+':'+cellX+':'+cellY;
+  let g=groups.get(key);
+  if(!g){g={rank,count:0,x:0,y:0,minX:x,maxX:x,minY:y,maxY:y,types:new Set()};groups.set(key,g);}
+  g.count++;g.x+=x;g.y+=y;g.minX=Math.min(g.minX,x);g.maxX=Math.max(g.maxX,x);g.minY=Math.min(g.minY,y);g.maxY=Math.max(g.maxY,y);g.types.add(m.baseType||m.type);
+ }
+ for(const g of groups.values()){
+  const x=g.x/g.count,y=g.y/g.count;
+  const rx=Math.max(74,Math.min(205,(g.maxX-g.minX)/2+62)),ry=Math.max(58,Math.min(145,(g.maxY-g.minY)/2+48));
+  const typeNames=[...g.types].map(type=>monsterTypes[type]?.name||type);
+  const kind=g.rank==='super'?'SIÊU QUÁI':g.rank==='elite'?'TINH ANH':'QUÁI';
+  const species=typeNames.length===1?typeNames[0].toLocaleUpperCase('vi'):'HỖN HỢP';
+  const label='BÃI '+kind+' · '+species+' · '+g.count;
+  const color=g.rank==='super'?'#ff79d2':g.rank==='elite'?'#ffd16a':mapZones[zoneIndex].accent;
+  ctx.save();
+  ctx.fillStyle=g.rank==='super'?'#ff4fc018':g.rank==='elite'?'#ffc34b16':'#101a1b20';
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=color;ctx.globalAlpha=.82;ctx.lineWidth=g.rank==='normal'?2:3;ctx.setLineDash(g.rank==='normal'?[8,10]:g.rank==='elite'?[5,7]:[]);
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  ctx.font='bold 13px system-ui';const width=ctx.measureText(label).width+18;
+  const lift=g.rank==='super'?76:g.rank==='elite'?48:20,py=y-ry-lift;
+  ctx.fillStyle='#101923df';ctx.fillRect(x-width/2,py-17,width,25);
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.strokeRect(x-width/2,py-17,width,25);
+  ctx.fillStyle='#fff1cf';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,py-5);
+  ctx.restore();
+ }
+}
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function updateEffectPanel(){const panel=document.getElementById('effectPanel'),list=document.getElementById('effectList');if(!panel||!list)return;const effects=[];if(transformTime>0)effects.push({name:'Biến hình · Sức đánh +50%',time:transformTime,type:'buff'});if(xaydaRegenTime>0)effects.push({name:'Tái tạo · Hồi '+(5*xaydaSkillLevel(2))+'% HP/KI mỗi giây',time:xaydaRegenTime,type:'buff'});if(xaydaDamageBuffTime>0&&xaydaDamageBuffPct>0)effects.push({name:'Tái tạo · Sức đánh +'+xaydaDamageBuffPct+'%',time:xaydaDamageBuffTime,type:'buff'});if(xaydaHpBuffTime>0)effects.push({name:'Tăng HP tối đa +'+xaydaHpBuffPct+'%',time:xaydaHpBuffTime,type:'buff'});if(activeTransformStage>0){const f=transformForms[activeTransformStage-1];effects.push({name:f.name+' · Sức đánh ×'+f.damage,time:Infinity,type:'buff',note:'Hao '+f.drain+' KI/giây'});}if(fusionTime>0)effects.push({name:fusionMode==='potara'?'Hợp thể bông tai Potara':'Hợp thể thường',time:fusionMode==='potara'?Infinity:fusionTime,type:'buff'});panel.style.display=effects.length?'block':'none';const html=effects.map(e=>'<div class="effect-row"><span class="effect-name effect-'+e.type+'">'+e.name+(e.note?'<small style="display:block;color:#b9c8d8;font-weight:500">'+e.note+'</small>':'')+'</span><span class="effect-time">'+(Number.isFinite(e.time)?Math.ceil(e.time)+'s':'∞')+'</span></div>').join('');if(list.innerHTML!==html)list.innerHTML=html;}
 function updateHud(){
@@ -1924,7 +1956,7 @@ function draw(){
  rewardFeed.style.left=Math.max(4,Math.min(vw-Number(rewardFeed.offsetWidth||150)-4,player.x-camX+30))+'px';rewardFeed.style.top=Math.max(4,Math.min(vh-Number(rewardFeed.offsetHeight||30)-4,player.y-camY-18))+'px';
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
  ctx.save();ctx.translate(-camX,-camY);
- const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawMapLandmarks(activeMap,sx);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const road=(lineWidth,color)=>{ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);ctx.stroke();};road(104,'#4b4230');road(86,zone.accent);drawBossArenas(activeMap);drawMapObstacles(activeMap);for(let c=0;c<4;c++){const cx=sx+MAP_WIDTH*(.14+c*.23),cy=c%2?world.h*.61:world.h*.34;ctx.fillStyle='#101a1b24';ctx.beginPath();ctx.ellipse(cx,cy,205,132,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=zone.accent+'88';ctx.lineWidth=3;ctx.setLineDash([10,12]);ctx.beginPath();ctx.ellipse(cx,cy,190,118,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#f4e7c2';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('BÃI QUÁI '+(c+1),cx,cy-138);}ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillText('CHƯƠNG '+(activeMap+1)+' · '+zone.short,sx+MAP_WIDTH/2,82);
+ const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawMapLandmarks(activeMap,sx);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const road=(lineWidth,color)=>{ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);ctx.stroke();};road(104,'#4b4230');road(86,zone.accent);drawBossArenas(activeMap);drawMapObstacles(activeMap);drawMonsterCampMarkers(activeMap);ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillText('CHƯƠNG '+(activeMap+1)+' · '+zone.short,sx+MAP_WIDTH/2,82);
  // Cổng quay lại map trước ở đầu đường và cổng sang map ở cuối đường.
  const gateY=world.h*.49;
  function drawGate(gx,label,open){
