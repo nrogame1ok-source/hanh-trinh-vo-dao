@@ -2453,6 +2453,7 @@ function drawMapLandmarks(zoneIndex,sx){
  ctx.restore();
 }
 function drawMapFoliage(t,zoneIndex){
+ const zone=mapZones[zoneIndex]||mapZones[0];
  const {x,y,r}=t,variant=(zoneIndex*3+Math.round(x/97)+Math.round(y/83))%4;
  ctx.save();ctx.translate(x,y);
  ctx.fillStyle='#10182055';ctx.beginPath();ctx.ellipse(4,r*.62,r*1.15,r*.42,0,0,Math.PI*2);ctx.fill();
