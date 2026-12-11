@@ -940,12 +940,12 @@ let dialogAction=null,attackFlash=0,enemyHitAt=0;
 let mainChapter=1,missionState=0,missionProgress=0;
 const mainMissions=[
  {chapter:1,title:'Thử thách Mộc nhân',npc:'master',types:['wolf'],need:5,brief:'Sư phụ muốn con rèn luyện căn bản. Hãy đánh bại 5 Mộc nhân.',reward:60},
- {chapter:2,title:'Thu thập đùi gà',npc:'master',types:['sand'],need:10,brief:'Đánh quái vật quanh làng để thu thập 10 đùi gà.',reward:80,item:'Đùi gà'},
- {chapter:3,title:'Tìm Sao Băng',npc:'bo',types:['bandit'],need:1,brief:'Tìm dấu vết Sao Băng bằng cách đánh bại quái bay canh giữ nó.',reward:100,item:'Sao Băng'},
+ {chapter:2,title:'Saibamen cát quanh làng',npc:'master',types:['sand'],need:10,brief:'Đánh bại 10 Saibamen cát đang quấy phá quanh làng.',reward:80},
+ {chapter:3,title:'Dơi chiến binh canh giữ Sao Băng',npc:'bo',types:['bandit'],need:1,brief:'Đánh bại Dơi chiến binh đang canh giữ dấu vết Sao Băng.',reward:100},
  {chapter:4,title:'Quái mẹ xuất hiện',npc:'bo',types:['scorpion'],need:3,brief:'Đánh bại 3 Quái Mẹ đang quấy phá khu vực.',reward:130},
  {chapter:5,title:'Rèn luyện sức mạnh',npc:'master',types:['golem'],need:5,brief:'Tiếp tục luyện tập và đánh bại 5 Thạch nhân bay để nâng cao sức mạnh.',reward:160},
  {chapter:6,title:'Tàu Pảy Pảy',npc:'bo',types:['boss'],need:1,brief:'Truy tìm và đánh bại Tàu Pảy Pảy.',reward:220},
- {chapter:7,title:'Truyện Đôrêmon tập 1',npc:'master',types:['ghost'],need:1,brief:'Đánh bại quái mạnh để tìm Truyện Đôrêmon tập 1, sau đó báo cáo Sư phụ.',reward:180,item:'Truyện Đôrêmon tập 1'},
+ {chapter:7,title:'Quỷ canh mộ',npc:'master',types:['ghost'],need:1,brief:'Đánh bại Quỷ canh mộ để hoàn thành thử thách của Sư phụ.',reward:180},
  {chapter:8,title:'Thử thách Boss trùm',npc:'bo',types:['serpent','dark','phoenix'],need:3,brief:'Đánh bại các Boss: Akkuman, Tambourine và Drum.',reward:260},
  {chapter:9,title:'Đại Hội Võ Thuật',npc:'bo',types:['tournament'],need:3,brief:'Vượt qua vòng đấu bằng cách đánh bại 3 đối thủ võ đài.',reward:300},
  {chapter:10,title:'Doanh Trại Độc Nhãn',npc:'bo',types:['dragon'],need:1,brief:'Đột nhập doanh trại và đánh bại Trung Úy Trắng.',reward:400},
