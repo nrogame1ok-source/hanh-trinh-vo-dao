@@ -564,68 +564,69 @@ function drawSsjAura(cx,baseY,color,intensity=.8,phase=tickClock,stage=1,planet=
  const height=(ssj3?158:ssj4?128:god?105:blue?122:ego?135:116)*intensity;
  ctx.save();ctx.globalCompositeOperation='lighter';
  if(ego){
-  const surge=.5+.5*Math.sin(phase*4.7),flick=Math.sin(phase*8.1);
-  const auraW=92*intensity,auraH=(210+surge*32)*intensity;
-  const violet='#7024c9',bright='#a94cff',pink='#e9a0ff',shadow='#26083f';
-  // Ánh tím loang nhẹ ở chân, không vẽ vòng tròn bao quanh.
-  const floorGlow=ctx.createRadialGradient(cx,baseY,2,cx,baseY,auraW*1.45);
+  const surge=.5+.5*Math.sin(phase*4.2);
+  const auraW=86*intensity,auraH=(198+surge*16)*intensity;
+  const violet='#7024c9',bright='#a94cff',pink='#e9a0ff';
+  // Aura Ego cân đối: 9 ngọn lửa cách đều, chiều cao đối xứng qua trục giữa.
+  const heights=[.72,.84,.94,.86,1,.86,.94,.84,.72];
+  const widths=[.17,.17,.18,.18,.19,.18,.18,.17,.17];
+  const spacing=.215;
+  const floorGlow=ctx.createRadialGradient(cx,baseY,2,cx,baseY,auraW*1.35);
   floorGlow.addColorStop(0,'#8d36dc55');floorGlow.addColorStop(.55,'#7024c922');floorGlow.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.globalAlpha=.8;ctx.fillStyle=floorGlow;ctx.beginPath();ctx.ellipse(cx,baseY-2,auraW*1.12,18*intensity,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.78;ctx.fillStyle=floorGlow;ctx.beginPath();ctx.ellipse(cx,baseY-2,auraW*1.08,17*intensity,0,0,Math.PI*2);ctx.fill();
 
-  // Các lưỡi lửa độc lập: cong, xoắn, nghiêng lệch tự nhiên và thay đổi theo nhịp khí.
-  const tongues=[
-   {x:-.82,h:.62,w:.27,lean:-.26,phase:.4},{x:-.59,h:.88,w:.25,lean:-.12,phase:1.8},
-   {x:-.31,h:.73,w:.24,lean:-.2,phase:2.7},{x:-.08,h:1.02,w:.22,lean:.08,phase:3.4},
-   {x:.2,h:.81,w:.29,lean:.22,phase:4.1},{x:.48,h:1.08,w:.24,lean:.3,phase:5.3},
-   {x:.76,h:.72,w:.28,lean:.18,phase:6.2},{x:1.02,h:.9,w:.2,lean:.34,phase:7.1}
-  ];
-  for(let layer=0;layer<3;layer++){
-   for(let i=0;i<tongues.length;i++){
-    const p=tongues[i],wobble=Math.sin(phase*5.5+p.phase+layer)*(.07+surge*.035);
-    const bx=cx+p.x*auraW,tipX=bx+(p.lean+wobble)*auraW;
-    const h=auraH*p.h*(layer===0?1.04:layer===1?.83:.61);
-    const w=auraW*p.w*(layer===0?1.16:layer===1?.7:.34);
-    const tipY=baseY-h;
-    ctx.beginPath();
-    ctx.moveTo(bx-w*.52,baseY+5);
-    ctx.bezierCurveTo(bx-w*(.9+wobble),baseY-h*.2,tipX-w*.72,tipY+h*.34,tipX,tipY);
-    ctx.bezierCurveTo(tipX+w*.22,tipY+h*.24,tipX+w*(1.05-wobble),baseY-h*.24,bx+w*.48,baseY+5);
-    ctx.closePath();
-    const grad=ctx.createLinearGradient(0,tipY,0,baseY);
-    if(layer===0){grad.addColorStop(0,'#3b0b68cc');grad.addColorStop(.48,'#5e1aaacc');grad.addColorStop(1,'#32104dcc');}
-    else if(layer===1){grad.addColorStop(0,'#c56affdd');grad.addColorStop(.42,'#8c35e8bb');grad.addColorStop(1,'#5b1a9b55');}
-    else{grad.addColorStop(0,'#f1c4ffdd');grad.addColorStop(.38,'#c879ffbb');grad.addColorStop(1,'#8a35d044');}
-    ctx.globalAlpha=(layer===0?.78:layer===1?.68:.52)+surge*.12;
-    ctx.fillStyle=grad;ctx.shadowColor=layer===2?pink:bright;ctx.shadowBlur=layer===0?25:layer===1?19:12;ctx.fill();
-   }
+  for(let i=0;i<9;i++){
+   const side=Math.sign(i-4),pair=Math.abs(i-4);
+   const bx=cx+(i-4)*spacing*auraW;
+   const h=auraH*heights[i]*(1+Math.sin(phase*5.2+pair*.42)*.025);
+   const w=auraW*widths[i];
+   const sway=side*Math.sin(phase*4.4+pair*.55)*auraW*.025;
+   const tipX=bx+sway-side*pair*auraW*.006;
+   const tipY=baseY-h;
+   // Viền lửa tím đậm, dáng ngọn lửa thống nhất và đối xứng.
+   ctx.beginPath();
+   ctx.moveTo(bx-w*.62,baseY+4);
+   ctx.bezierCurveTo(bx-w*.95,baseY-h*.24,tipX-w*.42,tipY+h*.3,tipX,tipY);
+   ctx.bezierCurveTo(tipX+w*.42,tipY+h*.3,bx+w*.95,baseY-h*.24,bx+w*.62,baseY+4);
+   ctx.closePath();
+   const outer=ctx.createLinearGradient(0,tipY,0,baseY);
+   outer.addColorStop(0,'#3b0b68ee');outer.addColorStop(.48,'#7024c9dd');outer.addColorStop(1,'#32104dcc');
+   ctx.globalAlpha=.86+surge*.06;ctx.fillStyle=outer;ctx.shadowColor=bright;ctx.shadowBlur=22;ctx.fill();
+
+   // Lõi sáng nằm giữa từng ngọn, giữ khoảng cách và độ dày đồng nhất.
+   const innerW=w*.43,innerH=h*.68,innerTipY=baseY-innerH;
+   ctx.beginPath();
+   ctx.moveTo(bx-innerW*.55,baseY);
+   ctx.bezierCurveTo(bx-innerW*.8,baseY-innerH*.3,tipX-innerW*.35,innerTipY+innerH*.28,tipX,innerTipY);
+   ctx.bezierCurveTo(tipX+innerW*.35,innerTipY+innerH*.28,bx+innerW*.8,baseY-innerH*.3,bx+innerW*.55,baseY);
+   ctx.closePath();
+   const core=ctx.createLinearGradient(0,innerTipY,0,baseY);
+   core.addColorStop(0,'#f1c4ffdd');core.addColorStop(.42,'#c879ffcc');core.addColorStop(1,'#8a35d055');
+   ctx.globalAlpha=.66+surge*.08;ctx.fillStyle=core;ctx.shadowColor=pink;ctx.shadowBlur=14;ctx.fill();
   }
-  // Những dải khí phụ quấn và vút lên, không khép thành đường bao.
+
+  // Các dải khí và tia sét được bố trí thành cặp đối xứng hai bên.
   for(let i=0;i<6;i++){
-   const side=i%2?-1:1,offset=.58+(i%3)*.19,travel=(phase*32+i*43)%155;
-   const bx=cx+side*auraW*offset,by=baseY-8-travel;
-   const curl=Math.sin(phase*3+i*1.9);
-   ctx.globalAlpha=.28+.48*(1-travel/155);ctx.strokeStyle=i%3===0?pink:bright;
-   ctx.lineWidth=2.5+(i%2);ctx.lineCap='round';ctx.shadowColor=bright;ctx.shadowBlur=17;
-   ctx.beginPath();ctx.moveTo(bx,by+28);
-   ctx.bezierCurveTo(bx+side*18,by+12,bx-side*(12+curl*8),by-8,bx+side*(8+curl*13),by-31);
-   ctx.bezierCurveTo(bx+side*(24+curl*7),by-49,bx+side*7,by-61,bx+side*17,by-76);
-   ctx.stroke();
+   const side=i<3?-1:1,pair=i%3,offset=.58+pair*.19,travel=(phase*30+pair*43)%150;
+   const bx=cx+side*auraW*offset,by=baseY-8-travel,curl=Math.sin(phase*3+pair*1.4);
+   ctx.globalAlpha=.3+.4*(1-travel/150);ctx.strokeStyle=pair===1?pink:bright;
+   ctx.lineWidth=2.4;ctx.lineCap='round';ctx.shadowColor=bright;ctx.shadowBlur=15;
+   ctx.beginPath();ctx.moveTo(bx,by+25);
+   ctx.bezierCurveTo(bx+side*13,by+10,bx-side*(10+curl*4),by-8,bx+side*(7+curl*7),by-27);
+   ctx.bezierCurveTo(bx+side*(18+curl*4),by-43,bx+side*6,by-54,bx+side*13,by-67);ctx.stroke();
   }
-  // Tia năng lượng Hakai tím sáng, ngắn và giật khúc quanh các lưỡi lửa.
+  for(let i=0;i<8;i++){
+   const side=i<4?-1:1,pair=i%4,q=(phase*48+pair*37)%160;
+   const x=cx+side*auraW*(.62+pair*.13),y=baseY-16-q;
+   ctx.globalAlpha=.22+.55*(1-q/160);ctx.strokeStyle=pair===1?'#f4caff':'#bd70ff';
+   ctx.lineWidth=1.8+surge;ctx.shadowColor=pink;ctx.shadowBlur=14;
+   ctx.beginPath();ctx.moveTo(x,y+10);ctx.lineTo(x+side*6,y+2);ctx.lineTo(x-side*3,y-6);ctx.lineTo(x+side*7,y-15);ctx.stroke();
+  }
   for(let i=0;i<10;i++){
-   const side=i%2?-1:1,q=(phase*54+i*31)%170;
-   const x=cx+side*auraW*(.62+(i%4)*.16),y=baseY-18-q;
-   ctx.globalAlpha=.2+.65*(1-q/170);ctx.strokeStyle=i%3===0?'#f4caff':'#bd70ff';
-   ctx.lineWidth=1.8+surge*1.5;ctx.shadowColor=pink;ctx.shadowBlur=16;
-   ctx.beginPath();ctx.moveTo(x,y+12);ctx.lineTo(x+side*7,y+2);ctx.lineTo(x-side*4,y-7);ctx.lineTo(x+side*8,y-18);ctx.stroke();
-  }
-  // Hạt năng lượng nhỏ bay lên từ chân khí.
-  for(let i=0;i<12;i++){
-   const q=(phase*27+i*19)%190,side=i%2?-1:1;
-   const x=cx+side*auraW*(.45+(i%5)*.18)+Math.sin(phase*2+i)*5;
-   const y=baseY-12-q;
-   ctx.globalAlpha=.18+.5*(1-q/190);ctx.fillStyle=i%3===0?pink:'#b45aff';
-   ctx.shadowColor=pink;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(x,y,1.4+(i%3)*.55,0,Math.PI*2);ctx.fill();
+   const side=i<5?-1:1,pair=i%5,q=(phase*24+pair*21)%180;
+   const x=cx+side*auraW*(.43+pair*.15),y=baseY-12-q;
+   ctx.globalAlpha=.18+.45*(1-q/180);ctx.fillStyle=pair===2?pink:'#b45aff';
+   ctx.shadowColor=pink;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(x,y,1.5+(pair%2)*.4,0,Math.PI*2);ctx.fill();
   }
  }
  if(!ego){
