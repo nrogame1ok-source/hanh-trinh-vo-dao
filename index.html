@@ -2154,6 +2154,50 @@ function drawMapAtmosphere(zoneIndex,sx,timeMs=0){
    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(kind==='snow'?4:18),y+(kind==='snow'?12:2));ctx.stroke();
   }
  }
+
+ // Thời tiết luân phiên theo từng vùng; chỉ là lớp mỹ thuật, không ảnh hưởng gameplay.
+ const cycle=(t+zoneIndex*19)%140;
+ const fadeIn=Math.max(0,Math.min(1,(cycle-42)/12));
+ const fadeOut=Math.max(0,Math.min(1,(96-cycle)/12));
+ const weather=Math.min(fadeIn,fadeOut);
+ if(weather>.015){
+  if(kind==='leaf'){
+   // Mưa bụi nhẹ trên các vùng rừng và làng.
+   ctx.globalAlpha=.10*weather;ctx.strokeStyle='#d9f2f4';ctx.lineWidth=1;
+   for(let i=0;i<22;i++){
+    const x=sx+((i*97+t*34+seed)%MAP_WIDTH),y=(i*131+t*105+seed*3)%world.h;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+11);ctx.stroke();
+   }
+  }else if(kind==='dust'||kind==='heat'){
+   // Gió cát tăng dần rồi dịu xuống ở vùng khô nóng.
+   ctx.globalAlpha=.13*weather;ctx.strokeStyle=secondary;ctx.lineWidth=2;
+   for(let i=0;i<12;i++){
+    const x=sx+((i*181+t*58+seed)%MAP_WIDTH),y=100+((i*223+seed*5)%Math.max(1,world.h-200));
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+18,y-5,x+42,y+1);ctx.stroke();
+   }
+  }else if(kind==='snow'){
+   // Tuyết dày hơn trong một nhịp thời tiết, vẫn giữ độ tương phản bản đồ.
+   ctx.globalAlpha=.48*weather;ctx.strokeStyle='#f4fcff';ctx.lineWidth=1.5;
+   for(let i=0;i<18;i++){
+    const x=sx+((i*137+t*15+seed)%MAP_WIDTH),y=(i*173+t*42+seed*2)%world.h;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-2,y+7);ctx.stroke();
+   }
+  }else if(kind==='mist'||kind==='smoke'){
+   // Sương trôi ngang thành từng dải mỏng.
+   ctx.fillStyle=primary;
+   for(let i=0;i<4;i++){
+    const x=sx+((i*430+t*10+seed)%MAP_WIDTH),y=150+i*185+Math.sin(t*.3+i)*24;
+    ctx.globalAlpha=.055*weather;ctx.beginPath();ctx.ellipse(x,y,145,25+i*3,.02,0,Math.PI*2);ctx.fill();
+   }
+  }else if(kind==='arcane'||kind==='spore'){
+   // Cực quang/hạt sinh học nhấp nháy theo chu kỳ.
+   ctx.globalAlpha=.12*weather;ctx.strokeStyle=primary;ctx.lineWidth=1.3;
+   for(let i=0;i<8;i++){
+    const x=sx+((i*193+t*9+seed)%MAP_WIDTH),y=120+((i*211+seed*4)%Math.max(1,world.h-180));
+    ctx.beginPath();ctx.arc(x,y,5+(i%3)*2,0,Math.PI*1.55);ctx.stroke();
+   }
+  }
+ }
  ctx.restore();
 }
 function drawMapLandmarks(zoneIndex,sx){
