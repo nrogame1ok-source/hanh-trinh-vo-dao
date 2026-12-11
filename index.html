@@ -440,7 +440,7 @@ function acceptWorldPlayer(p){
  const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>60000||y>2300)return;
  const planet=['earth','namek','xayda'].includes(p.planet)?p.planet:'earth';
  const id=String(p.userId),old=remotePlayers.get(id),form=Math.max(0,Math.min(planet==='xayda'?8:5,Number(p.form)||0));
- remotePlayers.set(id,{userId:id,name:String(p.name||'Võ sinh').slice(0,24),x:old?.x??x,y:old?.y??y,targetX:x,targetY:y,lastSeen:Date.now(),planet,form,fusion:!!p.fusion,fusionMode:p.fusionMode==='potara'?'potara':'regular',facing:Number(p.facing)<0?-1:1,fusionAnimStart:old?.fusionAnimStart||0,fusionAnimDuration:old?.fusionAnimDuration||2800,fusionSourceX:old?.fusionSourceX??(x-48),fusionSourceY:old?.fusionSourceY??(y+18),transformAnimStart:old?.transformAnimStart||0,transformAnimDuration:old?.transformAnimDuration||2400,transformFromForm:old?.transformFromForm??form});
+ remotePlayers.set(id,{userId:id,name:String(p.name||'Võ sinh').slice(0,24),x:old?.x??x,y:old?.y??y,targetX:x,targetY:y,lastSeen:Date.now(),planet,form,fusion:!!p.fusion,fusionMode:p.fusionMode==='potara'?'potara':'regular',facing:Number(p.facing)<0?-1:1,fusionAnimStart:old?.fusionAnimStart||0,fusionAnimDuration:old?.fusionAnimDuration||2800,fusionSourceX:old?.fusionSourceX??(x-48),fusionSourceY:old?.fusionSourceY??(y+18),transformAnimStart:old?.transformAnimStart||0,transformAnimDuration:old?.transformAnimDuration||2400,transformFromForm:old?.transformFromForm??form,transformTargetForm:old?.transformTargetForm??form});
 }
 async function startWorldRealtime(){
  if(!cloudReady||!cloudUserId||!window.nroSupabase)return;
