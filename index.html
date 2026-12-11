@@ -555,48 +555,76 @@ function drawRemoteFusionSequence(p){
  if(progress>.72){const flash=Math.max(0,1-Math.abs(progress-.86)/.14),radius=38+burst*100;ctx.globalAlpha=flash*(.25+pulse*.45);ctx.fillStyle=hot;ctx.shadowColor=hot;ctx.shadowBlur=48;ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.fill();ctx.globalAlpha=flash*.9;ctx.strokeStyle='#fff';ctx.lineWidth=5+flash*5;ctx.beginPath();ctx.ellipse(cx,groundY,42+burst*145,16+burst*38,0,0,Math.PI*2);ctx.stroke();}
  const flashPulse=Math.max(0,Math.sin(progress*Math.PI*9));ctx.globalAlpha=.08+flashPulse*.2;ctx.fillStyle='#fff';ctx.shadowBlur=35;ctx.beginPath();ctx.arc(cx,cy,28+flashPulse*55,0,Math.PI*2);ctx.fill();ctx.restore();
 }
-function drawSsjAura(cx,baseY,color,intensity=.8,phase=tickClock){
- const pulse=.5+.5*Math.sin(phase*8),flicker=Math.sin(phase*13);
- const w=(34+pulse*5)*intensity,h=(112+pulse*13)*intensity;
+function drawSsjAura(cx,baseY,color,intensity=.8,phase=tickClock,stage=1,planet='earth'){
+ const xayda=planet==='xayda',ssj4=xayda&&stage===3,blue=(!xayda&&stage===5)||(xayda&&(stage===4||stage===5)),god=!xayda&&stage===4,ssj3=!xayda&&stage===3,ssj2=stage===2,ego=xayda&&stage>=6;
+ const primary=ssj4?'#e34b42':blue?'#28aaff':god?'#f04450':ego?'#a66bff':color;
+ const secondary=blue?'#e1f8ff':god?'#ff9a9f':ssj4?'#ff9a78':ego?'#e0baff':ssj2?'#fffbd0':'#fff0a0';
+ const pulse=.5+.5*Math.sin(phase*(ssj4?11:blue?7:10)),flicker=Math.sin(phase*17);
+ const width=(ssj4?43:god?27:blue?36:ego?42:35)+pulse*5;
+ const height=(ssj3?158:ssj4?128:god?105:blue?122:ego?135:116)*intensity;
  ctx.save();ctx.globalCompositeOperation='lighter';
- const glow=ctx.createRadialGradient(cx,baseY-h*.48,4,cx,baseY-h*.48,w*1.8);
- glow.addColorStop(0,color+'44');glow.addColorStop(.55,color+'20');glow.addColorStop(1,'rgba(0,0,0,0)');
- ctx.globalAlpha=.72;ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(cx,baseY-h*.48,w*1.55,h*.66,0,0,Math.PI*2);ctx.fill();
- // Viền khí bất đối xứng, nhiều ngọn nhọn như lửa SSJ trong anime/NRO.
- for(let layer=0;layer<2;layer++){
-  const k=layer===0?1:.78,shift=layer===0?0:Math.sin(phase*5)*3;
-  ctx.beginPath();ctx.moveTo(cx-w*.48*k,baseY+8);
-  ctx.lineTo(cx-w*.82*k,baseY-12-shift);
-  ctx.lineTo(cx-w*1.08*k,baseY-48+flicker*3);
-  ctx.lineTo(cx-w*.79*k,baseY-43);
-  ctx.lineTo(cx-w*.88*k,baseY-82+shift);
-  ctx.lineTo(cx-w*.53*k,baseY-68);
-  ctx.lineTo(cx-w*.47*k,baseY-112-flicker*3);
-  ctx.lineTo(cx-w*.17*k,baseY-91);
-  ctx.lineTo(cx+Math.sin(phase*4)*3,baseY-h-7);
-  ctx.lineTo(cx+w*.22*k,baseY-92);
-  ctx.lineTo(cx+w*.53*k,baseY-116+shift);
-  ctx.lineTo(cx+w*.58*k,baseY-69);
-  ctx.lineTo(cx+w*.91*k,baseY-88-flicker*2);
-  ctx.lineTo(cx+w*.82*k,baseY-43);
-  ctx.lineTo(cx+w*1.12*k,baseY-55+shift);
-  ctx.lineTo(cx+w*.86*k,baseY-9);
-  ctx.lineTo(cx+w*.48*k,baseY+8);
-  ctx.closePath();
-  ctx.globalAlpha=layer===0?.22+pulse*.08:.72+pulse*.2;
-  ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=layer===0?30:19;
-  if(layer===0)ctx.fill();else{ctx.lineWidth=3.2;ctx.strokeStyle=color;ctx.stroke();}
+ const glow=ctx.createRadialGradient(cx,baseY-height*.48,3,cx,baseY-height*.48,width*2.05);
+ glow.addColorStop(0,primary+'66');glow.addColorStop(.48,primary+'30');glow.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.globalAlpha=god?.56:.8;ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(cx,baseY-height*.48,width*(god?1.12:1.55),height*.68,0,0,Math.PI*2);ctx.fill();
+ // God: khí gọn, mượt; các dạng còn lại dùng lưỡi lửa nhọn, nhiều tầng.
+ for(let layer=0;layer<3;layer++){
+  const k=layer===0?1:layer===1?.78:.48,drift=Math.sin(phase*(5+layer*2)+layer)*4;
+  ctx.beginPath();
+  if(god){
+   ctx.moveTo(cx-width*.42*k,baseY+7);
+   ctx.quadraticCurveTo(cx-width*.92*k,baseY-38, cx-width*.52*k,baseY-height*.7);
+   ctx.quadraticCurveTo(cx-width*.2*k,baseY-height*.92,cx+drift,baseY-height);
+   ctx.quadraticCurveTo(cx+width*.48*k,baseY-height*.72,cx+width*.52*k,baseY-22);
+   ctx.quadraticCurveTo(cx+width*.3*k,baseY+4,cx-width*.42*k,baseY+7);
+  }else{
+   ctx.moveTo(cx-width*.48*k,baseY+8);
+   ctx.lineTo(cx-width*.9*k,baseY-15-drift);
+   ctx.lineTo(cx-width*1.12*k,baseY-53+flicker*3);
+   ctx.lineTo(cx-width*.78*k,baseY-45);
+   ctx.lineTo(cx-width*.91*k,baseY-(ssj3?112:84)+drift);
+   ctx.lineTo(cx-width*.52*k,baseY-70);
+   ctx.lineTo(cx-width*.48*k,baseY-height*.83-flicker*3);
+   ctx.lineTo(cx-width*.16*k,baseY-height*.68);
+   ctx.lineTo(cx+drift,baseY-height-5);
+   ctx.lineTo(cx+width*.2*k,baseY-height*.7);
+   ctx.lineTo(cx+width*.55*k,baseY-height*.9+drift);
+   ctx.lineTo(cx+width*.58*k,baseY-72);
+   ctx.lineTo(cx+width*1.08*k,baseY-91-flicker*2);
+   ctx.lineTo(cx+width*.83*k,baseY-42);
+   ctx.lineTo(cx+width*1.12*k,baseY-55+drift);
+   ctx.lineTo(cx+width*.86*k,baseY-8);
+   ctx.closePath();
+  }
+  ctx.globalAlpha=(layer===0?.15:layer===1?.48:.7)+pulse*.12;
+  ctx.fillStyle=layer===2?secondary:primary;ctx.shadowColor=primary;ctx.shadowBlur=layer===0?32:layer===1?22:14;
+  if(layer===2){ctx.lineWidth=2.4;ctx.strokeStyle=secondary;ctx.stroke();}else ctx.fill();
  }
- // Những lưỡi lửa nhỏ chạy dọc hai bên khí.
- ctx.lineWidth=2.2;ctx.shadowColor=color;ctx.shadowBlur=14;
- for(let i=0;i<6;i++){
-  const side=i%2?-1:1,q=(phase*42+i*23)%94;
-  const x=cx+side*(w*(.66+(i%3)*.13)),y=baseY-12-q;
-  ctx.globalAlpha=.25+.55*(1-q/94);ctx.strokeStyle=i%3?'#fff4a8':color;
-  ctx.beginPath();ctx.moveTo(x,y+10);ctx.lineTo(x+side*(4+Math.sin(phase*9+i)*3),y-1);ctx.lineTo(x+side*2,y-13);ctx.stroke();
+ // Inner white-hot core on Blue; SSJ4 gets a red outer flare.
+ if(blue||ssj4||ego){
+  ctx.globalAlpha=.3+pulse*.18;ctx.strokeStyle=secondary;ctx.lineWidth=blue?2.5:3;ctx.shadowColor=secondary;ctx.shadowBlur=19;
+  ctx.beginPath();ctx.ellipse(cx,baseY-height*.48,width*(blue?.72:.95),height*.48,0,0,Math.PI*2);ctx.stroke();
  }
- ctx.globalAlpha=.55+pulse*.2;ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.shadowBlur=18;
- ctx.beginPath();ctx.ellipse(cx,baseY+7,w*.9,8+ pulse*3,0,0,Math.PI*2);ctx.stroke();
+ // SSJ2 and later forms: sharp electrical arcs, with distinct colors per branch.
+ if(ssj2||ssj3||blue||ssj4||ego){
+  const boltColor=ssj4?'#ffb09a':blue?'#d9f7ff':ego?'#e6c8ff':'#fff8b8';
+  ctx.strokeStyle=boltColor;ctx.shadowColor=boltColor;ctx.shadowBlur=14;ctx.lineWidth=ssj2?2.2:2.7;
+  const count=ssj2?7:blue?5:6;
+  for(let i=0;i<count;i++){
+   const side=i%2?-1:1,q=(phase*58+i*31)%Math.max(60,height*.82),x=cx+side*(width*(.68+(i%3)*.12)),y=baseY-8-q;
+   ctx.globalAlpha=.35+.6*(1-q/Math.max(60,height*.82));
+   ctx.beginPath();ctx.moveTo(x,y+10);ctx.lineTo(x+side*(7+Math.sin(phase*18+i)*4),y+1);ctx.lineTo(x-side*3,y-8);ctx.lineTo(x+side*8,y-19);ctx.stroke();
+  }
+ }
+ // SSJ3's longer upward streams and SSJ4's crimson sparks.
+ if(ssj3||ssj4||ego){
+  for(let i=0;i<8;i++){
+   const side=i%2?-1:1,q=(phase*36+i*19)%100,x=cx+side*(width*(.5+(i%4)*.15)),y=baseY-15-q;
+   ctx.globalAlpha=.22+.62*(1-q/100);ctx.fillStyle=ssj4?'#ff806c':ego?'#d8a6ff':'#fff3a0';
+   ctx.beginPath();ctx.moveTo(x,y+7);ctx.lineTo(x+side*5,y-5);ctx.lineTo(x+side*1,y-17);ctx.closePath();ctx.fill();
+  }
+ }
+ ctx.globalAlpha=.58+pulse*.2;ctx.strokeStyle=secondary;ctx.lineWidth=2.2;ctx.shadowBlur=17;
+ ctx.beginPath();ctx.ellipse(cx,baseY+7,width*.9,7+pulse*3,0,0,Math.PI*2);ctx.stroke();
  ctx.restore();
 }
 function drawRemoteTransformSequence(p){
@@ -624,7 +652,7 @@ function drawRemotePlayers(){
   if(p.fusion){const pulse=.5+.5*Math.sin(tickClock*8),gold=p.fusionMode==='potara';ctx.globalAlpha=.18+pulse*.12;ctx.fillStyle=gold?'#ffd85b':'#5be7ff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=24;ctx.beginPath();ctx.ellipse(0,-43,39+pulse*4,51+pulse*4,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.shadowBlur=0;}
   if(form>0&&!p.fusion){
    const remoteForms=p.planet==='xayda'?vegetaTransformForms:earthTransformForms;const color=remoteForms[form-1]?.color||'#ffe477';
-   drawSsjAura(0,12,color,.76,tickClock);const pulse=.5+.5*Math.sin(tickClock*9);
+   drawSsjAura(0,12,color,.82,tickClock,form,p.planet);const pulse=.5+.5*Math.sin(tickClock*9);
    ctx.globalAlpha=.24+pulse*.12;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=20;
    ctx.beginPath();ctx.ellipse(0,-39,34+pulse*3,45+pulse*3,0,0,Math.PI*2);ctx.fill();
    ctx.globalAlpha=1;ctx.shadowBlur=0;
@@ -1746,8 +1774,16 @@ function draw(){
  // Nhân vật chính: hoạt ảnh chạy, đánh và thi triển kỹ năng
  const moving=xaydaRegenTime<=0&&(Math.hypot(input.x,input.y)>.08||keys.size>0);
  // Bỏ bóng nền vẽ ngoài: drawStickHero đã tự vẽ bóng ngay dưới chân sprite.
- if(transformTime>0||activeTransformStage>0||playerAction==='transform'||playerAction==='ultimate'){const transforming=playerAction==='transform',pulse=.5+.5*Math.sin(tickClock*(transforming?22:9)),formColor=transforming&&pendingTransformStage>0?transformForms[pendingTransformStage-1].color:activeTransformStage>0?transformForms[activeTransformStage-1].color:'#70dfff',auraY=player.y-34;drawSsjAura(player.x,player.y+14,formColor,transforming?1.28:.76,tickClock);ctx.strokeStyle=activeTransformStage>0?formColor:playerAction==='ultimate'?'#ffe58b':'#70dfff';ctx.lineWidth=transforming?4:3;ctx.globalAlpha=transforming?.9:.55+pulse*.2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=transforming?24:10;ctx.beginPath();ctx.ellipse(player.x,auraY,transforming?34+pulse*18:23+Math.sin(tickClock*8)*3,transforming?44+pulse*20:32+Math.sin(tickClock*8)*3,0,0,Math.PI*2);ctx.stroke();if(transforming){ctx.beginPath();ctx.ellipse(player.x,auraY,48+pulse*12,57+pulse*14,-tickClock*.7,0,Math.PI*2);ctx.stroke();}if(activeTransformStage>=2){ctx.strokeStyle=selectedPlanet==='xayda'?(activeTransformStage>=6?'#c79aff':activeTransformStage===5?'#b5edff':activeTransformStage===3?'#e56d59':'#fff6a0'):(activeTransformStage===4?'#ff9ca4':activeTransformStage===5?'#c6efff':'#fff6a0');ctx.lineWidth=2;ctx.globalAlpha=.9;for(let k=0;k<4;k++){const a=tickClock*7+k*Math.PI/2,rx=Math.cos(a)*30,ry=-Math.abs(Math.sin(a))*32;ctx.beginPath();ctx.moveTo(player.x+rx,auraY+ry);ctx.lineTo(player.x+rx+Math.sin(tickClock*18+k)*7,auraY+ry-12);ctx.lineTo(player.x+rx+Math.cos(tickClock*15+k)*5,auraY+ry-20);ctx.stroke();}ctx.globalAlpha=1;}ctx.shadowBlur=0;ctx.globalAlpha=1;}
- if(xaydaRegenTime>0){const pulse=.5+.5*Math.sin(tickClock*7),fade=Math.min(1,(8-xaydaRegenTime)*2+.15);ctx.save();ctx.globalAlpha=.38+.22*pulse;ctx.strokeStyle='#72f5a0';ctx.shadowColor='#55ff9b';ctx.shadowBlur=18;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(player.x,player.y-15,27+pulse*8,42+pulse*10,tickClock*.18,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.55+.25*pulse;ctx.strokeStyle='#d5ff9b';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(player.x,player.y-15,39+pulse*12,53+pulse*12,-tickClock*.32,0,Math.PI*2);ctx.stroke();for(let k=0;k<12;k++){const a=tickClock*1.8+k*Math.PI/6,rad=24+((k%3)*8)+pulse*5,px=player.x+Math.cos(a)*rad,py=player.y-18+Math.sin(a)*rad*1.25;ctx.globalAlpha=.45+.5*pulse;ctx.fillStyle=k%2?'#a6ffbb':'#fff3a1';ctx.beginPath();ctx.arc(px,py,1.8+pulse*1.7,0,Math.PI*2);ctx.fill();}for(let k=0;k<5;k++){const sx=player.x-25+k*12+Math.sin(tickClock*5+k)*4,sy=player.y+15-((tickClock*48+k*19)%78);ctx.globalAlpha=.3+.45*pulse;ctx.strokeStyle='#a8ffbd';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,sy+7);ctx.lineTo(sx+Math.sin(tickClock*4+k)*3,sy-5);ctx.stroke();}ctx.restore();}
+ if(transformTime>0||activeTransformStage>0||playerAction==='transform'||playerAction==='ultimate'){
+ const transforming=playerAction==='transform',stage=transforming&&pendingTransformStage>0?pendingTransformStage:activeTransformStage;
+ const formColor=stage>0?transformForms[stage-1].color:'#70dfff';
+ drawSsjAura(player.x,player.y+14,formColor,transforming?1.22:.82,tickClock,stage,selectedPlanet);
+ if(transforming){
+  const pulse=.5+.5*Math.sin(tickClock*22);ctx.save();ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=.45+pulse*.35;ctx.strokeStyle='#fff';ctx.lineWidth=3+pulse*2;ctx.shadowColor=formColor;ctx.shadowBlur=25;
+  ctx.beginPath();ctx.ellipse(player.x,player.y-34,42+pulse*17,58+pulse*20,-tickClock*.55,0,Math.PI*2);ctx.stroke();ctx.restore();
+ }
+ }if(xaydaRegenTime>0){const pulse=.5+.5*Math.sin(tickClock*7),fade=Math.min(1,(8-xaydaRegenTime)*2+.15);ctx.save();ctx.globalAlpha=.38+.22*pulse;ctx.strokeStyle='#72f5a0';ctx.shadowColor='#55ff9b';ctx.shadowBlur=18;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(player.x,player.y-15,27+pulse*8,42+pulse*10,tickClock*.18,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.55+.25*pulse;ctx.strokeStyle='#d5ff9b';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(player.x,player.y-15,39+pulse*12,53+pulse*12,-tickClock*.32,0,Math.PI*2);ctx.stroke();for(let k=0;k<12;k++){const a=tickClock*1.8+k*Math.PI/6,rad=24+((k%3)*8)+pulse*5,px=player.x+Math.cos(a)*rad,py=player.y-18+Math.sin(a)*rad*1.25;ctx.globalAlpha=.45+.5*pulse;ctx.fillStyle=k%2?'#a6ffbb':'#fff3a1';ctx.beginPath();ctx.arc(px,py,1.8+pulse*1.7,0,Math.PI*2);ctx.fill();}for(let k=0;k<5;k++){const sx=player.x-25+k*12+Math.sin(tickClock*5+k)*4,sy=player.y+15-((tickClock*48+k*19)%78);ctx.globalAlpha=.3+.45*pulse;ctx.strokeStyle='#a8ffbd';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,sy+7);ctx.lineTo(sx+Math.sin(tickClock*4+k)*3,sy-5);ctx.stroke();}ctx.restore();}
  const runBob=moving?Math.abs(Math.sin(walkTime))*3:0;
  drawStickHero(moving,runBob);
  drawFusionSequence();
