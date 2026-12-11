@@ -1845,23 +1845,31 @@ function drawBossArenas(zoneIndex){
  }
 }
 function drawCampTrailNetwork(zoneIndex,sx){
- // Đường nhánh dẫn từ trục chính tới các cụm bãi quái; chỉ là lớp nền, không tạo va chạm.
+ // Đường nhánh nối từ trục chính đến CỬA bãi quái, không chạy xuyên qua tâm bãi.
  const groups=new Map();
  for(const m of monsters){
   if(m.mapIndex!==zoneIndex||m.worldBoss||m.isStoryBoss)continue;
   const rank=m.isSuper?'super':m.isElite?'elite':'normal';
   const x=Number.isFinite(m.homeX)?m.homeX:m.x,y=Number.isFinite(m.homeY)?m.homeY:m.y;
   const key=rank+':'+Math.floor((x-sx)/850)+':'+Math.floor(y/1150);
-  let g=groups.get(key);if(!g){g={x:0,y:0,count:0};groups.set(key,g);}
+  let g=groups.get(key);
+  if(!g){g={x:0,y:0,count:0,minX:x,maxX:x,minY:y,maxY:y};groups.set(key,g);}
   g.x+=x;g.y+=y;g.count++;
+  g.minX=Math.min(g.minX,x);g.maxX=Math.max(g.maxX,x);
+  g.minY=Math.min(g.minY,y);g.maxY=Math.max(g.maxY,y);
  }
  for(const g of groups.values()){
   if(g.count<2)continue;
-  const x=g.x/g.count,y=g.y/g.count;
-  const roadY=world.h*.5;
+  const x=g.x/g.count,y=g.y/g.count,roadY=world.h*.5;
+  // Bán kính khớp với vòng bãi quái được vẽ ở drawMonsterCampMarkers.
+  const rx=Math.max(74,Math.min(205,(g.maxX-g.minX)/2+62));
+  const ry=Math.max(58,Math.min(145,(g.maxY-g.minY)/2+48));
+  const towardRoad=roadY-y;
+  const edgeScale=1/Math.sqrt((towardRoad*towardRoad)/(ry*ry));
+  const endX=x,endY=y+towardRoad*edgeScale*.88;
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   ctx.beginPath();ctx.moveTo(x,roadY);
-  ctx.bezierCurveTo(x+(x-sx-MAP_WIDTH*.5)*.12,roadY+(y-roadY)*.22,x-(x-sx-MAP_WIDTH*.5)*.08,y-(y-roadY)*.2,x,y);
+  ctx.bezierCurveTo(x+(x-sx-MAP_WIDTH*.5)*.12,roadY+(endY-roadY)*.22,x-(x-sx-MAP_WIDTH*.5)*.08,endY-(endY-roadY)*.2,endX,endY);
   ctx.strokeStyle='#171b1a35';ctx.lineWidth=34;ctx.stroke();
   ctx.strokeStyle='#8b795755';ctx.lineWidth=25;ctx.stroke();
   ctx.strokeStyle='#e1c99a45';ctx.lineWidth=13;ctx.setLineDash([18,15]);ctx.stroke();ctx.setLineDash([]);
