@@ -1333,7 +1333,7 @@ function defeatMonster(m){
   missionProgress++;
   if(missionProgress>=mainMissions[mainChapter-1].need){missionProgress=mainMissions[mainChapter-1].need;missionState=2;status.textContent='Đã hoàn thành nhiệm vụ! Hãy quay lại báo cáo.';}
  }
-  updateHud();if(autoFarm)saveGame();showRewardToast(rewardLines);const bossLootLines=rewardLines.filter(line=>/^🎒\s*/u.test(line));if((m.worldBoss||m.isStoryBoss||m.type==='boss')&&bossLootLines.length&&cloudReady&&worldJoined&&worldChannel){worldChannel.send({type:'broadcast',event:'monster_reward',payload:{key:monsterNetworkKey(m),attackerId:String(cloudUserId||''),attackerName:String(hero.name||'Võ sinh'),lines:bossLootLines.slice(0,4)}}).catch(()=>{});}
+  updateHud();saveGame();showRewardToast(rewardLines);const bossLootLines=rewardLines.filter(line=>/^🎒\s*/u.test(line));if((m.worldBoss||m.isStoryBoss||m.type==='boss')&&bossLootLines.length&&cloudReady&&worldJoined&&worldChannel){worldChannel.send({type:'broadcast',event:'monster_reward',payload:{key:monsterNetworkKey(m),attackerId:String(cloudUserId||''),attackerName:String(hero.name||'Võ sinh'),lines:bossLootLines.slice(0,4)}}).catch(()=>{});}
 }
 function xaydaSkillLevel(i){return Math.max(1,Math.min(7,Number(hero.skillLevels?.[i])||1))}
 function earthDragonSkillLevel(){return Math.max(1,Math.min(7,Number(hero.earthSkillLevel)||1))}
