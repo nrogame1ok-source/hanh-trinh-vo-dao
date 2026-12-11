@@ -1890,6 +1890,28 @@ function drawBossArenas(zoneIndex){
   ctx.restore();
  }
 }
+function drawRoadWayfinding(sx,zoneIndex){
+ // Các mũi tên nhỏ bám theo đường Bezier thực tế, luôn chỉ về phía cổng kế tiếp.
+ const w=MAP_WIDTH,h=world.h;
+ const segments=[
+  {p0:[sx+20,h*.53],p1:[sx+w*.24,h*.47],p2:[sx+w*.42,h*.62],p3:[sx+w*.62,h*.51]},
+  {p0:[sx+w*.62,h*.51],p1:[sx+w*.78,h*.44],p2:[sx+w*.88,h*.55],p3:[sx+w-20,h*.49]}
+ ];
+ const bez=(a,b,c,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;};
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ for(let n=0;n<8;n++){
+  const globalT=.12+n*.108,segIndex=globalT<=.5?0:1,t=globalT<=.5?globalT*2:(globalT-.5)*2;
+  const q=segments[segIndex],x=bez(q.p0[0],q.p1[0],q.p2[0],q.p3[0],t),y=bez(q.p0[1],q.p1[1],q.p2[1],q.p3[1],t);
+  const dx=3*(1-t)*(1-t)*(q.p1[0]-q.p0[0])+6*(1-t)*t*(q.p2[0]-q.p1[0])+3*t*t*(q.p3[0]-q.p2[0]);
+  const dy=3*(1-t)*(1-t)*(q.p1[1]-q.p0[1])+6*(1-t)*t*(q.p2[1]-q.p1[1])+3*t*t*(q.p3[1]-q.p2[1]);
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));
+  ctx.globalAlpha=.82;ctx.shadowColor=mapZones[zoneIndex].accent;ctx.shadowBlur=7;
+  ctx.strokeStyle='#1b2429';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-9,-10);ctx.lineTo(1,0);ctx.lineTo(-9,10);ctx.stroke();
+  ctx.strokeStyle='#fff0c9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-9,-10);ctx.lineTo(1,0);ctx.lineTo(-9,10);ctx.stroke();
+  ctx.restore();
+ }
+ ctx.restore();
+}
 function drawCampTrailNetwork(zoneIndex,sx){
  // Đường nhánh nối từ trục chính đến CỬA bãi quái, không chạy xuyên qua tâm bãi.
  const groups=new Map();
@@ -2080,7 +2102,7 @@ function draw(){
  roadPath();ctx.strokeStyle='#f5e2b2a8';ctx.globalAlpha=.62;ctx.lineWidth=4;ctx.setLineDash([24,22]);ctx.stroke();ctx.setLineDash([]);
  // Đường viền sáng mảnh giúp nhận ra mép đường trên cả nền sáng lẫn tối.
  roadPath();ctx.strokeStyle='#fff0c044';ctx.globalAlpha=1;ctx.lineWidth=2;ctx.stroke();ctx.restore();
- drawCampTrailNetwork(activeMap,sx);drawBossArenas(activeMap);drawMapObstacles(activeMap);drawMonsterCampMarkers(activeMap);ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillText('CHƯƠNG '+(activeMap+1)+' · '+zone.short,sx+MAP_WIDTH/2,82);
+ drawRoadWayfinding(sx,activeMap);drawCampTrailNetwork(activeMap,sx);drawBossArenas(activeMap);drawMapObstacles(activeMap);drawMonsterCampMarkers(activeMap);ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillText('CHƯƠNG '+(activeMap+1)+' · '+zone.short,sx+MAP_WIDTH/2,82);
  // Cổng quay lại map trước ở đầu đường và cổng sang map ở cuối đường.
  const gateY=world.h*.49;
  function drawGate(gx,label,open){
