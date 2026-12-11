@@ -236,17 +236,66 @@ function collidesWithDiscipleObstacle(x,y,radius=14){
  return mapObstacles.some(o=>o.map===activeMap&&Math.hypot(x-o.x,y-o.y)<o.r+radius+5);
 }
 function drawMapObstacles(zoneIndex){
+ // Bảng vật liệu theo vùng: giữ nguyên hitbox, chỉ thay hình thức và màu sắc.
+ const palettes=[
+  ['#657b59','#76583c','#604b35','#536b5d','#c5d99b'], // làng
+  ['#b58a55','#a77b4c','#8c653d','#96734e','#f0d49a'], // sa mạc
+  ['#69777b','#756b5b','#555f66','#59656d','#d4d6c8'], // núi đá
+  ['#806a4e','#69513b','#5c4838','#5a5148','#d8b27a'], // hang
+  ['#737b77','#786d5c','#5b6264','#56636a','#d6d6c7'],
+  ['#77716b','#6b5146','#4e5960','#4b5964','#d6b49a'],
+  ['#5f7772','#6c6651','#4c665d','#4c6570','#b7e8df'],
+  ['#766b8b','#665578','#514a68','#53516f','#d9c2ff'],
+  ['#9a8057','#8c704a','#70593d','#78664d','#ead5a6'],
+  ['#777b76','#6b6255','#4d5d5a','#52616a','#d1d8c8'],
+  ['#587b55','#75583c','#4c6a4a','#4c6255','#c4e19b'],
+  ['#657b59','#76583c','#604b35','#536b5d','#c5d99b'],
+  ['#81718d','#685a76','#4d5366','#515c70','#dfc8f2'],
+  ['#9ab7c6','#7d9eae','#5d8298','#64899e','#eaf8ff'],
+  ['#557b62','#745b42','#4b6954','#536b5e','#c6e8b1'],
+  ['#777e82','#756d61','#535d64','#596a70','#d2dadd'],
+  ['#71834b','#776a42','#56633c','#596a43','#d7e99a'],
+  ['#8a795c','#78694e','#62533e','#655d4d','#f0dca8'],
+  ['#77618a','#665176','#51435f','#554b68','#e2b5e7'],
+  ['#688a91','#71858a','#536d78','#587985','#d8f5f5']
+ ];
+ const p=palettes[zoneIndex]||palettes[0],accent=mapZones[zoneIndex].accent;
  for(const o of mapObstacles){if(o.map!==zoneIndex)continue;
-  ctx.save();ctx.fillStyle='#10182055';ctx.beginPath();ctx.ellipse(o.x+5,o.y+o.r*.45,o.r*1.25,o.r*.55,.12,0,Math.PI*2);ctx.fill();
-  if(o.kind===0){ctx.fillStyle='#69766f';ctx.beginPath();ctx.moveTo(o.x-o.r,o.y+o.r*.4);ctx.lineTo(o.x-o.r*.55,o.y-o.r*.65);ctx.lineTo(o.x+o.r*.05,o.y-o.r);ctx.lineTo(o.x+o.r,o.y-o.r*.2);ctx.lineTo(o.x+o.r*.65,o.y+o.r*.65);ctx.closePath();ctx.fill();ctx.strokeStyle='#c3cec488';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(o.x-o.r*.35,o.y-o.r*.25);ctx.lineTo(o.x+o.r*.05,o.y-o.r*.7);ctx.stroke();}
-  else if(o.kind===1){ctx.fillStyle='#6c5b4a';ctx.fillRect(o.x-o.r*.75,o.y-o.r*.55,o.r*1.5,o.r*1.15);ctx.fillStyle='#a68a69';ctx.fillRect(o.x-o.r*.55,o.y-o.r*.4,o.r*.22,o.r*.85);ctx.fillRect(o.x+o.r*.22,o.y-o.r*.4,o.r*.22,o.r*.85);}
-  else if(o.kind===2){ctx.strokeStyle='#70543b';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(o.x-o.r,o.y+o.r*.35);ctx.lineTo(o.x+o.r,o.y-o.r*.35);ctx.stroke();ctx.strokeStyle='#8baf73';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(o.x-o.r*.3,o.y);ctx.lineTo(o.x-o.r*.7,o.y-o.r*.7);ctx.moveTo(o.x+o.r*.2,o.y);ctx.lineTo(o.x+o.r*.7,o.y-o.r*.65);ctx.stroke();}
-  else{ctx.fillStyle='#59616a';ctx.save();ctx.translate(o.x,o.y);ctx.rotate(-.18);ctx.fillRect(-o.r*.85,-o.r*.45,o.r*1.7,o.r*.9);ctx.fillStyle='#a8b3b3';ctx.fillRect(-o.r*.55,-o.r*.28,o.r*.35,o.r*.24);ctx.fillRect(o.r*.15,-o.r*.28,o.r*.35,o.r*.24);ctx.restore();}
-  // Viền tách vật cản khỏi nền, giúp người chơi nhận ra mép va chạm.
-  ctx.globalAlpha=.72;ctx.strokeStyle='#172127';ctx.lineWidth=3;
-  ctx.beginPath();ctx.ellipse(o.x,o.y,o.r*1.02,o.r*.82,-.08,0,Math.PI*2);ctx.stroke();
-  ctx.globalAlpha=.5;ctx.strokeStyle=o.kind===0?'#d5e0d4':o.kind===1?'#c6a47d':o.kind===2?'#b1c89a':'#c2d0d5';ctx.lineWidth=1.7;
-  ctx.beginPath();ctx.ellipse(o.x-o.r*.08,o.y-o.r*.12,o.r*.82,o.r*.62,-.08,Math.PI*1.08,Math.PI*1.88);ctx.stroke();
+  const x=o.x,y=o.y,r=o.r,variant=(zoneIndex*5+Math.round(x/83)+Math.round(y/71))%3;
+  ctx.save();
+  ctx.fillStyle='#10182066';ctx.beginPath();ctx.ellipse(x+5,y+r*.48,r*1.3,r*.58,.12,0,Math.PI*2);ctx.fill();
+  if(o.kind===0){ // khối đá / tinh thể / đá băng
+   ctx.fillStyle=p[0];ctx.beginPath();
+   if([6,7,13,18,19].includes(zoneIndex)){
+    ctx.moveTo(x-r*.85,y+r*.45);ctx.lineTo(x-r*.48,y-r*.72);ctx.lineTo(x-r*.12,y-r*.28);ctx.lineTo(x+r*.18,y-r*1.05);ctx.lineTo(x+r*.83,y+r*.35);ctx.lineTo(x+r*.42,y+r*.7);ctx.closePath();
+   }else{
+    ctx.moveTo(x-r,y+r*.4);ctx.lineTo(x-r*.55,y-r*.65);ctx.lineTo(x+r*.05,y-r);ctx.lineTo(x+r,y-r*.2);ctx.lineTo(x+r*.65,y+r*.65);ctx.closePath();
+   }
+   ctx.fill();ctx.strokeStyle=p[4]+'bb';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x-r*.35,y-r*.2);ctx.lineTo(x+r*.05,y-r*.7);ctx.lineTo(x+r*.38,y+r*.15);ctx.stroke();
+   if([13,18,19].includes(zoneIndex)){ctx.strokeStyle='#f4ffff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+r*.05,y-r*.7);ctx.lineTo(x+r*.05,y+r*.38);ctx.stroke();}
+  }else if(o.kind===1){ // tường đổ nát / khối kiến trúc
+   ctx.fillStyle=p[1];ctx.beginPath();ctx.moveTo(x-r*.78,y-r*.5);ctx.lineTo(x+r*.55,y-r*.58);ctx.lineTo(x+r*.78,y+r*.48);ctx.lineTo(x-r*.62,y+r*.58);ctx.closePath();ctx.fill();
+   ctx.strokeStyle=p[4]+'aa';ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle=p[2];ctx.fillRect(x-r*.52,y-r*.34,r*.22,r*.68);ctx.fillRect(x+r*.18,y-r*.28,r*.2,r*.62);
+   ctx.strokeStyle='#17212788';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-r*.35,y-r*.5);ctx.lineTo(x-r*.12,y-r*.05);ctx.lineTo(x+r*.05,y+r*.48);ctx.stroke();
+  }else if(o.kind===2){ // thân cây đổ / cọc khoáng
+   ctx.strokeStyle=p[2];ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-r,y+r*.35);ctx.lineTo(x+r,y-r*.35);ctx.stroke();
+   ctx.strokeStyle=p[4];ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-r*.75,y+r*.17);ctx.lineTo(x+r*.65,y-r*.32);ctx.stroke();
+   if([0,10,11,14].includes(zoneIndex)){ctx.strokeStyle=p[0];ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-r*.25,y);ctx.lineTo(x-r*.7,y-r*.65);ctx.moveTo(x+r*.2,y-r*.05);ctx.lineTo(x+r*.68,y-r*.62);ctx.stroke();}
+   else if(zoneIndex===1){ctx.strokeStyle='#c7a05e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-r*.2,y);ctx.lineTo(x-r*.58,y-r*.5);ctx.moveTo(x+r*.25,y-r*.05);ctx.lineTo(x+r*.6,y-r*.48);ctx.stroke();}
+  }else{ // xác máy / thùng hàng / tảng kim loại
+   ctx.save();ctx.translate(x,y);ctx.rotate(variant===0?-.18:variant===1?.12:-.08);
+   ctx.fillStyle=p[3];ctx.fillRect(-r*.85,-r*.45,r*1.7,r*.9);
+   ctx.strokeStyle=p[4];ctx.lineWidth=2;ctx.strokeRect(-r*.85,-r*.45,r*1.7,r*.9);
+   ctx.fillStyle=p[2];ctx.fillRect(-r*.55,-r*.28,r*.34,r*.25);ctx.fillRect(r*.16,-r*.28,r*.34,r*.25);
+   ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r*.58,r*.18);ctx.lineTo(r*.58,r*.18);ctx.stroke();
+   ctx.restore();
+  }
+  // Viền tương phản giữ vật cản dễ nhận biết trên mọi nền.
+  ctx.globalAlpha=.78;ctx.strokeStyle='#172127';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(x,y,r*1.02,r*.82,-.08,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=.55;ctx.strokeStyle=p[4];ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.ellipse(x-r*.08,y-r*.12,r*.82,r*.62,-.08,Math.PI*1.08,Math.PI*1.88);ctx.stroke();
   ctx.restore();
  }
 }
