@@ -629,7 +629,7 @@ function drawSsjAura(cx,baseY,color,intensity=.8,phase=tickClock,stage=1,planet=
 }
 function drawRemoteTransformSequence(p){
  const duration=p.transformAnimDuration||2400,elapsed=Date.now()-p.transformAnimStart;if(!p.transformAnimStart||elapsed<0||elapsed>=duration)return;
- const progress=Math.max(0,Math.min(1,elapsed/duration)),pulse=.5+.5*Math.sin(tickClock*22),surge=Math.sin(progress*Math.PI),forms=p.planet==='xayda'?vegetaTransformForms:earthTransformForms,color=forms[(p.transformTargetForm||p.form||1)-1]?.color||'#ffd83d',cx=p.x,cy=p.y-37,groundY=p.y+12;drawSsjAura(cx,groundY,color,1.25,tickClock);
+ const progress=Math.max(0,Math.min(1,elapsed/duration)),pulse=.5+.5*Math.sin(tickClock*22),surge=Math.sin(progress*Math.PI),forms=p.planet==='xayda'?vegetaTransformForms:earthTransformForms,color=forms[(p.transformTargetForm||p.form||1)-1]?.color||'#ffd83d',cx=p.x,cy=p.y-37,groundY=p.y+12;drawSsjAura(cx,groundY,color,1.25,tickClock,p.transformTargetForm||p.form||1,p.planet);
  ctx.save();ctx.globalCompositeOperation='lighter';
  const aura=ctx.createRadialGradient(cx,cy,5,cx,cy,100+surge*70);aura.addColorStop(0,color+'55');aura.addColorStop(.55,color+'20');aura.addColorStop(1,'rgba(0,0,0,0)');
  ctx.globalAlpha=.75;ctx.fillStyle=aura;ctx.beginPath();ctx.arc(cx,cy,100+surge*70,0,Math.PI*2);ctx.fill();
