@@ -1332,6 +1332,8 @@ function handleMonsterHitRequest(payload){
  if(!payload||typeof payload.key!=='string'||payload.key.length>180||typeof payload.attackerId!=='string'||!payload.attackerId||payload.attackerId.length>128)return;
  const requestedDamage=Number(payload.damage);
  if(!Number.isFinite(requestedDamage)||requestedDamage<=0)return;
+ const presence=worldChannel&&worldChannel.presenceState?worldChannel.presenceState():{};
+ if(!Object.prototype.hasOwnProperty.call(presence,payload.attackerId))return;
  const m=monsters.find(item=>monsterNetworkKey(item)===payload.key);
  if(!m)return;
  if(!m.alive){sendMonsterNetworkState(m,'',0);return;}
