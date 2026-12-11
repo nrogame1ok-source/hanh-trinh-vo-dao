@@ -2107,14 +2107,57 @@ function drawMapLandmarks(zoneIndex,sx){
   for(let i=0;i<=8;i++){const x=sx+MAP_WIDTH*i/8,y=side===0?70+((i*97+zoneIndex*41)%190):world.h-70-((i*83+zoneIndex*53)%190);ctx.lineTo(x,y);}
   ctx.lineTo(sx+MAP_WIDTH,baseY);ctx.closePath();ctx.fill();
  }
- // Hồ, vũng nước hoặc vùng năng lượng thay đổi theo từng hành tinh/khu vực.
- if([1,3,6,10,14,16,19].includes(zoneIndex)){
-  const lx=sx+MAP_WIDTH*(.22+(zoneIndex%4)*.16),ly=zoneIndex%2?world.h*.27:world.h*.73;
-  const water=ctx.createRadialGradient(lx-18,ly-12,8,lx,ly,112);
-  water.addColorStop(0,'#b7edf0');water.addColorStop(.55,'#4b9da5');water.addColorStop(1,'#244f63');
-  ctx.fillStyle='#263d3a';ctx.beginPath();ctx.ellipse(lx,ly,142,86,-.16,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=water;ctx.beginPath();ctx.ellipse(lx,ly-5,124,69,-.16,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#d2f5dc88';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(lx-8,ly-9,82,31,-.16,0,Math.PI*2);ctx.stroke();
+ // Hồ, vũng chất lỏng và vùng năng lượng có vật liệu riêng theo từng map.
+ {
+  const featureStyles=[
+   ['#315c4a','#6ca58a','#b7e5bb','#d5e9a0'], // ao làng
+   ['#715b36','#4e9b87','#b5e4c2','#f4d58d'], // ốc đảo
+   ['#433e35','#b66e42','#f1c47b','#e7d08a'], // kính thiên thạch nóng
+   ['#211d19','#527c83','#a5d5cf','#d8b27a'], // hồ ngầm
+   ['#444e55','#78969b','#d0e3e4','#eef4e8'], // vũng núi
+   ['#382d2b','#77584b','#c47d63','#e5b18c'], // dầu rò
+   ['#263746','#527e91','#b6e8ed','#d7f7ff'], // sương ma
+   ['#29243b','#76529a','#d5a4f2','#f0d9ff'], // ma lực
+   ['#665239','#a98b56','#f1d9a3','#fff0c6'], // cát võ đài
+   ['#343b3c','#68766b','#c2b9a5','#e0d8c5'], // bùn doanh trại
+   ['#315e55','#65a58c','#c3edb0','#e0f5c5'], // hồ Namek
+   ['#355f61','#5c9b91','#b7e2c1','#e4f2b8'], // suối Namek
+   ['#27283b','#655c91','#c5a6e6','#e9d8ff'], // dung dịch căn cứ
+   ['#342b43','#719eb4','#d5a2d5','#f2d8ff'], // hồ băng Frieza
+   ['#315f58','#4b9e9a','#a8e5d1','#d5f5ce'], // đầm nhiệt đới
+   ['#303b42','#627c83','#a9c3c7','#e0e6df'], // nước ô nhiễm
+   ['#293d2c','#668b49','#c6d477','#e5f3a5'], // dịch sinh học
+   ['#62563f','#9d8759','#e4d49a','#fff0c6'], // bụi cát đấu trường
+   ['#39263f','#965b91','#e4a0cb','#ffd5f0'], // hồ ma thuật
+   ['#263f58','#4d8da5','#a5d8e8','#e4fbff']  // hồ thiên giới
+  ];
+  const st=featureStyles[zoneIndex]||featureStyles[0];
+  const lx=sx+MAP_WIDTH*(.22+((zoneIndex*7)%47)/100);
+  const ly=zoneIndex%2?world.h*.29:world.h*.71;
+  const rx=zoneIndex===8||zoneIndex===17?116:132;
+  const ry=zoneIndex===8||zoneIndex===17?58:78;
+  // Bờ vật liệu tối, gờ sáng và lớp nước trung tâm.
+  ctx.fillStyle=st[0];ctx.beginPath();ctx.ellipse(lx,ly,rx+19,ry+15,-.16,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=st[2]+'88';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(lx,ly,rx+10,ry+7,-.16,0,Math.PI*2);ctx.stroke();
+  const fluid=ctx.createRadialGradient(lx-rx*.22,ly-ry*.3,5,lx,ly,rx);
+  fluid.addColorStop(0,st[3]);fluid.addColorStop(.48,st[2]);fluid.addColorStop(1,st[1]);
+  ctx.fillStyle=fluid;ctx.beginPath();ctx.ellipse(lx,ly-3,rx,ry,-.16,0,Math.PI*2);ctx.fill();
+  // Gợn sóng / vân năng lượng tách lớp, không tạo vật thể va chạm.
+  for(let n=0;n<3;n++){
+   ctx.globalAlpha=.48-n*.1;ctx.strokeStyle=n===0?st[3]:st[2];ctx.lineWidth=n===0?3:1.8;
+   ctx.beginPath();ctx.ellipse(lx-rx*.08+n*9,ly-ry*.08+n*5,rx*(.66-n*.12),ry*(.42-n*.07),-.16,Math.PI*.08,Math.PI*.88);ctx.stroke();
+  }
+  ctx.globalAlpha=.8;
+  if([1,10,11,14].includes(zoneIndex)){ // lau sậy và cỏ ven nước
+   ctx.strokeStyle=st[3];ctx.lineWidth=3;
+   for(let n=0;n<5;n++){const x=lx-rx*.72+n*rx*.34,y=ly+ry*.58+(n%2)*8;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x-7,y-15,x-13,y-25);ctx.moveTo(x,y);ctx.quadraticCurveTo(x+8,y-16,x+13,y-28);ctx.stroke();}
+  }else if([2,7,12,13,18,19].includes(zoneIndex)){ // tinh thể / tia năng lượng ven hồ
+   ctx.strokeStyle=st[3];ctx.lineWidth=2.5;
+   for(let n=0;n<4;n++){const x=lx-rx*.72+n*rx*.48,y=ly+(n%2?ry*.62:-ry*.62);ctx.beginPath();ctx.moveTo(x,y+12);ctx.lineTo(x+5,y-15-(n%2)*8);ctx.lineTo(x+12,y+12);ctx.stroke();}
+  }else if(zoneIndex===16){ // bọt sinh học
+   ctx.fillStyle=st[3];for(let n=0;n<7;n++){const x=lx-rx*.65+((n*37)%110),y=ly-ry*.5+((n*23)%55);ctx.beginPath();ctx.arc(x,y,2+(n%3),0,Math.PI*2);ctx.fill();}
+  }
+  ctx.globalAlpha=1;
  }
  // Cụm đá và bụi cây phân bố có quy luật, không che đường đi.
  for(let i=0;i<24;i++){
