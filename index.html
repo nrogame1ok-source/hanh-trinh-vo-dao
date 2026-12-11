@@ -564,59 +564,71 @@ function drawSsjAura(cx,baseY,color,intensity=.8,phase=tickClock,stage=1,planet=
  const height=(ssj3?158:ssj4?128:god?105:blue?122:ego?135:116)*intensity;
  ctx.save();ctx.globalCompositeOperation='lighter';
  if(ego){
-  const surge=.5+.5*Math.sin(phase*5.8),flick=Math.sin(phase*9.3);
-  const outerW=(76+surge*12)*intensity,outerH=(218+surge*34)*intensity;
-  const violet='#7826d8',deep='#24063f',pink='#ed83ff',core='#b84cff';
-  const haze=ctx.createRadialGradient(cx,baseY-outerH*.42,5,cx,baseY-outerH*.42,outerW*1.8);
-  haze.addColorStop(0,'#8e32ef55');haze.addColorStop(.48,'#7420c933');haze.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.globalAlpha=.95;ctx.fillStyle=haze;ctx.beginPath();ctx.ellipse(cx,baseY-outerH*.43,outerW*1.25,outerH*.58,0,0,Math.PI*2);ctx.fill();
-  const spikes=[
-   [-1.28,.08,-1.55,.48,-1.42,.78],[-1.02,-.04,-1.18,.35,-.94,.62],
-   [-.76,-.12,-.93,.24,-.62,.48],[-.48,-.38,-.64,-.02,-.34,.28],
-   [-.19,-.68,-.36,-.26,-.08,.12],[.12,-.56,-.02,-.18,.22,.16],
-   [.43,-.88,.28,-.34,.56,.22],[.76,-.98,.59,-.35,.89,.2],
-   [1.12,-.62,.91,-.12,1.28,.18],[1.38,-.12,1.16,.28,1.48,.58]
+  const surge=.5+.5*Math.sin(phase*4.7),flick=Math.sin(phase*8.1);
+  const auraW=92*intensity,auraH=(210+surge*32)*intensity;
+  const violet='#7024c9',bright='#a94cff',pink='#e9a0ff',shadow='#26083f';
+  // Ánh tím loang nhẹ ở chân, không vẽ vòng tròn bao quanh.
+  const floorGlow=ctx.createRadialGradient(cx,baseY,2,cx,baseY,auraW*1.45);
+  floorGlow.addColorStop(0,'#8d36dc55');floorGlow.addColorStop(.55,'#7024c922');floorGlow.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.globalAlpha=.8;ctx.fillStyle=floorGlow;ctx.beginPath();ctx.ellipse(cx,baseY-2,auraW*1.12,18*intensity,0,0,Math.PI*2);ctx.fill();
+
+  // Các lưỡi lửa độc lập: cong, xoắn, nghiêng lệch tự nhiên và thay đổi theo nhịp khí.
+  const tongues=[
+   {x:-.82,h:.62,w:.27,lean:-.26,phase:.4},{x:-.59,h:.88,w:.25,lean:-.12,phase:1.8},
+   {x:-.31,h:.73,w:.24,lean:-.2,phase:2.7},{x:-.08,h:1.02,w:.22,lean:.08,phase:3.4},
+   {x:.2,h:.81,w:.29,lean:.22,phase:4.1},{x:.48,h:1.08,w:.24,lean:.3,phase:5.3},
+   {x:.76,h:.72,w:.28,lean:.18,phase:6.2},{x:1.02,h:.9,w:.2,lean:.34,phase:7.1}
   ];
   for(let layer=0;layer<3;layer++){
-   const spread=layer===0?1.18:layer===1?1:.76;
-   ctx.beginPath();ctx.moveTo(cx-outerW*.72*spread,baseY+8);
-   for(let i=0;i<spikes.length;i++){
-    const p=spikes[i],wobble=Math.sin(phase*7+i*1.7+layer)*(.025+surge*.035);
-    const tipX=cx+(p[0]+wobble)*outerW*spread,tipY=baseY+(p[1]+flick*.018)*outerH;
-    const valleyX=cx+(p[2]+wobble*.6)*outerW*spread,valleyY=baseY+(p[3]+.025*Math.sin(phase*8+i))*outerH;
-    const footX=cx+(p[4]+wobble*.4)*outerW*spread,footY=baseY+(p[5]+.02*Math.cos(phase*6+i))*outerH;
-    ctx.lineTo(valleyX,valleyY);ctx.lineTo(tipX,tipY);ctx.lineTo(footX,footY);
+   for(let i=0;i<tongues.length;i++){
+    const p=tongues[i],wobble=Math.sin(phase*5.5+p.phase+layer)*(.07+surge*.035);
+    const bx=cx+p.x*auraW,tipX=bx+(p.lean+wobble)*auraW;
+    const h=auraH*p.h*(layer===0?1.04:layer===1?.83:.61);
+    const w=auraW*p.w*(layer===0?1.16:layer===1?.7:.34);
+    const tipY=baseY-h;
+    ctx.beginPath();
+    ctx.moveTo(bx-w*.52,baseY+5);
+    ctx.bezierCurveTo(bx-w*(.9+wobble),baseY-h*.2,tipX-w*.72,tipY+h*.34,tipX,tipY);
+    ctx.bezierCurveTo(tipX+w*.22,tipY+h*.24,tipX+w*(1.05-wobble),baseY-h*.24,bx+w*.48,baseY+5);
+    ctx.closePath();
+    const grad=ctx.createLinearGradient(0,tipY,0,baseY);
+    if(layer===0){grad.addColorStop(0,'#3b0b68cc');grad.addColorStop(.48,'#5e1aaacc');grad.addColorStop(1,'#32104dcc');}
+    else if(layer===1){grad.addColorStop(0,'#c56affdd');grad.addColorStop(.42,'#8c35e8bb');grad.addColorStop(1,'#5b1a9b55');}
+    else{grad.addColorStop(0,'#f1c4ffdd');grad.addColorStop(.38,'#c879ffbb');grad.addColorStop(1,'#8a35d044');}
+    ctx.globalAlpha=(layer===0?.78:layer===1?.68:.52)+surge*.12;
+    ctx.fillStyle=grad;ctx.shadowColor=layer===2?pink:bright;ctx.shadowBlur=layer===0?25:layer===1?19:12;ctx.fill();
    }
-   ctx.lineTo(cx+outerW*.72*spread,baseY+8);ctx.closePath();
-   ctx.globalAlpha=layer===0?.10:layer===1?.22:.52;
-   ctx.fillStyle=layer===0?deep:layer===1?violet:core;
-   ctx.shadowColor=violet;ctx.shadowBlur=layer===0?34:layer===1?26:18;ctx.fill();
   }
-  ctx.lineCap='round';ctx.lineJoin='miter';
-  for(let i=0;i<spikes.length;i++){
-   const p=spikes[i],wobble=Math.sin(phase*7+i*1.7)*.035;
-   const x1=cx+(p[2]+wobble)*outerW,y1=baseY+p[3]*outerH;
-   const xt=cx+(p[0]+wobble)*outerW,yt=baseY+p[1]*outerH;
-   const x2=cx+(p[4]+wobble*.4)*outerW,y2=baseY+p[5]*outerH;
-   ctx.globalAlpha=.45+.35*surge;ctx.strokeStyle=i%3===0?pink:violet;
-   ctx.lineWidth=i%3===0?3.2:2.2;ctx.shadowColor=pink;ctx.shadowBlur=17;
-   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(xt,yt);ctx.lineTo(x2,y2);ctx.stroke();
+  // Những dải khí phụ quấn và vút lên, không khép thành đường bao.
+  for(let i=0;i<6;i++){
+   const side=i%2?-1:1,offset=.58+(i%3)*.19,travel=(phase*32+i*43)%155;
+   const bx=cx+side*auraW*offset,by=baseY-8-travel;
+   const curl=Math.sin(phase*3+i*1.9);
+   ctx.globalAlpha=.28+.48*(1-travel/155);ctx.strokeStyle=i%3===0?pink:bright;
+   ctx.lineWidth=2.5+(i%2);ctx.lineCap='round';ctx.shadowColor=bright;ctx.shadowBlur=17;
+   ctx.beginPath();ctx.moveTo(bx,by+28);
+   ctx.bezierCurveTo(bx+side*18,by+12,bx-side*(12+curl*8),by-8,bx+side*(8+curl*13),by-31);
+   ctx.bezierCurveTo(bx+side*(24+curl*7),by-49,bx+side*7,by-61,bx+side*17,by-76);
+   ctx.stroke();
   }
+  // Tia năng lượng Hakai tím sáng, ngắn và giật khúc quanh các lưỡi lửa.
+  for(let i=0;i<10;i++){
+   const side=i%2?-1:1,q=(phase*54+i*31)%170;
+   const x=cx+side*auraW*(.62+(i%4)*.16),y=baseY-18-q;
+   ctx.globalAlpha=.2+.65*(1-q/170);ctx.strokeStyle=i%3===0?'#f4caff':'#bd70ff';
+   ctx.lineWidth=1.8+surge*1.5;ctx.shadowColor=pink;ctx.shadowBlur=16;
+   ctx.beginPath();ctx.moveTo(x,y+12);ctx.lineTo(x+side*7,y+2);ctx.lineTo(x-side*4,y-7);ctx.lineTo(x+side*8,y-18);ctx.stroke();
+  }
+  // Hạt năng lượng nhỏ bay lên từ chân khí.
   for(let i=0;i<12;i++){
-   const side=i%2?-1:1,q=(phase*62+i*29)%190;
-   const x=cx+side*(outerW*(.72+(i%4)*.22)),y=baseY-12-q;
-   ctx.globalAlpha=.2+.68*(1-q/190);ctx.strokeStyle=i%3===0?'#f5b5ff':'#a94cff';
-   ctx.lineWidth=2+surge*1.8;ctx.shadowColor='#bd55ff';ctx.shadowBlur=19;
-   ctx.beginPath();ctx.moveTo(x-side*5,y+15);ctx.lineTo(x+side*8,y+2);ctx.lineTo(x-side*4,y-9);ctx.lineTo(x+side*9,y-25);ctx.stroke();
-  }
-  for(let i=0;i<9;i++){
-   const ang=phase*1.7+i*2.399,dist=outerW*(.95+(i%3)*.23),rise=(phase*31+i*37)%175;
-   const px=cx+Math.cos(ang)*dist,py=baseY-18-rise;
-   ctx.globalAlpha=.25+.55*(1-rise/175);ctx.fillStyle=i%2?pink:'#9c43ff';
-   ctx.shadowColor=pink;ctx.shadowBlur=13;ctx.beginPath();
-   ctx.moveTo(px,py-7);ctx.lineTo(px+4,py+1);ctx.lineTo(px-3,py+5);ctx.closePath();ctx.fill();
+   const q=(phase*27+i*19)%190,side=i%2?-1:1;
+   const x=cx+side*auraW*(.45+(i%5)*.18)+Math.sin(phase*2+i)*5;
+   const y=baseY-12-q;
+   ctx.globalAlpha=.18+.5*(1-q/190);ctx.fillStyle=i%3===0?pink:'#b45aff';
+   ctx.shadowColor=pink;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(x,y,1.4+(i%3)*.55,0,Math.PI*2);ctx.fill();
   }
  }
+ if(!ego){
  const glow=ctx.createRadialGradient(cx,baseY-height*.48,3,cx,baseY-height*.48,width*2.05);
  glow.addColorStop(0,primary+'66');glow.addColorStop(.48,primary+'30');glow.addColorStop(1,'rgba(0,0,0,0)');
  ctx.globalAlpha=god?.56:.8;ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(cx,baseY-height*.48,width*(god?1.12:1.55),height*.68,0,0,Math.PI*2);ctx.fill();
@@ -679,6 +691,7 @@ function drawSsjAura(cx,baseY,color,intensity=.8,phase=tickClock,stage=1,planet=
  }
  ctx.globalAlpha=.58+pulse*.2;ctx.strokeStyle=secondary;ctx.lineWidth=2.2;ctx.shadowBlur=17;
  ctx.beginPath();ctx.ellipse(cx,baseY+7,width*.9,7+pulse*3,0,0,Math.PI*2);ctx.stroke();
+ }
  ctx.restore();
 }
 function drawRemoteTransformSequence(p){
