@@ -1339,6 +1339,27 @@ function drawMonsterCampMarkers(zoneIndex){
   ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle=color;ctx.globalAlpha=.82;ctx.lineWidth=g.rank==='normal'?2:3;ctx.setLineDash(g.rank==='normal'?[8,10]:g.rank==='elite'?[5,7]:[]);
   ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  // Cổng đánh dấu lối vào bãi, đồng bộ với điểm cuối của đường nhánh.
+  const entranceY=y+(world.h*.5>=y?ry*.88:-ry*.88);
+  ctx.save();ctx.translate(x,entranceY);ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.fillStyle='#101923a8';ctx.beginPath();ctx.ellipse(0,5,23,9,0,0,Math.PI*2);ctx.fill();
+  if(g.rank==='normal'){
+   ctx.strokeStyle='#c49a62';ctx.lineWidth=4;
+   ctx.beginPath();ctx.moveTo(-12,5);ctx.lineTo(-12,-15);ctx.moveTo(12,5);ctx.lineTo(12,-15);ctx.stroke();
+   ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-10,-14);ctx.lineTo(9,-10);ctx.lineTo(-10,-3);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#f4d7a0';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-12,5);ctx.lineTo(12,5);ctx.stroke();
+  }else if(g.rank==='elite'){
+   ctx.fillStyle='#8d6428';ctx.fillRect(-10,-15,20,20);
+   ctx.strokeStyle=color;ctx.lineWidth=3;ctx.strokeRect(-10,-15,20,20);
+   ctx.fillStyle='#fff0b0';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(8,-14);ctx.lineTo(0,-6);ctx.lineTo(-8,-14);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#fff0b0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-15,5);ctx.lineTo(15,5);ctx.stroke();
+  }else{
+   ctx.shadowColor=color;ctx.shadowBlur=14;
+   ctx.fillStyle='#672b70';ctx.beginPath();ctx.moveTo(0,-25);ctx.lineTo(12,-8);ctx.lineTo(7,5);ctx.lineTo(-7,5);ctx.lineTo(-12,-8);ctx.closePath();ctx.fill();
+   ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
+   ctx.fillStyle='#ffe7ff';ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(5,-8);ctx.lineTo(0,0);ctx.lineTo(-5,-8);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
   ctx.font='bold 13px system-ui';const width=ctx.measureText(label).width+18;
   const lift=g.rank==='super'?76:g.rank==='elite'?48:20,py=y-ry-lift;
   ctx.fillStyle='#101923df';ctx.fillRect(x-width/2,py-17,width,25);
