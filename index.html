@@ -2084,11 +2084,37 @@ function draw(){
  // Cổng quay lại map trước ở đầu đường và cổng sang map ở cuối đường.
  const gateY=world.h*.49;
  function drawGate(gx,label,open){
-  ctx.save();ctx.translate(gx,gateY);ctx.shadowColor=open?'#75eaff':'#e6b85d';ctx.shadowBlur=open?24:12;
-  ctx.fillStyle='#17283d';ctx.strokeStyle=open?'#8cecff':'#d5ad62';ctx.lineWidth=5;
-  ctx.beginPath();ctx.ellipse(0,0,27,49,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.fillStyle=open?'#55d9ff66':'#c49a4a55';ctx.beginPath();ctx.ellipse(0,0,18,39,0,0,Math.PI*2);ctx.fill();
-  ctx.shadowBlur=0;ctx.fillStyle='#fff0bf';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(label,0,-62);
+  const gateColor=open?'#8cecff':'#d5ad62';
+  ctx.save();ctx.translate(gx,gateY);ctx.lineCap='round';ctx.lineJoin='round';
+  // Bệ đá và vòng sáng trên mặt đường giúp cổng hòa vào địa hình.
+  ctx.fillStyle='#10192388';ctx.beginPath();ctx.ellipse(0,39,48,13,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=zone.accent+'aa';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,35,39,10,0,0,Math.PI*2);ctx.stroke();
+  // Khung cổng hai lớp, màu trạng thái mở/khóa.
+  ctx.shadowColor=open?'#75eaff':'#e6b85d';ctx.shadowBlur=open?26:13;
+  ctx.fillStyle='#17283d';ctx.strokeStyle=gateColor;ctx.lineWidth=6;
+  ctx.beginPath();ctx.ellipse(0,0,29,49,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.shadowBlur=0;ctx.strokeStyle=zone.accent;ctx.globalAlpha=.9;ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.ellipse(0,0,21,41,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+  // Lõi dịch chuyển và các tia năng lượng hướng vào tâm.
+  const core=ctx.createRadialGradient(-5,-9,3,0,0,30);
+  core.addColorStop(0,open?'#e9ffff':'#fff0bf');core.addColorStop(.38,open?'#55d9ffbb':'#c49a4a99');core.addColorStop(1,'#17283d00');
+  ctx.fillStyle=core;ctx.beginPath();ctx.ellipse(0,0,19,38,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=gateColor;ctx.lineWidth=2;
+  for(let k=0;k<4;k++){const y=-25+k*16;ctx.beginPath();ctx.moveTo(-10,y);ctx.lineTo(0,y-5);ctx.lineTo(10,y);ctx.stroke();}
+  // Đỉnh cổng mang phù hiệu của vùng hiện tại.
+  ctx.fillStyle='#17283d';ctx.strokeStyle=gateColor;ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(0,-62);ctx.lineTo(12,-49);ctx.lineTo(0,-36);ctx.lineTo(-12,-49);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=zone.accent;ctx.beginPath();ctx.arc(0,-49,4,0,Math.PI*2);ctx.fill();
+  // Nhãn có nền riêng để dễ đọc trên mọi loại địa hình.
+  ctx.font='bold 12px system-ui';ctx.textAlign='center';const labelW=ctx.measureText(label).width+18;
+  ctx.fillStyle='#101923dd';ctx.fillRect(-labelW/2,-88,labelW,20);
+  ctx.strokeStyle=gateColor;ctx.lineWidth=1.5;ctx.strokeRect(-labelW/2,-88,labelW,20);
+  ctx.fillStyle='#fff0bf';ctx.fillText(label,0,-74);
+  if(!open){
+   ctx.strokeStyle='#f4d58d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,11,Math.PI*.12,Math.PI*.88);ctx.stroke();
+   ctx.fillStyle='#f4d58d';ctx.fillRect(-8,-2,16,13);
+   ctx.fillStyle='#17283d';ctx.beginPath();ctx.arc(0,3,2.5,0,Math.PI*2);ctx.fill();
+  }
   ctx.restore();
  }
  // Cổng được vẽ ở lớp trên cùng để không bị cảnh vật che.
