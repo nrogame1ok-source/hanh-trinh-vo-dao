@@ -1388,7 +1388,7 @@ function applyMonsterNetworkState(payload){
   hero.ki=Math.min(hero.maxKi,hero.ki+appliedDealt*equipmentKiSteal/100);updateHud();
  }
  if(payload.alive===false){
-  if(wasAlive&&String(payload.attackerId||'')===String(cloudUserId||'')){m.alive=false;m.respawn=respawn;if(m.worldBoss)worldBossDefeated=true;defeatMonster(m);}
+  if(wasAlive&&String(payload.attackerId||'')===String(cloudUserId||'')){defeatMonster(m);m.respawn=respawn;if(m.worldBoss)worldBossDefeated=true;}
   else{m.alive=false;m.respawn=respawn;if(m.worldBoss)worldBossDefeated=true;}
  }else if(payload.alive===true){m.alive=true;m.respawn=respawn;if(m.worldBoss)worldBossDefeated=false;}
 }
