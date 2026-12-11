@@ -1978,29 +1978,72 @@ function drawCampTrailNetwork(zoneIndex,sx){
  }
 }
 function drawTerrainDetails(zoneIndex,sx){
- // Họa tiết mặt đất riêng theo vùng; chỉ trang trí, không ảnh hưởng va chạm.
+ // Họa tiết mặt đất có bản sắc riêng cho từng khu vực; chỉ trang trí, không ảnh hưởng va chạm.
  const zone=mapZones[zoneIndex],seed=zoneIndex*137;
  ctx.save();
- for(let i=0;i<58;i++){
+ for(let i=0;i<68;i++){
   const x=sx+65+((i*193+seed*3)%(MAP_WIDTH-130));
   const y=75+((i*271+seed*7)%(world.h-150));
-  const size=7+((i*11+zoneIndex*5)%17);
-  const type=zoneIndex%5;
-  ctx.globalAlpha=.12+((i*7+zoneIndex)%8)*.018;
-  if(type===0){ // đồng cỏ và vùng rừng
-   ctx.strokeStyle=i%2?'#b9d58b':'#263e31';ctx.lineWidth=2;
-   ctx.beginPath();ctx.moveTo(x-size,y+size*.45);ctx.quadraticCurveTo(x-size*.25,y-size,x+size*.15,y);ctx.quadraticCurveTo(x+size*.55,y-size*.8,x+size,y+size*.35);ctx.stroke();
-  }else if(type===1){ // sa mạc, bề mặt cát gợn
-   ctx.strokeStyle=i%2?'#fff0b0':'#9b7044';ctx.lineWidth=2;
-   for(let n=0;n<3;n++){ctx.beginPath();ctx.ellipse(x,y+n*5,size*(1+n*.18),size*.28,0,Math.PI*.08,Math.PI*.92);ctx.stroke();}
-  }else if(type===2){ // vùng đá, vết nứt thiên thạch
-   ctx.strokeStyle=i%2?'#d2c6a4':'#252b31';ctx.lineWidth=2;
-   ctx.beginPath();ctx.moveTo(x-size,y-size*.25);ctx.lineTo(x-size*.2,y+size*.1);ctx.lineTo(x+size*.15,y-size*.35);ctx.moveTo(x-size*.2,y+size*.1);ctx.lineTo(x+size*.45,y+size*.55);ctx.stroke();
-  }else if(type===3){ // vùng năng lượng, tinh thể nhỏ
-   ctx.fillStyle=i%2?'#b5f2e8':'#594c83';ctx.beginPath();ctx.moveTo(x,y-size);ctx.lineTo(x+size*.48,y);ctx.lineTo(x,y+size);ctx.lineTo(x-size*.48,y);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='#d9fff4';ctx.lineWidth=1.5;ctx.stroke();
-  }else{ // vùng băng/đổ nát, mảnh vụn sáng
-   ctx.fillStyle=i%2?'#e3e7df':'#4b5964';ctx.beginPath();ctx.moveTo(x-size,y-size*.2);ctx.lineTo(x+size*.6,y-size*.55);ctx.lineTo(x+size,y+size*.35);ctx.lineTo(x-size*.45,y+size*.5);ctx.closePath();ctx.fill();
+  const size=7+((i*11+zoneIndex*5)%19);
+  const flip=i%2===0;
+  ctx.globalAlpha=.11+((i*7+zoneIndex)%8)*.018;
+  switch(zoneIndex){
+   case 0: case 10: case 11: case 14: { // cỏ mềm, lá và thảm thực vật
+    ctx.strokeStyle=flip?(zoneIndex===14?'#c2e7a4':'#c2dc91'):'#203e32';ctx.lineWidth=zoneIndex===14?2.5:2;
+    ctx.beginPath();ctx.moveTo(x-size,y+size*.45);ctx.quadraticCurveTo(x-size*.2,y-size,x+size*.15,y);ctx.quadraticCurveTo(x+size*.55,y-size*.8,x+size,y+size*.35);ctx.stroke();
+    if(i%3===0){ctx.fillStyle=zone.accent;ctx.beginPath();ctx.arc(x,y-size*.35,2.5,0,Math.PI*2);ctx.fill();}
+    break;
+   }
+   case 1: { // vân cát sa mạc
+    ctx.strokeStyle=flip?'#fff0b0':'#8d6742';ctx.lineWidth=2;
+    for(let n=0;n<3;n++){ctx.beginPath();ctx.ellipse(x,y+n*5,size*(1+n*.18),size*.28,0,Math.PI*.08,Math.PI*.92);ctx.stroke();}
+    break;
+   }
+   case 2: case 4: { // đá vụn và đường vân địa tầng
+    ctx.strokeStyle=flip?'#d7cba9':'#30383b';ctx.lineWidth=zoneIndex===4?3:2;
+    ctx.beginPath();ctx.moveTo(x-size,y-size*.25);ctx.lineTo(x-size*.2,y+size*.1);ctx.lineTo(x+size*.15,y-size*.35);ctx.moveTo(x-size*.2,y+size*.1);ctx.lineTo(x+size*.45,y+size*.55);ctx.stroke();
+    break;
+   }
+   case 3: { // hang động: cụm sỏi và vệt khoáng
+    ctx.fillStyle=flip?'#c18a4b':'#34291f';ctx.beginPath();ctx.ellipse(x,y,size*.8,size*.38,-.3,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#e0b77a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-size*.5,y-size*.35);ctx.lineTo(x+size*.25,y-size*.6);ctx.stroke();
+    break;
+   }
+   case 5: case 12: case 15: { // kim loại, căn cứ và thành phố đổ nát
+    ctx.strokeStyle=zoneIndex===12?'#c5a6e6':zoneIndex===5?'#d39a7e':'#c5c9c7';ctx.lineWidth=2;
+    ctx.strokeRect(x-size*.7,y-size*.45,size*1.4,size*.9);
+    ctx.beginPath();ctx.moveTo(x-size*.45,y);ctx.lineTo(x+size*.45,y);ctx.moveTo(x,y-size*.3);ctx.lineTo(x,y+size*.3);ctx.stroke();
+    break;
+   }
+   case 6: case 7: case 18: case 19: { // dấu năng lượng, phù văn và bụi sao
+    ctx.strokeStyle=zone.accent;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x,y-size);ctx.lineTo(x+size*.55,y);ctx.lineTo(x,y+size);ctx.lineTo(x-size*.55,y);ctx.closePath();ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,size*.3,0,Math.PI*2);ctx.stroke();
+    if(i%4===0){ctx.fillStyle=zone.accent;ctx.beginPath();ctx.arc(x+size,y-size,2.5,0,Math.PI*2);ctx.fill();}
+    break;
+   }
+   case 8: case 17: { // vạch cát và hoa văn sàn đấu
+    ctx.strokeStyle=flip?'#f2dfad':'#66543a';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x-size,y);ctx.lineTo(x-size*.45,y-size*.25);ctx.lineTo(x+size*.15,y-size*.25);ctx.lineTo(x+size,y);ctx.stroke();
+    if(i%3===0){ctx.beginPath();ctx.arc(x,y,size*.7,Math.PI*.08,Math.PI*.92);ctx.stroke();}
+    break;
+   }
+   case 9: { // dấu chân và vết bánh xe doanh trại
+    ctx.fillStyle=flip?'#c2b9a5':'#343b40';
+    ctx.beginPath();ctx.ellipse(x-size*.3,y,size*.22,size*.42,-.25,0,Math.PI*2);ctx.ellipse(x+size*.35,y+size*.18,size*.2,size*.36,.25,0,Math.PI*2);ctx.fill();
+    break;
+   }
+   case 13: { // bề mặt hành tinh lạnh, tinh thể băng
+    ctx.strokeStyle=flip?'#eff4ff':'#9a83b5';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x-size,y+size*.5);ctx.lineTo(x-size*.25,y-size*.65);ctx.lineTo(x+size*.2,y+size*.05);ctx.lineTo(x+size,y-size*.55);ctx.stroke();
+    break;
+   }
+   case 16: { // vân sinh học của đảo Xé
+    ctx.strokeStyle=flip?'#d6e58a':'#435735';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.ellipse(x,y,size*.48,size,Math.sin(i)*.35,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,y-size*.65);ctx.lineTo(x+size*.2,y);ctx.lineTo(x-size*.12,y+size*.65);ctx.stroke();
+    break;
+   }
   }
  }
  ctx.globalAlpha=1;ctx.restore();
