@@ -1384,6 +1384,25 @@ function drawMonsterCampMarkers(zoneIndex){
    ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
    ctx.fillStyle='#ffe7ff';ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(5,-8);ctx.lineTo(0,0);ctx.lineTo(-5,-8);ctx.closePath();ctx.fill();
   }
+  // Biển hiệu riêng đặt cạnh cổng để nhận biết cấp bãi ngay từ lối vào.
+  const entranceName=g.rank==='super'?'SIÊU QUÁI':g.rank==='elite'?'TINH ANH':'QUÁI THƯỜNG';
+  const boardColor=g.rank==='super'?'#ff79d2':g.rank==='elite'?'#ffd16a':'#c7b18a';
+  ctx.save();ctx.lineCap='round';
+  ctx.fillStyle='#101923aa';ctx.beginPath();ctx.ellipse(59,8,39,6,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#493a2b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(27,-6);ctx.lineTo(27,17);ctx.stroke();
+  ctx.fillStyle=g.rank==='super'?'#392344':g.rank==='elite'?'#49351c':'#493b2c';
+  ctx.fillRect(25,-31,76,25);ctx.strokeStyle=boardColor;ctx.lineWidth=2;ctx.strokeRect(25,-31,76,25);
+  ctx.fillStyle=boardColor;
+  if(g.rank==='normal'){
+   ctx.beginPath();ctx.arc(36,-19,5,0,Math.PI*2);ctx.fill();
+  }else if(g.rank==='elite'){
+   ctx.beginPath();ctx.moveTo(36,-26);ctx.lineTo(42,-19);ctx.lineTo(36,-12);ctx.lineTo(30,-19);ctx.closePath();ctx.fill();
+  }else{
+   ctx.beginPath();ctx.moveTo(36,-28);ctx.lineTo(42,-20);ctx.lineTo(39,-12);ctx.lineTo(33,-12);ctx.lineTo(30,-20);ctx.closePath();ctx.fill();
+  }
+  ctx.font='bold 9px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillStyle='#fff4df';ctx.fillText(entranceName,46,-18);
+  ctx.restore();
   ctx.restore();
   ctx.font='bold 13px system-ui';const width=ctx.measureText(label).width+18;
   const lift=g.rank==='super'?76:g.rank==='elite'?48:20,py=y-ry-lift;
