@@ -225,6 +225,9 @@ for(let z=0;z<mapZones.length;z++)for(let k=0;k<obstacleLayout.length;k++){
 function collidesWithMapObstacle(x,y){
  return mapObstacles.some(o=>o.map===activeMap&&Math.hypot(x-o.x,y-o.y)<o.r+player.r-5);
 }
+function collidesWithDiscipleObstacle(x,y,radius=14){
+ return mapObstacles.some(o=>o.map===activeMap&&Math.hypot(x-o.x,y-o.y)<o.r+radius+5);
+}
 function drawMapObstacles(zoneIndex){
  for(const o of mapObstacles){if(o.map!==zoneIndex)continue;
   ctx.save();ctx.fillStyle='#10182055';ctx.beginPath();ctx.ellipse(o.x+5,o.y+o.r*.45,o.r*1.25,o.r*.55,.12,0,Math.PI*2);ctx.fill();
@@ -1477,7 +1480,7 @@ function update(dt){
    let goalX=anchorX,goalY=anchorY;
    if(target){goalX=target.x-(target.x>=disciple.x?36:-36);goalY=target.y+12;}
    const discipleDir=getDisciplePathDirection(disciple,goalX,goalY,dt,discipleNav);const len=Math.hypot(discipleDir.x,discipleDir.y);
-   if(len>0){const step=Math.min(125*dt,Math.hypot(discipleDir.dx,discipleDir.dy));disciple.x+=discipleDir.x*step;disciple.y+=discipleDir.y*step;}
+   if(len>0){const step=Math.min(125*dt,Math.hypot(discipleDir.dx,discipleDir.dy)),nx=disciple.x+discipleDir.x*step,ny=disciple.y+discipleDir.y*step;if(!collidesWithDiscipleObstacle(nx,disciple.y))disciple.x=nx;if(!collidesWithDiscipleObstacle(disciple.x,ny))disciple.y=ny;}
    if(target&&distance(disciple,target)<52){
     discipleAttackClock-=dt;
     if(discipleAttackClock<=0){
@@ -1515,7 +1518,7 @@ function update(dt){
    let goalX=anchorX,goalY=anchorY;
    if(target){goalX=target.x-(target.x>=discipleSupport.x?36:-36);goalY=target.y+12;}
    const supportDir=getDisciplePathDirection(discipleSupport,goalX,goalY,dt,supportDiscipleNav);const len=Math.hypot(supportDir.x,supportDir.y);
-   if(len>0){const step=Math.min(118*dt,Math.hypot(supportDir.dx,supportDir.dy));discipleSupport.x+=supportDir.x*step;discipleSupport.y+=supportDir.y*step;}
+   if(len>0){const step=Math.min(118*dt,Math.hypot(supportDir.dx,supportDir.dy)),nx=discipleSupport.x+supportDir.x*step,ny=discipleSupport.y+supportDir.y*step;if(!collidesWithDiscipleObstacle(nx,discipleSupport.y))discipleSupport.x=nx;if(!collidesWithDiscipleObstacle(discipleSupport.x,ny))discipleSupport.y=ny;}
    if(target&&distance(discipleSupport,target)<52){
     supportAttackClock-=dt;
     if(supportAttackClock<=0){
