@@ -444,11 +444,13 @@ function acceptWorldPlayer(p){
 }
 async function startWorldRealtime(){
  if(!cloudReady||!cloudUserId||!window.nroSupabase)return;
+ const initGeneration=cloudInitGeneration;
  const room=worldRoomName();if(worldChannel&&worldChannelKey===room)return;
  if(worldStarting)return;
  worldStarting=true;
  const old=worldChannel;worldChannel=null;worldJoined=false;worldChannelKey=room;
  if(old){try{await old.unsubscribe();}catch(e){}}
+ if(initGeneration!==cloudInitGeneration)return;
  if(!cloudReady||!cloudUserId||room!==worldRoomName()){worldStarting=false;worldRetryAt=Date.now();return;}
  try{
   const channel=window.nroSupabase.channel(room,{config:{presence:{key:cloudUserId},broadcast:{self:false}}});
@@ -478,6 +480,7 @@ async function startWorldRealtime(){
 }
 async function startWorldPresence(){
  if(!cloudReady||!cloudUserId||!window.nroSupabase)return;
+ const initGeneration=cloudInitGeneration;
  const room=worldPresenceRoomName();
  if(worldPresenceChannel&&worldPresenceChannelKey===room)return;
  if(worldPresenceStarting)return;
@@ -485,6 +488,7 @@ async function startWorldPresence(){
  const old=worldPresenceChannel;
  worldPresenceChannel=null;worldPresenceJoined=false;worldPresenceChannelKey=room;remotePlayers.clear();
  if(old){try{await old.unsubscribe();}catch(e){}}
+ if(initGeneration!==cloudInitGeneration)return;
  if(!cloudReady||!cloudUserId||room!==worldPresenceRoomName()){worldPresenceStarting=false;worldPresenceRetryAt=Date.now();return;}
  try{
   const channel=window.nroSupabase.channel(room,{config:{presence:{key:String(cloudUserId)},broadcast:{self:false}}});
