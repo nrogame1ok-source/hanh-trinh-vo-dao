@@ -1217,7 +1217,10 @@ function getAutoFarmDirection(target,preferredRange,dt){
  }
  while(autoFarmNav.index<autoFarmNav.path.length&&distance(player,autoFarmNav.path[autoFarmNav.index])<24)autoFarmNav.index++;
  if(autoFarmNav.index<autoFarmNav.path.length){const point=autoFarmNav.path[autoFarmNav.index],px=point.x-player.x,py=point.y-player.y,len=Math.hypot(px,py)||1;return {x:px/len,y:py/len};}
- return {x:dx/dist,y:dy/dist};
+ // Không lao thẳng vào mục tiêu khi A* không tìm được đường: tránh kẹt hoặc ép xuyên vật cản.
+ // Thử lập lại đường ngắn sau một nhịp; trong lúc chờ giữ nhân vật đứng an toàn.
+ autoFarmNav.replan=Math.min(autoFarmNav.replan,.25);
+ return {x:0,y:0};
 }
 const monsters=[];
 const damageTexts=[];
