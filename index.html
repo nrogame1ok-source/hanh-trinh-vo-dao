@@ -217,7 +217,7 @@ const trees=[];
 for(let z=0;z<mapZones.length;z++){const base=z*MAP_WIDTH;for(let k=0;k<34;k++){const side=k%2===0?0:1,xx=base+100+((k*173+z*97)%(MAP_WIDTH-200)),yy=side===0?100+((k*53+z*19)%300):world.h-100-((k*61+z*23)%300);trees.push({x:xx,y:yy,r:18+((k*7+z*3)%16)});}}
  // Vật cản cố định tạo lối đi uốn quanh; chừa thông thoáng trục cổng và bãi quái giữa map.
 const mapObstacles=[];
-const obstacleLayout=[[390,270],[900,390],[1450,260],[2020,380],[560,1580],[1120,1460],[1650,1620],[2180,1510]];
+const obstacleLayout=[[390,270],[900,390],[1450,260],[1660,380],[560,1180],[1120,1060],[1450,1220],[1680,1130]];
 for(let z=0;z<mapZones.length;z++)for(let k=0;k<obstacleLayout.length;k++){
  const [ox,oy]=obstacleLayout[k],r=27+((z*7+k*11)%17);
  mapObstacles.push({map:z,x:z*MAP_WIDTH+mapLocalX(ox),y:mapLocalY(oy+((z*31+k*17)%65)-32),r,kind:(z+k)%4});
