@@ -1685,7 +1685,7 @@ function updateEffectPanel(){const panel=document.getElementById('effectPanel'),
 function updateHud(){
  hpFill.style.width=(hero.hp/hero.maxHp*100)+'%';kiFill.style.width=(hero.ki/hero.maxKi*100)+'%';expFill.style.width=((hero.sm||0)%100)+'%';
  hpText.textContent=Math.ceil(hero.hp)+'/'+hero.maxHp;kiText.textContent=Math.floor(hero.ki)+'/'+hero.maxKi;expText.textContent=Math.floor(hero.sm||0);levelText.textContent='SM '+Math.floor(hero.sm||0);
- if(mainChapter>20){questTitle.textContent='Hoàn thành 10 chương chính tuyến';questProgress.textContent='Con đường chiến binh đã mở ra!';return;}
+ if(mainChapter>mainMissions.length){questTitle.textContent='Hoàn thành 10 chương chính tuyến';questProgress.textContent='Con đường chiến binh đã mở ra!';return;}
  const m=mainMissions[mainChapter-1];questTitle.textContent='Chương '+m.chapter+': '+m.title;
  if(missionState===0)questProgress.textContent='Đến gặp '+(m.npc==='master'?'Sư phụ':'Bò Mộng')+' để nhận nhiệm vụ';
  else if(missionState===1)questProgress.textContent=m.brief+' ('+Math.min(missionProgress,m.need)+'/'+m.need+')';
@@ -1697,7 +1697,7 @@ function showDialog(title,message,action){dialogTitle.textContent=title;dialogTe
 function closeDialog(){dialogBox.hidden=true;if(dialogAction){const fn=dialogAction;dialogAction=null;fn()}}
 dialogNext.addEventListener('click',closeDialog);
 function interactMission(npc){
- if(mainChapter>20){showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Con đã hoàn thành 20 chương chính tuyến. Hãy tiếp tục rèn luyện sức mạnh!',null);return;}
+ if(mainChapter>mainMissions.length){showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Con đã hoàn thành 10 chương chính tuyến. Hãy tiếp tục rèn luyện sức mạnh!',null);return;}
  const m=mainMissions[mainChapter-1];
  if(m.npc!==npc){const correctName=m.npc==='master'?'Sư phụ':'Bò Mộng';const correctMap=mapZones[m.map]?.name||'khu vực nhiệm vụ';showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Nhiệm vụ chương '+m.chapter+' hiện do '+correctName+' hướng dẫn tại '+correctMap+'. Hãy mở Bản đồ hoặc bật tự tìm đường để đến đúng nơi nhé!',null);return;}
  if(missionState===0)showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Nhiệm vụ '+m.chapter+': '+m.title+'. '+m.brief,()=>{missionState=1;missionProgress=0;updateHud();saveGame();});
