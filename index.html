@@ -1302,6 +1302,14 @@ const chapterOneSteps=[
 ];
 function getQuestItemCount(id){return inventory.reduce((n,item)=>n+(item&&item.id===id?(Number(item.count)||1):0),0);}
 const dragonBallItemIds=Array.from({length:7},(_,i)=>'dragon_ball_'+(i+1));
+function addStackableQuestItem(item){
+ if(item&&dragonBallItemIds.includes(item.id)){
+  const existing=inventory.find(entry=>entry&&entry.id===item.id);
+  if(existing){existing.count=Math.max(1,Number(existing.count)||1)+Math.max(1,Number(item.count)||1);return existing;}
+  item.count=Math.max(1,Number(item.count)||1);
+ }
+ inventory.push(item);return item;
+}
 function makeQuestItem(id){
  const defs={
   senzu_bean:{name:'Đậu thần',icon:'🫘',kind:'consumable',description:'Vật phẩm tiêu hao: hồi đầy 100% HP và KI. Có thể dùng để hồi sinh khi gục ngã sau khi xác nhận.'},
@@ -1319,7 +1327,7 @@ function makeQuestItem(id){
 }
 function dropQuestItem(id,x,y){
  const item=makeQuestItem(id);if(!item)return false;
- if((id==='senzu_bean'||dragonBallItemIds.includes(id))&&(getQuestItemCount(id)>0||groundLoot.some(drop=>drop.item?.id===id)))return false;
+ if(id==='senzu_bean'&&(getQuestItemCount(id)>0||groundLoot.some(drop=>drop.item?.id===id)))return false;
  groundLoot.push({kind:'item',item,x,y,vy:0,life:id==='senzu_bean'?3600:60});
  return true;
 }
@@ -1918,7 +1926,7 @@ function update(dt){
   if(mainChapter===1&&missionStage===0&&missionState===1)updateChapterOneProgress();
   renderInventory();updateHud();saveGame();
  }
- for(let i=groundLoot.length-1;i>=0;i--){const drop=groundLoot[i];drop.life-=dt;if(drop.kind!=='item'){drop.vy=(drop.vy||0)+90*dt;drop.y+=drop.vy*dt;}if(drop.life<=0){groundLoot.splice(i,1);continue;}if(Math.floor(drop.x/MAP_WIDTH)!==activeMap||Math.hypot(player.x-drop.x,player.y-drop.y)>46)continue;if(drop.kind==='gear'){if(autoFarm&&autoSettings.sell&&!drop.item.locked&&(drop.item.stars||0)<=autoSettings.starLimit&&(!autoSettings.keepRare||drop.item.rarity==='Thường')){const price=getSellPrice(drop.item);hero.coins+=price;status.textContent='💰 AUTO bán '+drop.item.name+' · +'+price+' vàng';}else if(inventory.length<100){inventory.push(drop.item);status.textContent='🎒 Đã nhặt '+drop.item.name+'!';}else{status.textContent='Túi đồ đầy! Không thể nhặt '+drop.item.name;continue;}}else if(drop.kind==='spl'){if(splInventory.length>=100){status.textContent='Túi SPL đầy!';continue;}addSplToInventory(drop.item);status.textContent='💎 Đã nhặt '+splText(drop.item)+'!';}else{if(inventory.length>=100){status.textContent='Túi đồ đầy! Không thể nhặt '+drop.item.name;continue;}inventory.push(drop.item);status.textContent='🎒 Đã nhặt '+drop.item.name+'!';if(mainChapter===1)updateChapterOneProgress();}groundLoot.splice(i,1);renderInventory();updateHud();saveGame();}
+ for(let i=groundLoot.length-1;i>=0;i--){const drop=groundLoot[i];drop.life-=dt;if(drop.kind!=='item'){drop.vy=(drop.vy||0)+90*dt;drop.y+=drop.vy*dt;}if(drop.life<=0){groundLoot.splice(i,1);continue;}if(Math.floor(drop.x/MAP_WIDTH)!==activeMap||Math.hypot(player.x-drop.x,player.y-drop.y)>46)continue;if(drop.kind==='gear'){if(autoFarm&&autoSettings.sell&&!drop.item.locked&&(drop.item.stars||0)<=autoSettings.starLimit&&(!autoSettings.keepRare||drop.item.rarity==='Thường')){const price=getSellPrice(drop.item);hero.coins+=price;status.textContent='💰 AUTO bán '+drop.item.name+' · +'+price+' vàng';}else if(inventory.length<100){inventory.push(drop.item);status.textContent='🎒 Đã nhặt '+drop.item.name+'!';}else{status.textContent='Túi đồ đầy! Không thể nhặt '+drop.item.name;continue;}}else if(drop.kind==='spl'){if(splInventory.length>=100){status.textContent='Túi SPL đầy!';continue;}addSplToInventory(drop.item);status.textContent='💎 Đã nhặt '+splText(drop.item)+'!';}else{const stackable=dragonBallItemIds.includes(drop.item?.id),existingStack=stackable&&inventory.some(entry=>entry&&entry.id===drop.item.id);if(inventory.length>=100&&!existingStack){status.textContent='Túi đồ đầy! Không thể nhặt '+drop.item.name;continue;}addStackableQuestItem(drop.item);const amount=getQuestItemCount(drop.item.id);status.textContent='🎒 Đã nhặt '+drop.item.name+(stackable?' · Trong túi: x'+amount:'')+'!';if(mainChapter===1)updateChapterOneProgress();}groundLoot.splice(i,1);renderInventory();updateHud();saveGame();}
 
  updateWorldRealtime(dt);
  if(fusionAnimTime>0)fusionAnimTime=Math.max(0,fusionAnimTime-dt);
