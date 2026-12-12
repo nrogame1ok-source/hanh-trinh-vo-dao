@@ -1234,10 +1234,10 @@ function giveLoot(m){
     const starCount=rollDropSplCount();
     const item=rollGearQuality({...pool[Math.floor(Math.random()*pool.length)],stars:starCount,spl:[]});
     if(autoFarm&&autoSettings.sell&&!item.locked&&starCount<=autoSettings.starLimit&&(!autoSettings.keepRare||item.rarity==='Thường')){const sellPrice=getSellPrice(item);hero.coins+=sellPrice;rewards.push('💰 AUTO bán '+item.name+' · '+starCount+' sao: +'+sellPrice+' vàng');}
-    else{groundLoot.push({kind:'gear',item,x:m.x+((Math.random()-.5)*34),y:m.y+18,vy:0,life:180});const randomText=gearRandomStatText(item);rewards.push('✨ '+item.name+' rơi xuống đất · Đến gần để nhặt'+(randomText?' · '+randomText:''));}
+    else{groundLoot.push({kind:'gear',item,x:m.x+((Math.random()-.5)*34),y:m.y+18,vy:0,life:60});const randomText=gearRandomStatText(item);rewards.push('✨ '+item.name+' rơi xuống đất · Đến gần để nhặt'+(randomText?' · '+randomText:''));}
    }
   }
-  if((m.isSuper&&Math.random()<.001)||(m.isElite&&Math.random()<.003)){const gem=createSpl();groundLoot.push({kind:'spl',item:gem,x:m.x+((Math.random()-.5)*42),y:m.y+24,vy:0,life:180});rewards.push('💎 '+splText(gem)+' rơi xuống đất · Đến gần để nhặt');}
+  if((m.isSuper&&Math.random()<.001)||(m.isElite&&Math.random()<.003)){const gem=createSpl();groundLoot.push({kind:'spl',item:gem,x:m.x+((Math.random()-.5)*42),y:m.y+24,vy:0,life:60});rewards.push('💎 '+splText(gem)+' rơi xuống đất · Đến gần để nhặt');}
   return rewards;
 }
 
