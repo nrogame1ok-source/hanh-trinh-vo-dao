@@ -1324,7 +1324,7 @@ function interactChapterOne(){
  }else if(missionState===1){
   showDialog('Ông Gohan','Con chưa hoàn thành nhiệm vụ đâu. '+chapterOneHudText(),null);
  }else{
-  showDialog('Ông Gohan','Làm tốt lắm! Con đã hoàn thành: '+step.title+'. Ông giao con thử thách tiếp theo nhé.',()=>{
+  showDialog('Ông Gohan','Làm tốt lắm! Con đã hoàn thành: '+step.title+'. Phần thưởng: +'+step.reward+' Sức mạnh (SM), +'+step.reward+' Tiềm năng (TN), +'+step.reward+' vàng. Ông giao con thử thách tiếp theo nhé.',()=>{
    hero.coins+=step.reward;gainExp(step.reward);
    if(missionStage<chapterOneSteps.length-1){missionStage++;missionState=0;missionProgress=0;}
    else{mainChapter=2;missionStage=0;missionState=0;missionProgress=0;positionMissionNpcs();status.textContent='Hoàn thành Chương 1! Chương 2 đã mở.';}
@@ -1733,7 +1733,7 @@ function interactMission(npc){
  if(m.npc!==npc){const correctName=m.npc==='master'?'Sư phụ':'Bò Mộng';const correctMap=mapZones[m.map]?.name||'khu vực nhiệm vụ';showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Nhiệm vụ chương '+m.chapter+' hiện do '+correctName+' hướng dẫn tại '+correctMap+'. Hãy mở Bản đồ hoặc bật tự tìm đường để đến đúng nơi nhé!',null);return;}
  if(missionState===0)showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Nhiệm vụ '+m.chapter+': '+m.title+'. '+m.brief,()=>{missionState=1;missionProgress=0;updateHud();saveGame();});
  else if(missionState===1)showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Con hãy hoàn thành nhiệm vụ trước đã nhé. '+m.brief,null);
- else showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Làm tốt lắm! Con nhận được '+m.reward+' SM và '+(m.reward/2|0)+' vàng.',()=>{hero.coins+=m.reward/2|0;gainExp(m.reward);mainChapter++;missionState=0;missionProgress=0;positionMissionNpcs();updateHud();saveGame();});
+ else showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Làm tốt lắm! Con nhận được +'+m.reward+' Sức mạnh (SM), +'+m.reward+' Tiềm năng (TN) và +'+(m.reward/2|0)+' vàng.',()=>{hero.coins+=m.reward/2|0;gainExp(m.reward);mainChapter++;missionState=0;missionProgress=0;positionMissionNpcs();updateHud();saveGame();});
 }
 function talkToElder(){interactMission('master')}
 function talkToScout(){interactMission('bo')}
