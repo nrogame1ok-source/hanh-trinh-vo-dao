@@ -1242,24 +1242,94 @@ function giveLoot(m){
   return rewards;
 }
 
-const elder={x:320,y:world.h/2-125,name:'Sư phụ'};
+const elder={x:320,y:world.h/2-125,name:'Ông Gohan'};
 const scout={x:480,y:world.h/2-70,name:'Bò Mộng'};
 const shopkeeper={x:620,y:world.h/2-65,name:'Chú tiệm tạp hóa'};
 let dialogAction=null,attackFlash=0,enemyHitAt=0;
-let mainChapter=1,missionState=0,missionProgress=0;
+let mainChapter=1,missionState=0,missionProgress=0,missionStage=0,playerDead=false;
 const mainMissions=[
- {chapter:1,map:1,title:'Bảy viên ngọc rồng và đại vương Pilaf',npc:'master',types:['wolf','sand','bandit'],need:6,brief:'Bắt đầu hành trình cùng Bulma: lần theo dấu Dragon Ball, bảo vệ người dân khỏi đám tay sai Pilaf và ngăn chúng chiếm đoạt ngọc rồng.',reward:180},
- {chapter:2,map:3,title:'Âm mưu của quân đoàn Red Ribbon',npc:'bo',types:['scorpion','golem','dragon','boss'],need:6,brief:'Điều tra căn cứ Red Ribbon, phá các chốt canh và đánh bại lực lượng chỉ huy đang truy tìm Dragon Ball.',reward:320},
- {chapter:3,map:5,title:'Đại hội võ thuật và Đại ma vương Piccolo',npc:'master',types:['tournament','ghost','serpent','dark','phoenix'],need:6,brief:'Tôi luyện võ nghệ để bước vào đại hội, rồi đối mặt thế lực của Đại ma vương Piccolo đang gieo rắc hỗn loạn.',reward:520},
- {chapter:4,map:7,title:'Cuộc xâm lăng của người Saiyan',npc:'bo',types:['boss','dragon','dark'],need:4,brief:'Một mối đe dọa ngoài vũ trụ kéo đến Trái Đất. Bảo vệ đồng đội, chống lại quân xâm lăng và chuẩn bị cho trận chiến sống còn.',reward:850},
- {chapter:5,map:9,title:'Namek – Cuộc đua tìm ngọc rồng',npc:'master',types:['namek_warrior','dodoria','zarbon'],need:6,brief:'Đến Namek trước quân Frieza, bảo vệ dân làng và ngăn Dodoria cùng Zarbon cướp những viên ngọc rồng cuối cùng.',reward:1250},
- {chapter:6,map:11,title:'Đội đặc nhiệm Ginyu và Frieza',npc:'bo',types:['ginyu_soldier','ginyu','frieza_guard','frieza'],need:7,brief:'Đột nhập căn cứ, phá đội hình đặc nhiệm Ginyu và chặn Frieza trước khi hắn đạt được điều ước bất tử.',reward:1900},
- {chapter:7,map:13,title:'Android – Mối nguy từ tương lai',npc:'master',types:['android19','android20','android17','android18'],need:5,brief:'Theo dấu lời cảnh báo từ tương lai, tìm hiểu nguồn gốc các Android và ngăn chúng tàn phá thành phố.',reward:2600},
- {chapter:8,map:15,title:'Cell – Sinh vật hoàn hảo',npc:'bo',types:['cell_jr','cell','perfect_cell'],need:7,brief:'Truy tìm các kén sinh học, ngăn Cell hấp thụ sức mạnh và bảo vệ mọi người trước khi hắn hoàn thiện hình thái.',reward:3600},
- {chapter:9,map:17,title:'Babidi và sự thức tỉnh của Ma Bư',npc:'master',types:['babidi','dabura','majin_buu'],need:5,brief:'Xâm nhập căn cứ Babidi, phá nghi thức hắc ám và ngăn Ma Bư thức tỉnh hoàn toàn.',reward:4800},
+ {chapter:1,map:0,title:'Hành trình cùng Ông Gohan',npc:'master',types:[],need:1,brief:'Hoàn thành chuỗi nhiệm vụ đầu tiên do Ông Gohan giao phó.',reward:0},
+ {chapter:2,map:4,title:'Âm mưu của quân đoàn Red Ribbon',npc:'bo',types:['scorpion','golem','dragon','boss'],need:6,brief:'Điều tra căn cứ Red Ribbon, phá các chốt canh và đánh bại lực lượng chỉ huy đang truy tìm Dragon Ball.',reward:320},
+ {chapter:3,map:6,title:'Đại hội võ thuật và Đại ma vương Piccolo',npc:'master',types:['tournament','ghost','serpent','dark','phoenix'],need:6,brief:'Tôi luyện võ nghệ để bước vào đại hội, rồi đối mặt thế lực của Đại ma vương Piccolo đang gieo rắc hỗn loạn.',reward:520},
+ {chapter:4,map:8,title:'Cuộc xâm lăng của người Saiyan',npc:'bo',types:['boss','dragon','dark'],need:4,brief:'Một mối đe dọa ngoài vũ trụ kéo đến Trái Đất. Bảo vệ đồng đội, chống lại quân xâm lăng và chuẩn bị cho trận chiến sống còn.',reward:850},
+ {chapter:5,map:10,title:'Namek – Cuộc đua tìm ngọc rồng',npc:'master',types:['namek_warrior','dodoria','zarbon'],need:6,brief:'Đến Namek trước quân Frieza, bảo vệ dân làng và ngăn Dodoria cùng Zarbon cướp những viên ngọc rồng cuối cùng.',reward:1250},
+ {chapter:6,map:12,title:'Đội đặc nhiệm Ginyu và Frieza',npc:'bo',types:['ginyu_soldier','ginyu','frieza_guard','frieza'],need:7,brief:'Đột nhập căn cứ, phá đội hình đặc nhiệm Ginyu và chặn Frieza trước khi hắn đạt được điều ước bất tử.',reward:1900},
+ {chapter:7,map:14,title:'Android – Mối nguy từ tương lai',npc:'master',types:['android19','android20','android17','android18'],need:5,brief:'Theo dấu lời cảnh báo từ tương lai, tìm hiểu nguồn gốc các Android và ngăn chúng tàn phá thành phố.',reward:2600},
+ {chapter:8,map:16,title:'Cell – Sinh vật hoàn hảo',npc:'bo',types:['cell_jr','cell','perfect_cell'],need:7,brief:'Truy tìm các kén sinh học, ngăn Cell hấp thụ sức mạnh và bảo vệ mọi người trước khi hắn hoàn thiện hình thái.',reward:3600},
+ {chapter:9,map:18,title:'Babidi và sự thức tỉnh của Ma Bư',npc:'master',types:['babidi','dabura','majin_buu'],need:5,brief:'Xâm nhập căn cứ Babidi, phá nghi thức hắc ám và ngăn Ma Bư thức tỉnh hoàn toàn.',reward:4800},
  {chapter:10,map:19,title:'Trận chiến cuối cùng – Bảo vệ Trái Đất',npc:'bo',types:['majin_buu','kid_buu'],need:4,brief:'Tập hợp sức mạnh của đồng đội, đối đầu Ma Bư và chấm dứt hiểm họa đang đe dọa toàn vũ trụ.',reward:6500}
 ];
-function positionMissionNpcs(){const mission=mainMissions[Math.min(mainMissions.length-1,Math.max(0,mainChapter-1))];const start=(mission?mission.map:0)*MAP_WIDTH;elder.x=start+340;scout.x=start+560;elder.y=world.h/2-165;scout.y=world.h/2-95;}
+const chapterOneSteps=[
+ {title:'Thu thập đậu thần',brief:'Ông Gohan nhờ con tìm một hạt đậu thần quý hiếm ở khu vực Làng Kakarot.',kind:'item',item:'senzu_bean',need:1,reward:60},
+ {title:'Luyện tập với mộc nhân',brief:'Ông Gohan muốn con rèn căn bản. Hãy đánh bại 10 Mộc nhân (cột rơm).',types:['wolf'],need:10,reward:80},
+ {title:'Săn khủng long con và nhặt đùi gà',brief:'Đánh bại ít nhất 10 Khủng long con và thu thập đủ 10 chiếc đùi gà chúng đánh rơi.',types:['baby_dino'],need:10,item:'dino_drumstick',itemNeed:10,reward:120},
+ {title:'Đánh bại khủng long mẹ',brief:'Khu vực hoang dã có khủng long mẹ rất hung dữ. Hãy đánh bại 10 con.',types:['dino_mother'],need:10,reward:160},
+ {title:'Săn khủng long bay con',brief:'Đánh bại 20 Khủng long bay con đang chiếm giữ bầu trời.',types:['flying_dino_baby'],need:20,reward:200},
+ {title:'Khủng long bay mẹ – Ngọc Rồng 7 Sao',brief:'Săn Khủng long bay mẹ cho đến khi thu được Ngọc Rồng 7 Sao. Tỉ lệ rơi khoảng 1/10, tối đa 10 lần hạ.',types:['flying_dino_mother'],need:10,item:'dragon_ball_7',itemNeed:1,reward:300}
+];
+function getQuestItemCount(id){return inventory.reduce((n,item)=>n+(item&&item.id===id?(Number(item.count)||1):0),0);}
+function makeQuestItem(id){
+ const defs={
+  senzu_bean:{name:'Đậu thần',icon:'🫘',kind:'consumable',description:'Vật phẩm tiêu hao: hồi đầy 100% HP và KI. Có thể dùng để hồi sinh khi gục ngã sau khi xác nhận.'},
+  dino_drumstick:{name:'Đùi gà khủng long',icon:'🍗',kind:'quest',description:'Vật phẩm nhiệm vụ của Ông Gohan.'},
+  dragon_ball_1:{name:'Ngọc Rồng 1 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenron.'},
+  dragon_ball_2:{name:'Ngọc Rồng 2 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenron.'},
+  dragon_ball_3:{name:'Ngọc Rồng 3 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenron.'},
+  dragon_ball_4:{name:'Ngọc Rồng 4 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenron.'},
+  dragon_ball_5:{name:'Ngọc Rồng 5 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenron.'},
+  dragon_ball_6:{name:'Ngọc Rồng 6 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenron.'},
+  dragon_ball_7:{name:'Ngọc Rồng 7 Sao',icon:'🔮',kind:'quest',description:'Viên Ngọc Rồng 7 Sao rơi ra từ Khủng long bay mẹ. Cần đủ bảy viên để gọi Shenron.'}
+ };
+ const d=defs[id];if(!d)return null;
+ return {id,name:d.name,icon:d.icon,kind:d.kind,description:d.description,slot:'quest',rarity:d.kind==='consumable'?'Hiếm':'Nhiệm vụ',quality:'Nhiệm vụ',damage:0,hp:0,ki:0,armor:0,flatArmor:0,stars:0,spl:[],locked:true};
+}
+function dropQuestItem(id,x,y){
+ const item=makeQuestItem(id);if(!item)return false;
+ if((id==='senzu_bean'||id==='dragon_ball_7')&&(getQuestItemCount(id)>0||groundLoot.some(drop=>drop.item?.id===id)))return false;
+ groundLoot.push({kind:'item',item,x,y,vy:0,life:id==='senzu_bean'?3600:60});
+ return true;
+}
+function getUnlockedMapCount(){return mainChapter===1?4:Math.min(mapZones.length,5+(mainChapter-2)*2);}
+function updateChapterOneProgress(){
+ const step=chapterOneSteps[missionStage];if(!step||missionState!==1)return;
+ if(missionStage===0){if(getQuestItemCount('senzu_bean')>0){missionProgress=1;missionState=2;}return;}
+ if(missionStage===2){if(missionProgress>=step.need&&getQuestItemCount(step.item)>=step.itemNeed)missionState=2;return;}
+ if(missionStage===5){if(getQuestItemCount('dragon_ball_7')>0)missionState=2;return;}
+ if(missionProgress>=step.need)missionState=2;
+}
+function chapterOneHudText(){
+ const step=chapterOneSteps[missionStage];if(!step)return 'Đã hoàn thành chương đầu tiên.';
+ if(missionState===0)return 'Đến gặp Ông Gohan để nhận: '+step.title;
+ if(missionState===2)return 'Đã hoàn thành: '+step.title+' · Quay lại Ông Gohan để báo cáo';
+ if(missionStage===0)return 'Tìm Đậu thần tại Làng Kakarot.';
+ if(missionStage===2)return step.brief+' · Hạ '+Math.min(step.need,missionProgress)+'/10 · Đùi gà '+getQuestItemCount('dino_drumstick')+'/10';
+ if(missionStage===5)return step.brief+' · Đã hạ '+Math.min(step.need,missionProgress)+'/10 · Ngọc Rồng 7 Sao '+getQuestItemCount('dragon_ball_7')+'/1';
+ return step.brief+' ('+Math.min(step.need,missionProgress)+'/'+step.need+')';
+}
+function chapterOneMissionTarget(){
+ if(missionState===1&&missionStage===0&&getQuestItemCount('senzu_bean')===0)return {map:0,npc:'pickup',x:1450,y:world.h*.52,name:'Đậu thần'};
+ return {map:0,npc:'master',x:elder.x,y:elder.y,name:'Ông Gohan'};
+}
+function interactChapterOne(){
+ const step=chapterOneSteps[missionStage];if(!step)return;
+ if(missionState===0){
+  showDialog('Ông Gohan','Nhiệm vụ '+(missionStage+1)+'/6: '+step.title+'. '+step.brief,()=>{
+   missionState=1;missionProgress=0;
+   if(missionStage===0)dropQuestItem('senzu_bean',1450,world.h*.52);
+   updateHud();saveGame();
+  });
+ }else if(missionState===1){
+  showDialog('Ông Gohan','Con chưa hoàn thành nhiệm vụ đâu. '+chapterOneHudText(),null);
+ }else{
+  showDialog('Ông Gohan','Làm tốt lắm! Con đã hoàn thành: '+step.title+'. Ông giao con thử thách tiếp theo nhé.',()=>{
+   hero.coins+=step.reward;gainExp(step.reward);
+   if(missionStage<chapterOneSteps.length-1){missionStage++;missionState=0;missionProgress=0;}
+   else{mainChapter=2;missionStage=0;missionState=0;missionProgress=0;positionMissionNpcs();status.textContent='Hoàn thành Chương 1! Chương 2 đã mở.';}
+   updateHud();saveGame();
+  });
+ }
+}
+function positionMissionNpcs(){const mission=mainMissions[Math.min(mainMissions.length-1,Math.max(0,mainChapter-1))];const start=(mainChapter===1?0:(mission?mission.map:0))*MAP_WIDTH;elder.x=start+340;scout.x=start+560;elder.y=world.h/2-165;scout.y=world.h/2-95;}
 const mapGuides=[
  {name:'Bác tiều phu',emoji:'🪓',color:'#8b7048',message:'Làng Kakarot là nơi bắt đầu hành trình. Con đường lớn sẽ dẫn con đến những vùng đất mới.'},
  {name:'Người dẫn đường',emoji:'🧭',color:'#a77b43',message:'Sa mạc có những dải cát lún và gió mạnh. Hãy để ý các bãi quái quanh ốc đảo.'},
@@ -1316,8 +1386,9 @@ function stopMissionAutoNav(message){
 }
 function missionNavTarget(){
  if(mainChapter>mainMissions.length)return null;
- const mission=mainMissions[mainChapter-1],npc=mission.npc;
  positionMissionNpcs();
+ if(mainChapter===1)return chapterOneMissionTarget();
+ const mission=mainMissions[mainChapter-1],npc=mission.npc;
  return {map:mission.map,npc,x:npc==='master'?elder.x:scout.x,y:npc==='master'?elder.y:scout.y,name:npc==='master'?'Sư phụ':'Bò Mộng'};
 }
 function missionNavCellBlocked(col,row,mapIndex,bodyRadius=player.r){
@@ -1529,7 +1600,11 @@ function getAutoFarmDirection(target,preferredRange,dt){
 const monsters=[];
 const damageTexts=[];
 const monsterTypes={
- wolf:{name:'Mộc nhân',emoji:'🪵',hp:90,damage:7,exp:15,color:'#a9b3bc'},
+ wolf:{name:'Mộc nhân (Cột rơm)',emoji:'🪵',hp:90,damage:7,exp:15,color:'#a9b3bc'},
+ baby_dino:{name:'Khủng long con',emoji:'🦖',hp:175,damage:12,exp:24,color:'#7caa57'},
+ dino_mother:{name:'Khủng long mẹ',emoji:'🦕',hp:720,damage:23,exp:90,color:'#b77a48'},
+ flying_dino_baby:{name:'Khủng long bay con',emoji:'🪽',hp:230,damage:16,exp:32,color:'#79a7c8'},
+ flying_dino_mother:{name:'Khủng long bay mẹ',emoji:'🐉',hp:1650,damage:34,exp:180,color:'#a77bba'},
  sand:{name:'Saibamen cát',emoji:'👾',hp:140,damage:10,exp:22,color:'#c7a35c'},
  boss:{name:'Tàu Pảy Pảy',emoji:'🤖',hp:650,damage:20,exp:120,color:'#9e5c50'},
  bandit:{name:'Dơi chiến binh',emoji:'🦇',hp:210,damage:14,exp:32,color:'#9e5c50'},
@@ -1564,7 +1639,7 @@ const monsterTypes={
  majin_buu:{name:'Ma Bư',emoji:'🩷',hp:9800,damage:175,exp:2400,color:'#d77eae'},
  kid_buu:{name:'Ma Bư thuần khiết',emoji:'💗',hp:14500,damage:215,exp:3600,color:'#e78bb9'}
 };
-function addMonster(type,x,y){const d=monsterTypes[type];const mapIndex=Math.max(0,Math.min(mapZones.length-1,Math.floor(x/MAP_WIDTH)));const hpScale=1.35+mapIndex*.08,damageScale=1.25+mapIndex*.07;const maxHp=Math.round(d.hp*hpScale);const isStoryBoss=['dodoria','zarbon','ginyu','frieza','android20','android18','cell','perfect_cell','dabura','kid_buu'].includes(type);const m={type,x,y,homeX:x,homeY:y,mapIndex,leash:isStoryBoss?210:115,hp:maxHp,maxHp,damage:Math.round(d.damage*damageScale),alive:true,respawn:0,hit:0,attack:0,isStoryBoss};monsters.push(m);return m}
+function addMonster(type,x,y){const d=monsterTypes[type];const mapIndex=Math.max(0,Math.min(mapZones.length-1,Math.floor(x/MAP_WIDTH)));const hpScale=1.35+mapIndex*.08,damageScale=1.25+mapIndex*.07;const maxHp=Math.round(d.hp*hpScale);const isStoryBoss=['dodoria','zarbon','ginyu','frieza','android20','android18','cell','perfect_cell','dabura','kid_buu'].includes(type),isQuestBoss=type==='dino_mother'||type==='flying_dino_mother';const m={type,x,y,homeX:x,homeY:y,mapIndex,leash:isStoryBoss||isQuestBoss?210:115,hp:maxHp,maxHp,damage:Math.round(d.damage*damageScale),alive:true,respawn:0,hit:0,attack:0,isStoryBoss,isQuestBoss};monsters.push(m);return m}
 function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonster(type,zone*MAP_WIDTH+mapLocalX(dx),mapLocalY(y));m.mapIndex=zone;}}
  // Mỗi chương có nhiều bãi quái gần nhau, bố trí thành cụm để dễ nhìn và dễ farm.
  // Bãi farm thử thách riêng cho từng bản đồ: 4 tinh anh + 1 siêu quái.
@@ -1573,6 +1648,17 @@ function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonste
  eliteFarmTypes.forEach((type,zone)=>addEliteFarmCamp(type,zone,eliteFarmSpots));
 
  spawnCamp('wolf',0,[[245,570],[300,625],[355,555],[430,610],[690,880],[750,930],[810,860],[870,920],[1120,540],[1180,600],[1240,530],[1300,590],[1480,880],[1540,940],[1600,870]]);
+ spawnCamp('baby_dino',0,[[980,520],[1050,580],[1120,510],[1190,570],[1500,850]]);
+ spawnCamp('baby_dino',1,[[260,520],[330,580],[400,515],[470,575],[850,900],[930,960]]);
+ spawnCamp('baby_dino',2,[[280,500],[350,560],[420,495],[490,555]]);
+ spawnCamp('baby_dino',3,[[280,520],[350,580],[420,515],[490,575]]);
+ spawnCamp('dino_mother',1,[[1450,850],[1580,940],[1700,850]]);
+ spawnCamp('dino_mother',2,[[1450,850],[1580,940],[1700,850]]);
+ spawnCamp('dino_mother',3,[[1450,850],[1580,940]]);
+ spawnCamp('flying_dino_baby',1,[[1120,520],[1200,580],[1280,510],[1360,570]]);
+ spawnCamp('flying_dino_baby',2,[[700,850],[780,920],[860,850],[940,920],[1200,520],[1280,580]]);
+ spawnCamp('flying_dino_baby',3,[[700,850],[780,920],[860,850],[940,920],[1200,520],[1280,580]]);
+ spawnCamp('flying_dino_mother',3,[[1700,850],[1820,940]]);
  spawnCamp('sand',1,[[220,520],[280,575],[340,510],[400,570],[690,900],[750,960],[810,890],[870,950],[1160,520],[1220,580],[1280,510],[1340,570]]);
  spawnCamp('bandit',1,[[1460,880],[1520,940],[1580,870],[1640,930]]);
  spawnCamp('bandit',2,[[240,470],[300,530],[360,465],[420,525],[700,900],[760,960],[820,890],[880,950],[1180,510],[1240,570],[1300,500],[1360,560]]);
@@ -1687,6 +1773,7 @@ function updateHud(){
  hpFill.style.width=(hero.hp/hero.maxHp*100)+'%';kiFill.style.width=(hero.ki/hero.maxKi*100)+'%';expFill.style.width=((hero.sm||0)%100)+'%';
  hpText.textContent=Math.ceil(hero.hp)+'/'+hero.maxHp;kiText.textContent=Math.floor(hero.ki)+'/'+hero.maxKi;expText.textContent=Math.floor(hero.sm||0);levelText.textContent='SM '+Math.floor(hero.sm||0);
  if(mainChapter>mainMissions.length){questTitle.textContent='Hoàn thành 10 chương chính tuyến';questProgress.textContent='Con đường chiến binh đã mở ra!';return;}
+ if(mainChapter===1){questTitle.textContent='Chương 1: Hành trình cùng Ông Gohan';questProgress.textContent='Nhiệm vụ '+(missionStage+1)+'/6 · '+chapterOneSteps[missionStage].title+' — '+chapterOneHudText();return;}
  const m=mainMissions[mainChapter-1];questTitle.textContent='Chương '+m.chapter+': '+m.title;
  if(missionState===0)questProgress.textContent='Đến gặp '+(m.npc==='master'?'Sư phụ':'Bò Mộng')+' để nhận nhiệm vụ';
  else if(missionState===1)questProgress.textContent=m.brief+' ('+Math.min(missionProgress,m.need)+'/'+m.need+')';
@@ -1698,6 +1785,7 @@ function showDialog(title,message,action){dialogTitle.textContent=title;dialogTe
 function closeDialog(){dialogBox.hidden=true;if(dialogAction){const fn=dialogAction;dialogAction=null;fn()}}
 dialogNext.addEventListener('click',closeDialog);
 function interactMission(npc){
+ if(mainChapter===1){if(npc==='master')interactChapterOne();else showDialog('Bò Mộng','Chương đầu tiên con hãy làm theo hướng dẫn của Ông Gohan nhé.',null);return;}
  if(mainChapter>mainMissions.length){showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Con đã hoàn thành 10 chương chính tuyến. Hãy tiếp tục rèn luyện sức mạnh!',null);return;}
  const m=mainMissions[mainChapter-1];
  if(m.npc!==npc){const correctName=m.npc==='master'?'Sư phụ':'Bò Mộng';const correctMap=mapZones[m.map]?.name||'khu vực nhiệm vụ';showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Nhiệm vụ chương '+m.chapter+' hiện do '+correctName+' hướng dẫn tại '+correctMap+'. Hãy mở Bản đồ hoặc bật tự tìm đường để đến đúng nơi nhé!',null);return;}
@@ -1741,9 +1829,17 @@ document.getElementById('shopClose').addEventListener('click',closeShop);shopPan
 talkBtn.addEventListener('click',()=>{const gp=getMapGuidePosition(activeMap),rp=getMapResidentPosition(activeMap);const targets=[{d:distance(player,shopkeeper),run:openShop},{d:distance(player,scout),run:talkToScout},{d:distance(player,elder),run:talkToElder},{d:distance(player,gp),run:()=>talkToMapGuide(activeMap)},{d:distance(player,rp),run:()=>talkToMapResident(activeMap)}].sort((a,b)=>a.d-b.d);if(targets[0]&&targets[0].d<115)targets[0].run()});
 function defeatMonster(m){
   if(!m||!m.alive)return;
-  m.alive=false;m.respawn=(m.worldBoss||m.isStoryBoss)?180:(m.isSuper?90:m.isElite?30:8);const d=monsterTypes[m.type];if(disciple||discipleSupport)grantDiscipleExp(d.exp);const expGain=Math.round(d.exp*(1+equipmentPotential/100));const goldGain=Math.round(((m.worldBoss||m.isStoryBoss)?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5)))*(1+equipmentGold/100));gainExp(d.exp);hero.coins+=goldGain;const rewardLines=['💪 +'+expGain+' SM','🪙 +'+goldGain+' vàng'];if(selectedPlanet==='xayda'){const unlockStage=m.worldBoss?8:(['kid_buu','perfect_cell'].includes(m.type)?7:['frieza','dabura'].includes(m.type)?6:['serpent','dark','phoenix','ginyu','majin_buu'].includes(m.type)?5:['dodoria','zarbon'].includes(m.type)?4:m.type==='boss'?3:0);if(unlockStage&&!transformUnlocked(unlockStage)){hero.transformUnlocks=[...new Set([...(Array.isArray(hero.transformUnlocks)?hero.transformUnlocks:[]),unlockStage])];rewardLines.push('⚡ Mở khóa '+transformForms[unlockStage-1].name);saveGame();}}if(!m.worldBoss)rewardLines.push(...giveLoot(m));
+  m.alive=false;m.respawn=(m.worldBoss||m.isStoryBoss)?180:m.isQuestBoss?45:(m.isSuper?90:m.isElite?30:8);const d=monsterTypes[m.type];if(disciple||discipleSupport)grantDiscipleExp(d.exp);const expGain=Math.round(d.exp*(1+equipmentPotential/100));const goldGain=Math.round(((m.worldBoss||m.isStoryBoss)?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5)))*(1+equipmentGold/100));gainExp(d.exp);hero.coins+=goldGain;const rewardLines=['💪 +'+expGain+' SM','🪙 +'+goldGain+' vàng'];if(selectedPlanet==='xayda'){const unlockStage=m.worldBoss?8:(['kid_buu','perfect_cell'].includes(m.type)?7:['frieza','dabura'].includes(m.type)?6:['serpent','dark','phoenix','ginyu','majin_buu'].includes(m.type)?5:['dodoria','zarbon'].includes(m.type)?4:m.type==='boss'?3:0);if(unlockStage&&!transformUnlocked(unlockStage)){hero.transformUnlocks=[...new Set([...(Array.isArray(hero.transformUnlocks)?hero.transformUnlocks:[]),unlockStage])];rewardLines.push('⚡ Mở khóa '+transformForms[unlockStage-1].name);saveGame();}}if(!m.worldBoss&&!m.isQuestBoss)rewardLines.push(...giveLoot(m));
  if(m.worldBoss){worldBossDefeated=true;}
- if(mainChapter<=mainMissions.length&&missionState===1&&mainMissions[mainChapter-1].types.includes(m.baseType||m.type)){
+ if(mainChapter===1&&missionState===1){
+  const step=chapterOneSteps[missionStage],kind=m.baseType||m.type;
+  if(step?.types?.includes(kind)){
+   missionProgress=Math.min(step.need,missionProgress+1);
+   if(missionStage===2&&Math.random()<.70){if(dropQuestItem('dino_drumstick',m.x+12,m.y+18))rewardLines.push('🍗 Đùi gà khủng long rơi ra!');}
+   if(missionStage===5){const hasBall=getQuestItemCount('dragon_ball_7')>0,ballOnGround=groundLoot.some(drop=>drop.item?.id==='dragon_ball_7');if(!hasBall&&!ballOnGround&&(Math.random()<.10||missionProgress>=step.need)){if(dropQuestItem('dragon_ball_7',m.x+12,m.y+18))rewardLines.push('🔮 Ngọc Rồng 7 Sao rơi ra!');}}
+   updateChapterOneProgress();if(missionState===2)status.textContent='Đã hoàn thành nhiệm vụ! Hãy quay lại báo cáo Ông Gohan.';
+  }
+ }else if(mainChapter>1&&mainChapter<=mainMissions.length&&missionState===1&&mainMissions[mainChapter-1].types.includes(m.baseType||m.type)){
   missionProgress++;
   if(missionProgress>=mainMissions[mainChapter-1].need){missionProgress=mainMissions[mainChapter-1].need;missionState=2;status.textContent='Đã hoàn thành nhiệm vụ! Hãy quay lại báo cáo.';}
  }
@@ -1786,7 +1882,7 @@ function handleMonsterHitRequest(payload){
  const dealt=Math.min(Math.max(1,Math.floor(requestedDamage)),perHitCap,Math.max(0,m.hp));
  if(dealt<=0)return;
  m.hp=Math.max(0,m.hp-dealt);m.hit=.18;
- if(m.hp<=0){m.alive=false;m.respawn=(m.worldBoss||m.isStoryBoss)?180:(m.isSuper?90:m.isElite?30:8);if(m.worldBoss)worldBossDefeated=true;}
+ if(m.hp<=0){m.alive=false;m.respawn=(m.worldBoss||m.isStoryBoss)?180:m.isQuestBoss?45:(m.isSuper?90:m.isElite?30:8);if(m.worldBoss)worldBossDefeated=true;}
  sendMonsterNetworkState(m,payload.attackerId,dealt,payload.attackerType==='disciple'?'disciple':'player');
 }
 function applyMonsterNetworkState(payload){
