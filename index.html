@@ -81,14 +81,14 @@
 
 #inventorySkillUpgrades{display:grid;gap:7px;margin:8px 0}#inventorySkillUpgrades .skill-upgrade-card{padding:10px;border:1px solid #8a7449;border-radius:7px;background:#2b2a22}#inventorySkillUpgrades .skill-upgrade-card strong,#inventorySkillUpgrades .skill-upgrade-card span{display:block}#inventorySkillUpgrades .skill-upgrade-card span{color:#f5d991;font-size:11px;margin-top:3px}#inventorySkillUpgrades .skill-upgrade-card button{margin-top:6px}
 /* Gom cac nut cong cu phu vao bang Nhan vat */.hub-actions>button:not(#bagBtn){display:none!important}.hub-actions{padding:4px}.hub-actions #bagBtn{width:42px;height:38px;font-size:20px}#inventoryContent .inventory-function-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 10px;margin:7px 0;border:1px solid #526b82;border-radius:8px;background:linear-gradient(110deg,#1d3047,#142235)}#inventoryContent .inventory-function-row>div{display:flex;flex-direction:column;gap:4px;min-width:0}#inventoryContent .inventory-function-row b{font-size:12px;color:#f5d991}#inventoryContent .inventory-function-row small{font-size:10px;line-height:1.45;color:#c2d0df}#inventoryContent .inventory-function-row button{flex:none;min-width:82px;padding:8px 10px;border:1px solid #b89b60;border-radius:6px;background:#394d63;color:#fff;font-size:10px;font-weight:800}
-/* Sáu ô trang bị xếp MỘT HÀNG ngang kiểu NRO; màn nhỏ vuốt ngang, không tự rớt xuống dòng */
-#inventoryContent [data-equipment-subpage="gear"]{min-width:0;width:100%;overflow:hidden;}
-#inventoryContent #equipmentGrid{display:flex!important;flex-flow:row nowrap!important;justify-content:flex-start;align-items:stretch;gap:7px;width:100%;max-width:100%;margin:7px 0 12px;padding:2px 2px 9px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch;}
-#inventoryContent #equipmentGrid>.equip-slot{display:flex;flex:0 0 88px;min-width:88px;width:88px;min-height:106px;padding:7px 4px;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;overflow-wrap:anywhere;}
-#inventoryContent #equipmentGrid>.equip-slot>strong{font-size:9px;line-height:1.25;white-space:nowrap;}
-#inventoryContent #equipmentGrid>.equip-slot>span{font-size:25px;line-height:1.4;}
-#inventoryContent #equipmentGrid>.equip-slot>small{font-size:8px;line-height:1.35;}
-#inventoryContent #equipmentGrid>.equip-slot button{flex:none;max-width:100%;padding:4px 3px;margin-top:4px;font-size:8px;white-space:normal;}
+/* Sáu món trang bị xếp thành sáu hàng ngang riêng biệt theo phác thảo */
+#inventoryContent [data-equipment-subpage="gear"]{min-width:0;width:100%;overflow:visible;}
+#inventoryContent #equipmentGrid{display:flex!important;flex-flow:column nowrap!important;justify-content:flex-start;align-items:stretch;gap:0;width:100%;max-width:100%;margin:7px 0 12px;padding:0 8px;border-left:3px solid #8b7445;border-right:1px solid #526b82;background:#10243a;overflow:visible;}
+#inventoryContent #equipmentGrid>.equip-slot{display:grid!important;grid-template-columns:72px 42px minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;row-gap:4px;align-items:center;flex:0 0 auto;min-width:0;width:100%;min-height:76px;padding:9px 5px;text-align:left;overflow-wrap:anywhere;border:0;border-bottom:1px solid #657d95;border-radius:0;background:transparent;}
+#inventoryContent #equipmentGrid>.equip-slot>strong{grid-column:1;grid-row:1 / span 2;font-size:12px;line-height:1.25;white-space:normal;text-align:left;}
+#inventoryContent #equipmentGrid>.equip-slot>span{grid-column:2;grid-row:1 / span 2;font-size:27px;line-height:1.4;text-align:center;}
+#inventoryContent #equipmentGrid>.equip-slot>small{grid-column:3;font-size:10px;line-height:1.4;text-align:left;min-width:0;}
+#inventoryContent #equipmentGrid>.equip-slot button{grid-column:3;justify-self:start;max-width:100%;padding:5px 7px;margin:2px 3px 0 0;font-size:9px;white-space:normal;}
 
 /* Kỹ năng: thẻ nhỏ gọn, chia lưới hai cột ngay trong tab riêng */
 #inventoryContent .inventory-skill-block{margin:7px 0 10px;padding:8px;border:1px solid #526b82;border-radius:8px;background:#12243a;}
