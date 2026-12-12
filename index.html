@@ -1036,7 +1036,16 @@ function openCharacterInfo(){renderStats();document.getElementById('characterSum
 function closeCharacterInfo(){characterInfoPanel.classList.remove('open');characterInfoPanel.setAttribute('aria-hidden','true')}
 document.getElementById('characterInfoClose').addEventListener('click',closeCharacterInfo);
 characterInfoPanel.addEventListener('click',e=>{if(e.target===characterInfoPanel)closeCharacterInfo()});
-function openInventory(){renderInventory();inventoryPanel.classList.add('open');inventoryPanel.setAttribute('aria-hidden','false')}
+function openInventory(){setInventoryTab('bag');renderInventory();inventoryPanel.classList.add('open');inventoryPanel.setAttribute('aria-hidden','false')};
+function setInventoryTab(tab){
+ const allowed=['bag','equipment','spl'].includes(tab)?tab:'bag';
+ document.querySelectorAll('#inventoryTabs [data-inventory-tab]').forEach(b=>b.classList.toggle('active',b.dataset.inventoryTab===allowed));
+ document.querySelectorAll('#inventoryContent [data-inventory-page]').forEach(page=>page.classList.toggle('active',page.dataset.inventoryPage===allowed));
+ const activePage=document.querySelector('#inventoryContent [data-inventory-page="'+allowed+'"]');
+ if(activePage)activePage.scrollTop=0;
+}
+document.getElementById('inventoryTabs').addEventListener('click',e=>{const b=e.target.closest('[data-inventory-tab]');if(b)setInventoryTab(b.dataset.inventoryTab);});
+
 function closeInventory(){inventoryPanel.classList.remove('open');inventoryPanel.setAttribute('aria-hidden','true')}
 document.getElementById('blackFlagBtn').addEventListener('click',()=>{hero.blackFlagActive=!hero.blackFlagActive;const b=document.getElementById('blackFlagBtn');b.classList.toggle('active',hero.blackFlagActive);b.textContent='PK';b.title=hero.blackFlagActive?'PK đang bật':'Bật/tắt PK';document.querySelector('.player-card')?.classList.toggle('black-flag-active',hero.blackFlagActive);saveGame();status.textContent=hero.blackFlagActive?'🏴 Đã bật Cờ Đen Đồ Sát! Sư phụ và đệ tử nhận thêm 10% tiềm năng.':'Đã tắt Cờ Đen Đồ Sát.';});
 document.getElementById('bagBtn').addEventListener('click',openInventory);
