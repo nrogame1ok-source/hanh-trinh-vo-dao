@@ -590,6 +590,7 @@ for(const item of itemCatalog){
 
 
 const inventory=[],equipped={weapon:null,armor:null,gloves:null,boots:null,radar:null,potara:null};
+const groundLoot=[];
 const inventoryPanel=document.getElementById('inventoryPanel'),bagGrid=document.getElementById('bagGrid'),equipmentGrid=document.getElementById('equipmentGrid'),inventoryStats=document.getElementById('inventoryStats');let selectedBagIndex=-1,multiSelectMode=false,selectedBagCategory='all';const selectedBagIndices=new Set();
 function bagCategoryOf(item){return ({weapon:'pants',armor:'armor',gloves:'gloves',boots:'boots',radar:'radar'})[item?.slot]||'other';}
 function setBagCategory(category){selectedBagCategory=category;selectedBagIndex=-1;document.querySelectorAll('[data-bag-category]').forEach(b=>b.classList.toggle('active',b.dataset.bagCategory===category));renderInventory();}
@@ -1233,11 +1234,10 @@ function giveLoot(m){
     const starCount=rollDropSplCount();
     const item=rollGearQuality({...pool[Math.floor(Math.random()*pool.length)],stars:starCount,spl:[]});
     if(autoFarm&&autoSettings.sell&&!item.locked&&starCount<=autoSettings.starLimit&&(!autoSettings.keepRare||item.rarity==='Thường')){const sellPrice=getSellPrice(item);hero.coins+=sellPrice;rewards.push('💰 AUTO bán '+item.name+' · '+starCount+' sao: +'+sellPrice+' vàng');}
-    else if(inventory.length<100){inventory.push(item);const randomText=gearRandomStatText(item);rewards.push('🎒 '+item.name+' · '+item.quality+' · Cấp '+item.minTier+(starCount?' · '+starCount+' sao':'')+(randomText?' · '+randomText:''));}
-    else rewards.push('🎒 Túi đầy: '+item.name+' không nhặt được');
+    else{groundLoot.push({kind:'gear',item,x:m.x+((Math.random()-.5)*34),y:m.y+18,vy:0,life:180});const randomText=gearRandomStatText(item);rewards.push('✨ '+item.name+' rơi xuống đất · Đến gần để nhặt'+(randomText?' · '+randomText:''));}
    }
   }
-  if((m.isSuper&&Math.random()<.001)||(m.isElite&&Math.random()<.003)){const gem=createSpl();addSplToInventory(gem);rewards.push('💎 '+splText(gem));}
+  if((m.isSuper&&Math.random()<.001)||(m.isElite&&Math.random()<.003)){const gem=createSpl();groundLoot.push({kind:'spl',item:gem,x:m.x+((Math.random()-.5)*42),y:m.y+24,vy:0,life:180});rewards.push('💎 '+splText(gem)+' rơi xuống đất · Đến gần để nhặt');}
   return rewards;
 }
 
@@ -1844,6 +1844,8 @@ skillButtons[3].addEventListener('click',()=>{if(selectedPlanet==='xayda'){if(ac
 function teleportDisciplesToMaster(){if(disciple){disciple.x=player.x-38;disciple.y=player.y+20;}if(discipleSupport){discipleSupport.x=player.x+38;discipleSupport.y=player.y+24;}}
 function update(dt){
  normalizePlayerWorldPosition();
+ for(let i=groundLoot.length-1;i>=0;i--){const drop=groundLoot[i];drop.life-=dt;drop.vy=(drop.vy||0)+90*dt;drop.y+=drop.vy*dt;if(drop.life<=0){groundLoot.splice(i,1);continue;}if(Math.floor(drop.x/MAP_WIDTH)!==activeMap||Math.hypot(player.x-drop.x,player.y-drop.y)>46)continue;if(drop.kind==='gear'){if(autoFarm&&autoSettings.sell&&!drop.item.locked&&(drop.item.stars||0)<=autoSettings.starLimit&&(!autoSettings.keepRare||drop.item.rarity==='Thường')){const price=getSellPrice(drop.item);hero.coins+=price;status.textContent='💰 AUTO bán '+drop.item.name+' · +'+price+' vàng';}else if(inventory.length<100){inventory.push(drop.item);status.textContent='🎒 Đã nhặt '+drop.item.name+'!';}else{status.textContent='Túi đồ đầy! Không thể nhặt '+drop.item.name;continue;}}else{if(splInventory.length>=100){status.textContent='Túi SPL đầy!';continue;}addSplToInventory(drop.item);status.textContent='💎 Đã nhặt '+splText(drop.item)+'!';}groundLoot.splice(i,1);renderInventory();updateHud();saveGame();}
+
  updateWorldRealtime(dt);
  if(fusionAnimTime>0)fusionAnimTime=Math.max(0,fusionAnimTime-dt);
  saveClock+=dt;if(saveClock>=2){saveClock=0;saveGame();}
@@ -2739,6 +2741,7 @@ function draw(timeMs=0){
  rewardFeed.style.left=Math.max(4,Math.min(vw-Number(rewardFeed.offsetWidth||150)-4,player.x-camX+30))+'px';rewardFeed.style.top=Math.max(4,Math.min(vh-Number(rewardFeed.offsetHeight||30)-4,player.y-camY-18))+'px';
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
  ctx.save();ctx.translate(-camX,-camY);
+ for(const drop of groundLoot){if(Math.floor(drop.x/MAP_WIDTH)!==activeMap)continue;const pulse=.5+.5*Math.sin(timeMs/180+drop.x);ctx.save();ctx.globalAlpha=Math.min(1,drop.life/8);ctx.shadowBlur=18;ctx.shadowColor=drop.kind==='spl'?'#67cfff':'#ffd36d';ctx.fillStyle=drop.kind==='spl'?'#54cfff':'#f5c45e';ctx.beginPath();ctx.ellipse(drop.x,drop.y+9,13,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.75+pulse*.25;ctx.fillStyle=drop.kind==='spl'?'#9cecff':'#ffe8a1';ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();if(drop.kind==='spl'){ctx.moveTo(drop.x,drop.y-13);ctx.lineTo(drop.x+10,drop.y-2);ctx.lineTo(drop.x,drop.y+8);ctx.lineTo(drop.x-10,drop.y-2);ctx.closePath();}else{ctx.fillRect(drop.x-9,drop.y-11,18,18);ctx.rect(drop.x-9,drop.y-11,18,18);}ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#101827';ctx.fillStyle='#fff4c8';ctx.strokeText(drop.kind==='spl'?'SPL':drop.item.name,drop.x,drop.y-20);ctx.fillText(drop.kind==='spl'?'SPL':drop.item.name,drop.x,drop.y-20);ctx.restore();}
  const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawMapDepthLayers(activeMap,sx,timeMs);drawTerrainDetails(activeMap,sx);drawMapLandmarks(activeMap,sx);drawMapAtmosphere(activeMap,sx,timeMs);drawMapLighting(activeMap,sx,timeMs);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const roadPath=()=>{ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);};
  // Trục đường có lề tối, mặt đường theo màu vùng và vạch dẫn hướng ở giữa.
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
