@@ -1158,7 +1158,8 @@ function isValidSaveData(data){
  if(data.selectedPlanet!==undefined&&data.selectedPlanet!==null&&!planetProfiles[data.selectedPlanet])return false;
  const chapter=data.mainChapter===undefined?1:Number(data.mainChapter),state=data.missionState===undefined?0:Number(data.missionState),progress=data.missionProgress===undefined?0:Number(data.missionProgress),stage=data.missionStage===undefined?0:Number(data.missionStage);
  if(!Number.isInteger(chapter)||chapter<1||chapter>11||!Number.isInteger(state)||state<0||state>2||!Number.isInteger(progress)||progress<0||progress>1000||!Number.isInteger(stage)||stage<0||stage>5||(chapter!==1&&stage!==0))return false;
- if(chapter===11){if(state!==0||progress!==0)return false;}
+ if(chapter===1){const step=chapterOneSteps[stage];if(!step||progress>step.need||(state===0&&progress!==0))return false;}
+ else if(chapter===11){if(state!==0||progress!==0)return false;}
  else{const mission=mainMissions[chapter-1];if(!mission||progress>mission.need||(state===0&&progress!==0)||(state===1&&progress>=mission.need)||(state===2&&progress!==mission.need))return false;}
  return true;
 }
@@ -1266,9 +1267,10 @@ const chapterOneSteps=[
  {title:'Săn khủng long con và nhặt đùi gà',brief:'Đánh bại ít nhất 10 Khủng long con và thu thập đủ 10 chiếc đùi gà chúng đánh rơi.',types:['baby_dino'],need:10,item:'dino_drumstick',itemNeed:10,reward:120},
  {title:'Đánh bại khủng long mẹ',brief:'Khu vực hoang dã có khủng long mẹ rất hung dữ. Hãy đánh bại 10 con.',types:['dino_mother'],need:10,reward:160},
  {title:'Săn khủng long bay con',brief:'Đánh bại 20 Khủng long bay con đang chiếm giữ bầu trời.',types:['flying_dino_baby'],need:20,reward:200},
- {title:'Khủng long bay mẹ – Ngọc Rồng 7 Sao',brief:'Săn Khủng long bay mẹ cho đến khi thu được Ngọc Rồng 7 Sao. Tỉ lệ rơi khoảng 1/10, tối đa 10 lần hạ.',types:['flying_dino_mother'],need:10,item:'dragon_ball_7',itemNeed:1,reward:300}
+ {title:'Khủng long bay mẹ – Ngọc Rồng 7 Sao',brief:'Săn Khủng long bay mẹ cho đến khi thu được Ngọc Rồng 7 Sao. Thường cần khoảng 10 lần hạ; chắc chắn rơi ở lần thứ 10.',types:['flying_dino_mother'],need:10,item:'dragon_ball_7',itemNeed:1,reward:300}
 ];
 function getQuestItemCount(id){return inventory.reduce((n,item)=>n+(item&&item.id===id?(Number(item.count)||1):0),0);}
+const dragonBallItemIds=Array.from({length:7},(_,i)=>'dragon_ball_'+(i+1));
 function makeQuestItem(id){
  const defs={
   senzu_bean:{name:'Đậu thần',icon:'🫘',kind:'consumable',description:'Vật phẩm tiêu hao: hồi đầy 100% HP và KI. Có thể dùng để hồi sinh khi gục ngã sau khi xác nhận.'},
@@ -1649,6 +1651,9 @@ function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonste
  eliteFarmTypes.forEach((type,zone)=>addEliteFarmCamp(type,zone,eliteFarmSpots));
 
  spawnCamp('wolf',0,[[245,570],[300,625],[355,555],[430,610],[690,880],[750,930],[810,860],[870,920],[1120,540],[1180,600],[1240,530],[1300,590],[1480,880],[1540,940],[1600,870]]);
+ spawnCamp('wolf',1,[[520,520],[590,580],[660,515],[730,575]]);
+ spawnCamp('wolf',2,[[520,500],[590,560],[660,495],[730,555]]);
+ spawnCamp('wolf',3,[[520,520],[590,580],[660,515],[730,575]]);
  spawnCamp('baby_dino',0,[[980,520],[1050,580],[1120,510],[1190,570],[1500,850]]);
  spawnCamp('baby_dino',1,[[260,520],[330,580],[400,515],[470,575],[850,900],[930,960]]);
  spawnCamp('baby_dino',2,[[280,500],[350,560],[420,495],[490,555]]);
@@ -1839,7 +1844,7 @@ function defeatMonster(m){
   if(step?.types?.includes(kind)){
    missionProgress=Math.min(step.need,missionProgress+1);
    if(missionStage===2&&Math.random()<.70){if(dropQuestItem('dino_drumstick',m.x+12,m.y+18))rewardLines.push('🍗 Đùi gà khủng long rơi ra!');}
-   if(missionStage===5){const hasBall=getQuestItemCount('dragon_ball_7')>0,ballOnGround=groundLoot.some(drop=>drop.item?.id==='dragon_ball_7');if(!hasBall&&!ballOnGround&&(Math.random()<.10||missionProgress>=step.need)){if(dropQuestItem('dragon_ball_7',m.x+12,m.y+18))rewardLines.push('🔮 Ngọc Rồng 7 Sao rơi ra!');}}
+   if(missionStage===5){const hasBall=getQuestItemCount('dragon_ball_7')>0,ballOnGround=groundLoot.some(drop=>drop.item?.id==='dragon_ball_7');if(!hasBall&&!ballOnGround&&(Math.random()<.02||missionProgress>=step.need)){if(dropQuestItem('dragon_ball_7',m.x+12,m.y+18))rewardLines.push('🔮 Ngọc Rồng 7 Sao rơi ra!');}}
    updateChapterOneProgress();if(missionState===2)status.textContent='Đã hoàn thành nhiệm vụ! Hãy quay lại báo cáo Ông Gohan.';
   }
  }else if(mainChapter>1&&mainChapter<=mainMissions.length&&missionState===1&&mainMissions[mainChapter-1].types.includes(m.baseType||m.type)){
@@ -1936,7 +1941,7 @@ function update(dt){
  if(playerDead)return;
  normalizePlayerWorldPosition();
  if(mainChapter===1&&missionState===1&&missionStage===0&&getQuestItemCount('senzu_bean')===0&&!groundLoot.some(drop=>drop.item?.id==='senzu_bean'))dropQuestItem('senzu_bean',1450,world.h*.52);
- for(let i=groundLoot.length-1;i>=0;i--){const drop=groundLoot[i];drop.life-=dt;drop.vy=(drop.vy||0)+90*dt;drop.y+=drop.vy*dt;if(drop.life<=0){groundLoot.splice(i,1);continue;}if(Math.floor(drop.x/MAP_WIDTH)!==activeMap||Math.hypot(player.x-drop.x,player.y-drop.y)>46)continue;if(drop.kind==='gear'){if(autoFarm&&autoSettings.sell&&!drop.item.locked&&(drop.item.stars||0)<=autoSettings.starLimit&&(!autoSettings.keepRare||drop.item.rarity==='Thường')){const price=getSellPrice(drop.item);hero.coins+=price;status.textContent='💰 AUTO bán '+drop.item.name+' · +'+price+' vàng';}else if(inventory.length<100){inventory.push(drop.item);status.textContent='🎒 Đã nhặt '+drop.item.name+'!';}else{status.textContent='Túi đồ đầy! Không thể nhặt '+drop.item.name;continue;}}else if(drop.kind==='spl'){if(splInventory.length>=100){status.textContent='Túi SPL đầy!';continue;}addSplToInventory(drop.item);status.textContent='💎 Đã nhặt '+splText(drop.item)+'!';}else{if(inventory.length>=100){status.textContent='Túi đồ đầy! Không thể nhặt '+drop.item.name;continue;}inventory.push(drop.item);status.textContent='🎒 Đã nhặt '+drop.item.name+'!';if(mainChapter===1)updateChapterOneProgress();}groundLoot.splice(i,1);renderInventory();updateHud();saveGame();}
+ for(let i=groundLoot.length-1;i>=0;i--){const drop=groundLoot[i];drop.life-=dt;if(drop.kind!=='item'){drop.vy=(drop.vy||0)+90*dt;drop.y+=drop.vy*dt;}if(drop.life<=0){groundLoot.splice(i,1);continue;}if(Math.floor(drop.x/MAP_WIDTH)!==activeMap||Math.hypot(player.x-drop.x,player.y-drop.y)>46)continue;if(drop.kind==='gear'){if(autoFarm&&autoSettings.sell&&!drop.item.locked&&(drop.item.stars||0)<=autoSettings.starLimit&&(!autoSettings.keepRare||drop.item.rarity==='Thường')){const price=getSellPrice(drop.item);hero.coins+=price;status.textContent='💰 AUTO bán '+drop.item.name+' · +'+price+' vàng';}else if(inventory.length<100){inventory.push(drop.item);status.textContent='🎒 Đã nhặt '+drop.item.name+'!';}else{status.textContent='Túi đồ đầy! Không thể nhặt '+drop.item.name;continue;}}else if(drop.kind==='spl'){if(splInventory.length>=100){status.textContent='Túi SPL đầy!';continue;}addSplToInventory(drop.item);status.textContent='💎 Đã nhặt '+splText(drop.item)+'!';}else{if(inventory.length>=100){status.textContent='Túi đồ đầy! Không thể nhặt '+drop.item.name;continue;}inventory.push(drop.item);status.textContent='🎒 Đã nhặt '+drop.item.name+'!';if(mainChapter===1)updateChapterOneProgress();}groundLoot.splice(i,1);renderInventory();updateHud();saveGame();}
 
  updateWorldRealtime(dt);
  if(fusionAnimTime>0)fusionAnimTime=Math.max(0,fusionAnimTime-dt);
