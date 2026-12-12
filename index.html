@@ -1424,7 +1424,11 @@ function getMissionAutoNavDirection(){
   if(!planMissionNavLeg(target))return {x:0,y:0};
  }
  while(missionAutoNav.index<missionAutoNav.path.length&&distance(player,missionAutoNav.path[missionAutoNav.index])<24)missionAutoNav.index++;
- if(missionAutoNav.index>=missionAutoNav.path.length)return {x:0,y:0};
+ if(missionAutoNav.index>=missionAutoNav.path.length){
+  if(activeMap===target.map&&distance(player,target)<105)stopMissionAutoNav('Đã tới gần '+target.name+'! Bấm NÓI CHUYỆN để tiếp tục.');
+  else stopMissionAutoNav('Đường đi kết thúc trước khi tới '+target.name+'. Hãy thử bật tự tìm đường lại từ vị trí khác.');
+  return {x:0,y:0};
+ }
  const point=missionAutoNav.path[missionAutoNav.index],dx=point.x-player.x,dy=point.y-player.y,len=Math.hypot(dx,dy)||1;
  return {x:dx/len,y:dy/len};
 }
