@@ -1946,7 +1946,7 @@ function update(dt){
   const previousMap=activeMap-1;
   activeMap=previousMap;player.x=(activeMap+1)*MAP_WIDTH-92;player.y=exitY;teleportDisciplesToMaster();
   input.x=0;input.y=0;resetStick();damageTexts.length=0;kiBlastEffects.length=0;
-  saveGame();status.textContent='Đã quay lại khu vực: '+mapZones[activeMap].name;
+  saveGame();status.textContent=missionAutoNav.active?'Đang tự tìm đường tới NPC nhiệm vụ · '+mapZones[activeMap].name:'Đã quay lại khu vực: '+mapZones[activeMap].name;
  }
  // Cổng chuyển khu vực ở cuối con đường của mỗi map.
  const exitX=(activeMap+1)*MAP_WIDTH-72;
@@ -1954,7 +1954,7 @@ function update(dt){
   if(activeMap+1<mainChapter){
    activeMap++;player.x=activeMap*MAP_WIDTH+92;player.y=exitY;teleportDisciplesToMaster();
    input.x=0;input.y=0;resetStick();damageTexts.length=0;kiBlastEffects.length=0;
-   saveGame();status.textContent='Đã sang khu vực: '+mapZones[activeMap].name;
+   saveGame();status.textContent=missionAutoNav.active?'Đang tự tìm đường tới NPC nhiệm vụ · '+mapZones[activeMap].name:'Đã sang khu vực: '+mapZones[activeMap].name;
   }else{
    player.x=exitX-8;status.textContent='🔒 Hoàn thành chương '+(activeMap+1)+' để mở đường sang khu vực tiếp theo!';
   }
