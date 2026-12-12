@@ -1275,13 +1275,13 @@ function makeQuestItem(id){
  const defs={
   senzu_bean:{name:'Đậu thần',icon:'🫘',kind:'consumable',description:'Vật phẩm tiêu hao: hồi đầy 100% HP và KI. Có thể dùng để hồi sinh khi gục ngã sau khi xác nhận.'},
   dino_drumstick:{name:'Đùi gà khủng long',icon:'🍗',kind:'quest',description:'Vật phẩm nhiệm vụ của Ông Gohan.'},
-  dragon_ball_1:{name:'Ngọc Rồng 1 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenron.'},
-  dragon_ball_2:{name:'Ngọc Rồng 2 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenron.'},
-  dragon_ball_3:{name:'Ngọc Rồng 3 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenron.'},
-  dragon_ball_4:{name:'Ngọc Rồng 4 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenron.'},
-  dragon_ball_5:{name:'Ngọc Rồng 5 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenron.'},
-  dragon_ball_6:{name:'Ngọc Rồng 6 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenron.'},
-  dragon_ball_7:{name:'Ngọc Rồng 7 Sao',icon:'🔮',kind:'quest',description:'Viên Ngọc Rồng 7 Sao rơi ra từ Khủng long bay mẹ. Cần đủ bảy viên để gọi Shenron.'}
+  dragon_ball_1:{name:'Ngọc Rồng 1 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenlong.'},
+  dragon_ball_2:{name:'Ngọc Rồng 2 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenlong.'},
+  dragon_ball_3:{name:'Ngọc Rồng 3 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenlong.'},
+  dragon_ball_4:{name:'Ngọc Rồng 4 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenlong.'},
+  dragon_ball_5:{name:'Ngọc Rồng 5 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenlong.'},
+  dragon_ball_6:{name:'Ngọc Rồng 6 Sao',icon:'🔮',kind:'quest',description:'Một trong bảy viên Ngọc Rồng. Thu thập đủ bảy viên để gọi Shenlong.'},
+  dragon_ball_7:{name:'Ngọc Rồng 7 Sao',icon:'🔮',kind:'quest',description:'Viên Ngọc Rồng 7 Sao rơi ra từ Khủng long bay mẹ. Cần đủ bảy viên để gọi Shenlong.'}
  };
  const d=defs[id];if(!d)return null;
  return {id,name:d.name,icon:d.icon,kind:d.kind,description:d.description,slot:'quest',rarity:d.kind==='consumable'?'Hiếm':'Nhiệm vụ',quality:'Nhiệm vụ',damage:0,hp:0,ki:0,armor:0,flatArmor:0,stars:0,spl:[],locked:true};
