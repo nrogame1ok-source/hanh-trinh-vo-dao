@@ -114,6 +114,33 @@
 #autoWindow .auto-modes{gap:5px}
 #autoWindow .auto-options label{padding:6px 7px}
 @media(max-width:760px){#autoFarmBtn{top:max(96px,calc(env(safe-area-inset-top) + 88px))!important;right:8px!important}#autoPanel{top:max(140px,calc(env(safe-area-inset-top) + 132px))!important;right:8px!important;max-height:62vh!important}#autoWindow{max-height:62vh!important}}
+
+/* Tinh gọn khu trang bị: mỗi món một hàng rõ ràng, ưu tiên thông tin và thao tác */
+#inventoryContent [data-equipment-subpage="gear"]{padding-left:2px;padding-right:2px}
+#inventoryContent #equipmentGrid{padding:0 7px;margin:6px 0 10px;border:1px solid #49647b;border-left:3px solid #b89b60;border-radius:9px;overflow:hidden;background:#10243a}
+#inventoryContent #equipmentGrid>.equip-slot{grid-template-columns:58px 34px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:8px;row-gap:3px;min-height:0;padding:8px 5px;border-bottom:1px solid rgba(139,164,188,.28);background:transparent}
+#inventoryContent #equipmentGrid>.equip-slot:last-child{border-bottom:0}
+#inventoryContent #equipmentGrid>.equip-slot:nth-child(even){background:rgba(255,255,255,.025)}
+#inventoryContent #equipmentGrid>.equip-slot>strong{grid-column:1;grid-row:1 / span 2;width:auto;margin:0;color:#f4d58d;font-size:10px;font-weight:800}
+#inventoryContent #equipmentGrid>.equip-slot>span{grid-column:2;grid-row:1 / span 2;width:auto;margin:0;font-size:25px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
+#inventoryContent #equipmentGrid>.equip-slot>small:first-of-type{grid-column:3;grid-row:1;align-self:end;color:#d5e1ec;font-size:10px;line-height:1.35}
+#inventoryContent #equipmentGrid>.equip-slot>small:nth-of-type(2){grid-column:3;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;min-width:0;color:#9fb5c9;font-size:9px;line-height:1.3}
+#inventoryContent #equipmentGrid>.equip-slot>small:nth-of-type(2)>br{display:none}
+#inventoryContent #equipmentGrid>.equip-slot>small button[data-unspl]{display:inline-flex;align-items:center;margin:0;padding:2px 5px;border:1px solid #537e9d;border-radius:5px;background:#1c3a55;color:#c7eaff;font-size:8px;line-height:1.3}
+#inventoryContent #equipmentGrid>.equip-slot>button[data-socket]{grid-column:4;grid-row:1;align-self:center;margin:0;padding:5px 7px;border:1px solid #4d9abd;border-radius:6px;background:#173e59;color:#bcecff;font-size:8px;white-space:nowrap}
+#inventoryContent #equipmentGrid>.equip-slot>button[data-unequip]{grid-column:4;grid-row:2;align-self:center;margin:0;padding:4px 7px;border:1px solid #a88a52;border-radius:6px;background:#3b3528;color:#f5d995;font-size:8px;white-space:nowrap}
+#inventoryContent #equipmentGrid>.equip-slot>button:disabled{opacity:.38}
+@media(max-width:420px){
+ #inventoryContent #equipmentGrid{padding:0 5px}
+ #inventoryContent #equipmentGrid>.equip-slot{grid-template-columns:48px 30px minmax(0,1fr);column-gap:6px;padding:7px 3px}
+ #inventoryContent #equipmentGrid>.equip-slot>strong{font-size:9px}
+ #inventoryContent #equipmentGrid>.equip-slot>span{font-size:23px}
+ #inventoryContent #equipmentGrid>.equip-slot>small:first-of-type{font-size:9px}
+ #inventoryContent #equipmentGrid>.equip-slot>small:nth-of-type(2){font-size:8px}
+ #inventoryContent #equipmentGrid>.equip-slot>button[data-socket]{grid-column:3;grid-row:3;justify-self:start}
+ #inventoryContent #equipmentGrid>.equip-slot>button[data-unequip]{grid-column:3;grid-row:3;justify-self:start;margin-left:105px}
+}
+
 </style>
 </head>
 <body>
