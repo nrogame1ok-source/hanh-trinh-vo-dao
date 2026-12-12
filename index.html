@@ -300,9 +300,7 @@ const input={x:0,y:0},keys=new Set();
 let activePointer=null,padRect=null,sprintKeyHeld=false,sprintToggleOn=false;
 const sprintToggle=document.getElementById("sprintToggle");
 function updateSprintButton(){sprintToggle.classList.toggle("active",sprintToggleOn);sprintToggle.setAttribute("aria-pressed",String(sprintToggleOn));}
-const trees=[];
-for(let z=0;z<mapZones.length;z++){const base=z*MAP_WIDTH;for(let k=0;k<34;k++){const side=k%2===0?0:1,xx=base+100+((k*173+z*97)%(MAP_WIDTH-200)),yy=side===0?100+((k*53+z*19)%300):world.h-100-((k*61+z*23)%300);trees.push({x:xx,y:yy,r:18+((k*7+z*3)%16)});}}
- // Vật cản cố định tạo lối đi uốn quanh; chừa thông thoáng trục cổng và bãi quái giữa map.
+// Vật cản cố định tạo lối đi uốn quanh; chừa thông thoáng trục cổng và bãi quái giữa map.
 const mapObstacles=[];
 const obstacleLayout=[[390,270],[900,390],[1450,260],[1660,380],[560,1180],[1120,1060],[1450,1220],[1680,1130]];
 for(let z=0;z<mapZones.length;z++)for(let k=0;k<obstacleLayout.length;k++){
@@ -315,6 +313,25 @@ for(let z=0;z<mapZones.length;z++)for(let k=0;k<obstacleLayout.length;k++){
  const oy=baseY<750?Math.max(210,Math.min(490,baseY+yJitter)):Math.max(1010,Math.min(1320,baseY+yJitter));
  const r=27+((z*7+k*11)%17);
  mapObstacles.push({map:z,x:z*MAP_WIDTH+mapLocalX(ox),y:mapLocalY(oy),r,kind:(z+k)%4});
+}
+// Cây được đặt sau vật cản để không chồng lên đá, phế tích hoặc công trình.
+const trees=[];
+for(let z=0;z<mapZones.length;z++){
+ const base=z*MAP_WIDTH;
+ for(let k=0;k<34;k++){
+  const side=k%2===0?0:1;
+  const startX=100+((k*173+z*97)%(MAP_WIDTH-200));
+  const y=side===0?100+((k*53+z*19)%300):world.h-100-((k*61+z*23)%300);
+  const r=18+((k*7+z*3)%16);
+  let x=base+startX,placed=false;
+  for(let attempt=0;attempt<36;attempt++){
+   const candidateX=base+100+((startX-100+attempt*83)%(MAP_WIDTH-200));
+   const obstacleHit=mapObstacles.some(o=>o.map===z&&Math.hypot(candidateX-o.x,y-o.y)<r*1.25+o.r+22);
+   const treeHit=trees.some(t=>Math.floor(t.x/MAP_WIDTH)===z&&Math.hypot(candidateX-t.x,y-t.y)<r*1.2+t.r*1.1+18);
+   if(!obstacleHit&&!treeHit){x=candidateX;placed=true;break;}
+  }
+  trees.push({x,y,r,layoutClear:placed});
+ }
 }
 function collidesWithMapObstacle(x,y){
  return mapObstacles.some(o=>o.map===activeMap&&Math.hypot(x-o.x,y-o.y)<o.r+player.r-5);
