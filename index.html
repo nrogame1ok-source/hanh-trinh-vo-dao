@@ -2853,6 +2853,27 @@ function draw(timeMs=0){
  // Cổng được vẽ ở lớp trên cùng để không bị cảnh vật che.
  
  for(const t of trees){if(t.x<mapStart||t.x>=mapEnd)continue;drawMapFoliage(t,activeMap)}
+ // Cây Đậu Thần cổ thụ tại Làng Kakarot: vị trí cố định của nhiệm vụ đầu tiên.
+ if(activeMap===0){
+  const tx=1450,ty=world.h*.52,beanReady=mainChapter===1&&missionState===1&&missionStage===0&&getQuestItemCount('senzu_bean')===0;
+  ctx.save();ctx.translate(tx,ty);
+  ctx.fillStyle='#17251d88';ctx.beginPath();ctx.ellipse(0,8,49,13,0,0,Math.PI*2);ctx.fill();
+  ctx.shadowColor='#75d879';ctx.shadowBlur=beanReady?22:8;
+  ctx.fillStyle='#76502f';ctx.beginPath();ctx.moveTo(-10,5);ctx.lineTo(-7,-83);ctx.quadraticCurveTo(-2,-102,8,-84);ctx.lineTo(13,5);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#b98a50';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,-18);ctx.quadraticCurveTo(-34,-58,-39,-72);ctx.moveTo(5,-39);ctx.quadraticCurveTo(35,-66,40,-82);ctx.stroke();
+  for(const leaf of [[-28,-82,30],[-4,-111,34],[27,-91,31],[-2,-72,27]]){
+   ctx.fillStyle=leaf[0]%2?'#39894e':'#4ca85b';ctx.beginPath();ctx.ellipse(leaf[0],leaf[1],leaf[2],22,leaf[0]*.012,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#8bd477';ctx.lineWidth=2;ctx.stroke();
+  }
+  if(beanReady){
+   const pulse=.65+.35*Math.sin(timeMs/210);ctx.globalAlpha=pulse;ctx.shadowColor='#b6ff91';ctx.shadowBlur=24;
+   ctx.fillStyle='#a5ef83';ctx.beginPath();ctx.ellipse(0,-3,10,15,-.45,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#efffd4';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;ctx.shadowBlur=0;
+   ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#14251b';ctx.fillStyle='#f1ffd5';ctx.strokeText('🫘 ĐẬU THẦN · ĐẾN GẦN THU THẬP',0,34);ctx.fillText('🫘 ĐẬU THẦN · ĐẾN GẦN THU THẬP',0,34);
+  }else{
+   ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#14251b';ctx.fillStyle='#e8efc9';ctx.strokeText('🌳 CÂY ĐẬU THẦN',0,34);ctx.fillText('🌳 CÂY ĐẬU THẦN',0,34);
+  }
+  ctx.restore();
+ }
  // NPC Trưởng lão
  if(elder.x>=mapStart&&elder.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(elder.x,elder.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(elder.x,elder.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d7b65d';ctx.fillRect(elder.x-11,elder.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(((mainChapter===1&&activeMap===0)||(mainChapter<=mainMissions.length&&mainMissions[mainChapter-1].map===activeMap&&mainMissions[mainChapter-1].npc==='master')?'❗ ':'')+elder.name,elder.x,elder.y-34);}
  // NPC Cửa hàng làng
