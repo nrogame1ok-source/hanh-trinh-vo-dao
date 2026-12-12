@@ -1343,7 +1343,7 @@ function interactChapterOne(){
  if(missionState===0){
   showDialog('Ông Gohan','Nhiệm vụ '+(missionStage+1)+'/6: '+step.title+'. '+step.brief,()=>{
    missionState=1;missionProgress=0;
-   if(missionStage===0)dropQuestItem('senzu_bean',1450,world.h*.52);
+
    updateHud();saveGame();
   });
  }else if(missionState===1){
@@ -1905,7 +1905,13 @@ function teleportDisciplesToMaster(){if(disciple){disciple.x=player.x-38;discipl
 function update(dt){
  if(playerDead)return;
  normalizePlayerWorldPosition();
- if(mainChapter===1&&missionState===1&&missionStage===0&&getQuestItemCount('senzu_bean')===0&&!groundLoot.some(drop=>drop.item?.id==='senzu_bean'))dropQuestItem('senzu_bean',1450,world.h*.52);
+ const senzuCooldown=24*60*60*1000,senzuNextAt=Math.max(0,Number(hero.senzuNextAt)||0);
+ if(activeMap===0&&Date.now()>=senzuNextAt&&Math.hypot(player.x-1450,player.y-world.h*.52)<=48&&inventory.length<100){
+  const bean=makeQuestItem('senzu_bean');inventory.push(bean);hero.senzuNextAt=Date.now()+senzuCooldown;
+  status.textContent='🫘 Thu thập Đậu thần thành công! Cây sẽ mọc quả tiếp theo sau 24 giờ.';
+  if(mainChapter===1&&missionStage===0&&missionState===1)updateChapterOneProgress();
+  renderInventory();updateHud();saveGame();
+ }
  for(let i=groundLoot.length-1;i>=0;i--){const drop=groundLoot[i];drop.life-=dt;if(drop.kind!=='item'){drop.vy=(drop.vy||0)+90*dt;drop.y+=drop.vy*dt;}if(drop.life<=0){groundLoot.splice(i,1);continue;}if(Math.floor(drop.x/MAP_WIDTH)!==activeMap||Math.hypot(player.x-drop.x,player.y-drop.y)>46)continue;if(drop.kind==='gear'){if(autoFarm&&autoSettings.sell&&!drop.item.locked&&(drop.item.stars||0)<=autoSettings.starLimit&&(!autoSettings.keepRare||drop.item.rarity==='Thường')){const price=getSellPrice(drop.item);hero.coins+=price;status.textContent='💰 AUTO bán '+drop.item.name+' · +'+price+' vàng';}else if(inventory.length<100){inventory.push(drop.item);status.textContent='🎒 Đã nhặt '+drop.item.name+'!';}else{status.textContent='Túi đồ đầy! Không thể nhặt '+drop.item.name;continue;}}else if(drop.kind==='spl'){if(splInventory.length>=100){status.textContent='Túi SPL đầy!';continue;}addSplToInventory(drop.item);status.textContent='💎 Đã nhặt '+splText(drop.item)+'!';}else{if(inventory.length>=100){status.textContent='Túi đồ đầy! Không thể nhặt '+drop.item.name;continue;}inventory.push(drop.item);status.textContent='🎒 Đã nhặt '+drop.item.name+'!';if(mainChapter===1)updateChapterOneProgress();}groundLoot.splice(i,1);renderInventory();updateHud();saveGame();}
 
  updateWorldRealtime(dt);
@@ -2855,7 +2861,7 @@ function draw(timeMs=0){
  for(const t of trees){if(t.x<mapStart||t.x>=mapEnd)continue;drawMapFoliage(t,activeMap)}
  // Cây Đậu Thần cổ thụ tại Làng Kakarot: vị trí cố định của nhiệm vụ đầu tiên.
  if(activeMap===0){
-  const tx=1450,ty=world.h*.52,beanReady=mainChapter===1&&missionState===1&&missionStage===0&&getQuestItemCount('senzu_bean')===0;
+  const tx=1450,ty=world.h*.52,senzuReadyAt=Math.max(0,Number(hero.senzuNextAt)||0),beanReady=Date.now()>=senzuReadyAt;
   ctx.save();ctx.translate(tx,ty);
   ctx.fillStyle='#17251d88';ctx.beginPath();ctx.ellipse(0,8,49,13,0,0,Math.PI*2);ctx.fill();
   ctx.shadowColor='#75d879';ctx.shadowBlur=beanReady?22:8;
@@ -2870,7 +2876,9 @@ function draw(timeMs=0){
    ctx.fillStyle='#a5ef83';ctx.beginPath();ctx.ellipse(0,-3,10,15,-.45,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#efffd4';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;ctx.shadowBlur=0;
    ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#14251b';ctx.fillStyle='#f1ffd5';ctx.strokeText('🫘 ĐẬU THẦN · ĐẾN GẦN THU THẬP',0,34);ctx.fillText('🫘 ĐẬU THẦN · ĐẾN GẦN THU THẬP',0,34);
   }else{
+   const remain=Math.max(0,senzuReadyAt-Date.now()),hours=Math.floor(remain/3600000),mins=Math.floor((remain%3600000)/60000),secs=Math.floor((remain%60000)/1000),timer='MỌC LẠI '+String(hours).padStart(2,'0')+':'+String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
    ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#14251b';ctx.fillStyle='#e8efc9';ctx.strokeText('🌳 CÂY ĐẬU THẦN',0,34);ctx.fillText('🌳 CÂY ĐẬU THẦN',0,34);
+   ctx.font='bold 11px system-ui';ctx.strokeText(timer,0,50);ctx.fillText(timer,0,50);
   }
   ctx.restore();
  }
