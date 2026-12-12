@@ -708,7 +708,7 @@ function acceptWorldPlayer(p){
  const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>60000||y>2300)return;
  const planet=['earth','namek','xayda'].includes(p.planet)?p.planet:'earth';
  const id=String(p.userId),old=remotePlayers.get(id),form=Math.max(0,Math.min(planet==='xayda'?8:5,Number(p.form)||0));
- remotePlayers.set(id,{userId:id,name:String(p.name||'Võ sinh').slice(0,24),x:old?.x??x,y:old?.y??y,targetX:x,targetY:y,lastSeen:Date.now(),planet,form,fusion:!!p.fusion,fusionMode:p.fusionMode==='potara'?'potara':'regular',facing:Number(p.facing)<0?-1:1,fusionAnimStart:old?.fusionAnimStart||0,fusionAnimDuration:old?.fusionAnimDuration||2800,fusionSourceX:old?.fusionSourceX??(x-48),fusionSourceY:old?.fusionSourceY??(y+18),transformAnimStart:old?.transformAnimStart||0,transformAnimDuration:old?.transformAnimDuration||2400,transformFromForm:old?.transformFromForm??form,transformTargetForm:old?.transformTargetForm??form});
+ remotePlayers.set(id,{userId:id,name:String(p.name||'Võ sinh').slice(0,24),x:old?.x??x,y:old?.y??y,targetX:x,targetY:y,lastSeen:Date.now(),map:Number(p.map),planet,form,fusion:!!p.fusion,fusionMode:p.fusionMode==='potara'?'potara':'regular',facing:Number(p.facing)<0?-1:1,fusionAnimStart:old?.fusionAnimStart||0,fusionAnimDuration:old?.fusionAnimDuration||2800,fusionSourceX:old?.fusionSourceX??(x-48),fusionSourceY:old?.fusionSourceY??(y+18),transformAnimStart:old?.transformAnimStart||0,transformAnimDuration:old?.transformAnimDuration||2400,transformFromForm:old?.transformFromForm??form,transformTargetForm:old?.transformTargetForm??form});
 }
 async function startWorldRealtime(){
  if(!cloudReady||!cloudUserId||!window.nroSupabase)return;
@@ -1750,13 +1750,21 @@ function handleMonsterHitRequest(payload){
  if(!Number.isFinite(requestedDamage)||requestedDamage<=0)return;
  const presence=worldChannel&&worldChannel.presenceState?worldChannel.presenceState():{};
  if(!Object.prototype.hasOwnProperty.call(presence,payload.attackerId))return;
+ const remote=remotePlayers.get(payload.attackerId);
+ const now=Date.now();
+ // Require a fresh position from the shared map-presence channel.
+ if(!remote||remote.map!==activeMap||remote.planet!==selectedPlanet||!Number.isFinite(remote.lastSeen)||now-remote.lastSeen>1500)return;
  const m=monsters.find(item=>monsterNetworkKey(item)===payload.key);
  if(!m)return;
  if(!m.alive){sendMonsterNetworkState(m,'',0);return;}
- // Client broadcasts are untrusted: cap one remote hit and throttle repeated hits.
- const now=Date.now(),rateKey=payload.attackerId+'|'+payload.key,last=remoteHitCooldowns.get(rateKey)||0;
+ // Reject hits from outside the combat area; position is refreshed by the map channel.
+ const attackerX=Number.isFinite(remote.targetX)?remote.targetX:remote.x;
+ const attackerY=Number.isFinite(remote.targetY)?remote.targetY:remote.y;
+ if(!Number.isFinite(attackerX)||!Number.isFinite(attackerY)||Math.hypot(attackerX-m.x,attackerY-m.y)>340)return;
+ // Throttle per attacker, not per monster, to prevent rapid target switching.
+ const last=remoteHitCooldowns.get(payload.attackerId)||0;
  if(now-last<280)return;
- remoteHitCooldowns.set(rateKey,now);
+ remoteHitCooldowns.set(payload.attackerId,now);
  if(remoteHitCooldowns.size>500){for(const [key,time] of remoteHitCooldowns){if(now-time>10000)remoteHitCooldowns.delete(key);}if(remoteHitCooldowns.size>500)remoteHitCooldowns.clear();}
  const perHitCap=Math.max(1,Math.floor(Math.max(1,Number(m.maxHp)||1)*.15));
  const dealt=Math.min(Math.max(1,Math.floor(requestedDamage)),perHitCap,Math.max(0,m.hp));
