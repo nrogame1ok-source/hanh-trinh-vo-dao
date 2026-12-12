@@ -1077,7 +1077,7 @@ document.getElementById('inventoryEquipmentTabs').addEventListener('click',e=>{c
 document.getElementById('inventoryStatGrid').addEventListener('click',e=>{const b=e.target.closest('[data-stat-up]');if(!b)return;const original=document.querySelector('#statGrid [data-stat-up="'+b.dataset.statUp+'"][data-stat-count="'+b.dataset.statCount+'"]');if(original)original.click();});
 document.getElementById('inventoryOpenSkillPanel').addEventListener('click',()=>openSkillMenu());
 document.getElementById('inventorySkillCards').addEventListener('click',e=>{const b=e.target.closest('[data-skill-up],[data-earth-skill-up]');if(!b)return;const sel=b.hasAttribute('data-skill-up')?'#skillUpgradeGrid [data-skill-up="'+b.dataset.skillUp+'"]':'#earthSkillUpgradeGrid [data-earth-skill-up]';const original=document.querySelector(sel);if(original){original.click();setInventoryTab('skills');}});
-document.getElementById('inventoryFunctionSkills').addEventListener('click',()=>openSkillMenu());
+document.getElementById('inventoryFunctionSkills').addEventListener('click',()=>setInventoryTab('skills'));
 document.getElementById('inventoryFunctionAuto').addEventListener('click',()=>document.getElementById('autoFarmBtn').click());
 document.getElementById('inventoryFunctionDisciple').addEventListener('click',()=>document.getElementById('discipleBtn').click());
 document.getElementById('inventoryFunctionProfile').addEventListener('click',()=>document.getElementById('planetMenuBtn').click());
