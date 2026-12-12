@@ -1264,6 +1264,12 @@ function giveLoot(m){
    }
   }
   if((m.isSuper&&Math.random()<.001)||(m.isElite&&Math.random()<.003)){const gem=createSpl();groundLoot.push({kind:'spl',item:gem,x:m.x+((Math.random()-.5)*42),y:m.y+24,vy:0,life:60});rewards.push('💎 '+splText(gem)+' rơi xuống đất · Đến gần để nhặt');}
+  // Vật phẩm cực hiếm khi hạ quái: Đậu thần và Ngọc Rồng.
+  if(Math.random()<.0005&&dropQuestItem('senzu_bean',m.x+((Math.random()-.5)*34),m.y+22))rewards.push('🫘 ĐẬU THẦN RƠI RA! · Đến gần để nhặt');
+  for(let star=1;star<=7;star++){
+   const rate=star<=4?.0004:.0015;
+   if(Math.random()<rate&&dropQuestItem('dragon_ball_'+star,m.x+((Math.random()-.5)*42),m.y+26))rewards.push('🔮 NGỌC RỒNG '+star+' SAO RƠI RA! · Đến gần để nhặt');
+  }
   return rewards;
 }
 
@@ -1313,7 +1319,7 @@ function makeQuestItem(id){
 }
 function dropQuestItem(id,x,y){
  const item=makeQuestItem(id);if(!item)return false;
- if((id==='senzu_bean'||id==='dragon_ball_7')&&(getQuestItemCount(id)>0||groundLoot.some(drop=>drop.item?.id===id)))return false;
+ if((id==='senzu_bean'||dragonBallItemIds.includes(id))&&(getQuestItemCount(id)>0||groundLoot.some(drop=>drop.item?.id===id)))return false;
  groundLoot.push({kind:'item',item,x,y,vy:0,life:id==='senzu_bean'?3600:60});
  return true;
 }
@@ -1335,7 +1341,7 @@ function chapterOneHudText(){
  return step.brief+' ('+Math.min(step.need,missionProgress)+'/'+step.need+')';
 }
 function chapterOneMissionTarget(){
- if(missionState===1&&missionStage===0&&getQuestItemCount('senzu_bean')===0)return {map:0,npc:'pickup',x:1450,y:world.h*.52,name:'Đậu thần'};
+ if(missionState===1&&missionStage===0&&getQuestItemCount('senzu_bean')===0)return {map:0,npc:'pickup',x:450,y:world.h/2-145,name:'Đậu thần'};
  return {map:0,npc:'master',x:elder.x,y:elder.y,name:'Ông Gohan'};
 }
 function interactChapterOne(){
@@ -1906,7 +1912,7 @@ function update(dt){
  if(playerDead)return;
  normalizePlayerWorldPosition();
  const senzuCooldown=24*60*60*1000,senzuNextAt=Math.max(0,Number(hero.senzuNextAt)||0);
- if(activeMap===0&&Date.now()>=senzuNextAt&&Math.hypot(player.x-1450,player.y-world.h*.52)<=48&&inventory.length<100){
+ if(activeMap===0&&Date.now()>=senzuNextAt&&Math.hypot(player.x-450,player.y-(world.h/2-145))<=58&&inventory.length<100){
   const bean=makeQuestItem('senzu_bean');inventory.push(bean);hero.senzuNextAt=Date.now()+senzuCooldown;
   status.textContent='🫘 Thu thập Đậu thần thành công! Cây sẽ mọc quả tiếp theo sau 24 giờ.';
   if(mainChapter===1&&missionStage===0&&missionState===1)updateChapterOneProgress();
@@ -2861,7 +2867,7 @@ function draw(timeMs=0){
  for(const t of trees){if(t.x<mapStart||t.x>=mapEnd)continue;drawMapFoliage(t,activeMap)}
  // Cây Đậu Thần cổ thụ tại Làng Kakarot: vị trí cố định của nhiệm vụ đầu tiên.
  if(activeMap===0){
-  const tx=1450,ty=world.h*.52,senzuReadyAt=Math.max(0,Number(hero.senzuNextAt)||0),beanReady=Date.now()>=senzuReadyAt;
+  const tx=450,ty=world.h/2-145,senzuReadyAt=Math.max(0,Number(hero.senzuNextAt)||0),beanReady=Date.now()>=senzuReadyAt;
   ctx.save();ctx.translate(tx,ty);
   ctx.fillStyle='#17251d88';ctx.beginPath();ctx.ellipse(0,8,49,13,0,0,Math.PI*2);ctx.fill();
   ctx.shadowColor='#75d879';ctx.shadowBlur=beanReady?22:8;
