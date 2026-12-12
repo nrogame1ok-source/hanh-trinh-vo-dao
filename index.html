@@ -1137,7 +1137,28 @@ function stopCloudSync(){
 }
 window.nroStartCloudSync=initializeCloudSave;
 window.nroStopCloudSync=stopCloudSync;
-function isValidSaveData(data){if(!data||typeof data!=='object'||Array.isArray(data)||!data.hero||typeof data.hero!=='object'||Array.isArray(data.hero)||!Array.isArray(data.inventory)||!data.player||typeof data.player!=='object')return false;const chapter=data.mainChapter===undefined?1:Number(data.mainChapter),state=data.missionState===undefined?0:Number(data.missionState),progress=data.missionProgress===undefined?0:Number(data.missionProgress);if(!Number.isInteger(chapter)||chapter<1||chapter>21||!Number.isInteger(state)||state<0||state>2||!Number.isInteger(progress)||progress<0||progress>1000)return false;if(chapter===21){if(state!==0||progress!==0)return false;}else{const mission=mainMissions[chapter-1];if(!mission||progress>mission.need||(state===0&&progress!==0)||(state===1&&progress>=mission.need)||(state===2&&progress!==mission.need))return false;}return Number.isFinite(Number(data.player.x))&&Number.isFinite(Number(data.player.y));}
+function isValidSaveData(data){
+ if(!data||typeof data!=='object'||Array.isArray(data)||!data.hero||typeof data.hero!=='object'||Array.isArray(data.hero)||!Array.isArray(data.inventory)||data.inventory.length>100||!data.player||typeof data.player!=='object'||Array.isArray(data.player))return false;
+ const numericHeroFields=['sm','level','exp','next','hp','maxHp','ki','maxKi','coins','potential','statHp','statKi','statDamage','statArmor','statCrit','statCritDamage'];
+ for(const key of numericHeroFields){if(data.hero[key]!==undefined&&(!Number.isFinite(Number(data.hero[key]))||Number(data.hero[key])<0))return false;}
+ if(data.hero.name!==undefined&&(typeof data.hero.name!=='string'||data.hero.name.length>40))return false;
+ if(data.hero.level!==undefined&&(!Number.isInteger(Number(data.hero.level))||Number(data.hero.level)<1))return false;
+ if(data.hero.maxHp!==undefined&&Number(data.hero.maxHp)<=0)return false;
+ if(data.hero.maxKi!==undefined&&Number(data.hero.maxKi)<=0)return false;
+ if(data.hero.skillLevels!==undefined&&(!Array.isArray(data.hero.skillLevels)||data.hero.skillLevels.length>8||data.hero.skillLevels.some(v=>!Number.isInteger(Number(v))||Number(v)<0||Number(v)>20)))return false;
+ if(data.equipped!==undefined&&(!data.equipped||typeof data.equipped!=='object'||Array.isArray(data.equipped)))return false;
+ if(data.splInventory!==undefined&&(!Array.isArray(data.splInventory)||data.splInventory.length>100))return false;
+ for(const unit of [data.disciple,data.discipleSupport])if(unit!==undefined&&unit!==null&&(typeof unit!=='object'||Array.isArray(unit)))return false;
+ const x=Number(data.player.x),y=Number(data.player.y);
+ if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>60000||y<0||y>2300)return false;
+ if(data.activeMap!==undefined&&(!Number.isInteger(Number(data.activeMap))||Number(data.activeMap)<0||Number(data.activeMap)>=mapZones.length))return false;
+ if(data.selectedPlanet!==undefined&&data.selectedPlanet!==null&&!planetProfiles[data.selectedPlanet])return false;
+ const chapter=data.mainChapter===undefined?1:Number(data.mainChapter),state=data.missionState===undefined?0:Number(data.missionState),progress=data.missionProgress===undefined?0:Number(data.missionProgress);
+ if(!Number.isInteger(chapter)||chapter<1||chapter>21||!Number.isInteger(state)||state<0||state>2||!Number.isInteger(progress)||progress<0||progress>1000)return false;
+ if(chapter===21){if(state!==0||progress!==0)return false;}
+ else{const mission=mainMissions[chapter-1];if(!mission||progress>mission.need||(state===0&&progress!==0)||(state===1&&progress>=mission.need)||(state===2&&progress!==mission.need))return false;}
+ return true;
+}
 function parseValidSave(raw){try{const data=typeof raw==='string'?JSON.parse(raw):raw;return isValidSaveData(data)?data:null;}catch(e){return null;}}
 function buildSaveData(){hero.transformStage=selectedTransformStage;hero.activeTransformStage=activeTransformStage;return {mapLayoutVersion:3,hero,player:{x:player.x,y:player.y},activeMap,selectedPlanet,inventory,equipped,splInventory,mainChapter,missionState,missionProgress,worldBossDefeated,worldBossSpawned,disciple,discipleSupport,potaraOwned,fusionTime:fusionMode==='potara'?'permanent':Math.max(0,fusionTime),fusionMode};}
 function saveGame(){try{const data=buildSaveData();if(!isValidSaveData(data))throw new Error('Invalid save structure');const next=JSON.stringify(data);const previous=localStorage.getItem(SAVE_KEY);if(previous&&parseValidSave(previous))localStorage.setItem(BACKUP_KEY,previous);localStorage.setItem(SAVE_KEY,next);queueCloudSave(next);}catch(e){status.textContent='Không thể lưu dữ liệu trên trình duyệt này.';console.warn('Save write blocked',e);}}
