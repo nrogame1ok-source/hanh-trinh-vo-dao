@@ -2582,6 +2582,36 @@ function drawMapLighting(zoneIndex,sx,timeMs=0){
  ctx.globalAlpha=cave?.72:.35;ctx.fillStyle=edge;ctx.fillRect(sx,0,MAP_WIDTH,world.h);
  ctx.restore();
 }
+// Ảnh nền map Làng Kakarot lấy từ API ảnh map DataNRO (Map 14).
+const kakarotMapImage=new Image();
+kakarotMapImage.src='https://electroheavenvn.github.io/DataNRO/TeaMobi/Maps/14.png';
+function drawKakarotMapAsset(sx,timeMs=0){
+ ctx.save();
+ ctx.beginPath();ctx.rect(sx,0,MAP_WIDTH,world.h);ctx.clip();
+ const sky=ctx.createLinearGradient(0,0,0,world.h);
+ sky.addColorStop(0,'#83c9e8');sky.addColorStop(.52,'#c7e5ce');sky.addColorStop(1,'#e4d59a');
+ ctx.fillStyle=sky;ctx.fillRect(sx,0,MAP_WIDTH,world.h);
+ if(kakarotMapImage.complete&&kakarotMapImage.naturalWidth>0){
+  // Map 14 là ảnh toàn cảnh ngang; giữ trọn chiều rộng map và khớp trục đất gameplay.
+  const imageHeight=MAP_WIDTH*kakarotMapImage.naturalHeight/kakarotMapImage.naturalWidth;
+  const drawHeight=Math.min(world.h,Math.max(GROUND_Y+110,imageHeight));
+  const drawY=world.h-drawHeight;
+  ctx.drawImage(kakarotMapImage,sx,drawY,MAP_WIDTH,drawHeight);
+  // Phủ nhẹ lớp đất ở chân để mép ảnh hòa với mặt đất va chạm của game.
+  const groundShade=ctx.createLinearGradient(0,GROUND_Y-12,0,world.h);
+  groundShade.addColorStop(0,'rgba(67,91,53,0)');
+  groundShade.addColorStop(.16,'rgba(67,91,53,.12)');
+  groundShade.addColorStop(1,'rgba(31,38,29,.2)');
+  ctx.fillStyle=groundShade;ctx.fillRect(sx,GROUND_Y-12,MAP_WIDTH,world.h-GROUND_Y+12);
+ }else{
+  ctx.restore();
+  drawKakarotBackdrop(sx,timeMs);
+  drawKakarotLandmarks(sx);
+  drawSideScrollGround(0,sx,timeMs);
+  return;
+ }
+ ctx.restore();
+}
 function drawKakarotBackdrop(sx,timeMs=0){
  const w=MAP_WIDTH,h=world.h;ctx.save();ctx.beginPath();ctx.rect(sx,0,w,h);ctx.clip();
  const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#83c9e8');sky.addColorStop(.48,'#c7e5ce');sky.addColorStop(1,'#e4d59a');ctx.fillStyle=sky;ctx.fillRect(sx,0,w,h);
@@ -2930,7 +2960,15 @@ function draw(timeMs=0){
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
  ctx.save();ctx.translate(-camX,-camY);
  for(const drop of groundLoot){if(Math.floor(drop.x/MAP_WIDTH)!==activeMap)continue;const pulse=.5+.5*Math.sin(timeMs/180+drop.x);ctx.save();ctx.globalAlpha=Math.min(1,drop.life/8);ctx.shadowBlur=18;ctx.shadowColor=drop.kind==='spl'?'#67cfff':drop.item?.id==='senzu_bean'?'#8ce68c':'#ffd36d';ctx.fillStyle=drop.kind==='spl'?'#54cfff':drop.item?.id==='senzu_bean'?'#62b96e':'#f5c45e';ctx.beginPath();ctx.ellipse(drop.x,drop.y+9,13,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.75+pulse*.25;ctx.fillStyle=drop.kind==='spl'?'#9cecff':'#ffe8a1';ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();if(drop.kind==='spl'){ctx.moveTo(drop.x,drop.y-13);ctx.lineTo(drop.x+10,drop.y-2);ctx.lineTo(drop.x,drop.y+8);ctx.lineTo(drop.x-10,drop.y-2);ctx.closePath();}else{ctx.fillRect(drop.x-9,drop.y-11,18,18);ctx.rect(drop.x-9,drop.y-11,18,18);}ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#101827';ctx.fillStyle='#fff4c8';ctx.strokeText(drop.kind==='spl'?'SPL':(drop.item.icon||'')+' '+drop.item.name,drop.x,drop.y-20);ctx.fillText(drop.kind==='spl'?'SPL':(drop.item.icon||'')+' '+drop.item.name,drop.x,drop.y-20);ctx.restore();}
- const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawMapDepthLayers(activeMap,sx,timeMs);drawTerrainDetails(activeMap,sx);drawMapLandmarks(activeMap,sx);drawMapAtmosphere(activeMap,sx,timeMs);drawMapLighting(activeMap,sx,timeMs);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const roadPath=()=>{const gy=GROUND_Y-27;ctx.beginPath();ctx.moveTo(sx+20,gy);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,gy-4,sx+MAP_WIDTH*.42,gy+4,sx+MAP_WIDTH*.62,gy);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,gy-3,sx+MAP_WIDTH*.88,gy+3,sx+MAP_WIDTH-20,gy);};
+ const zone=mapZones[activeMap],sx=mapStart;
+ if(activeMap===0){
+  // Làng Kakarot dùng ảnh toàn cảnh Map 14; giữ NPC, quái, cổng và va chạm hiện có.
+  drawKakarotMapAsset(sx,timeMs);
+  ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';
+  ctx.lineWidth=4;ctx.strokeStyle='#17251d';ctx.strokeText('LÀNG KAKAROT',sx+MAP_WIDTH/2,82);
+  ctx.fillText('LÀNG KAKAROT',sx+MAP_WIDTH/2,82);
+ }else{
+ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawMapDepthLayers(activeMap,sx,timeMs);drawTerrainDetails(activeMap,sx);drawMapLandmarks(activeMap,sx);drawMapAtmosphere(activeMap,sx,timeMs);drawMapLighting(activeMap,sx,timeMs);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const roadPath=()=>{const gy=GROUND_Y-27;ctx.beginPath();ctx.moveTo(sx+20,gy);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,gy-4,sx+MAP_WIDTH*.42,gy+4,sx+MAP_WIDTH*.62,gy);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,gy-3,sx+MAP_WIDTH*.88,gy+3,sx+MAP_WIDTH-20,gy);};
  // Trục đường có lề tối, mặt đường theo màu vùng và vạch dẫn hướng ở giữa.
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  roadPath();ctx.strokeStyle='#18211f88';ctx.lineWidth=78;ctx.stroke();
@@ -2940,6 +2978,8 @@ function draw(timeMs=0){
  // Đường viền sáng mảnh giúp nhận ra mép đường trên cả nền sáng lẫn tối.
  roadPath();ctx.strokeStyle='#fff0c044';ctx.globalAlpha=1;ctx.lineWidth=2;ctx.stroke();ctx.restore();
  drawRoadWayfinding(sx,activeMap);drawCampTrailNetwork(activeMap,sx);drawBossArenas(activeMap);drawMapObstacles(activeMap);drawMonsterCampMarkers(activeMap);drawSideScrollGround(activeMap,sx,timeMs);ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillText('CHƯƠNG '+(activeMap+1)+' · '+zone.short,sx+MAP_WIDTH/2,82);
+ 
+ }
  // Cổng quay lại map trước ở đầu đường và cổng sang map ở cuối đường.
  const gateY=GROUND_Y-38;
  function drawGate(gx,label,open){
