@@ -1608,19 +1608,8 @@ function getDisciplePathDirection(unit,goalX,goalY,dt,nav){
  return len>5?{x:dx/len,y:dy/len,dx,dy}:{x:0,y:0,dx:0,dy:0};
 }
 function getAutoFarmDirection(target,preferredRange,dt){
- const dx=target.x-player.x,dy=target.y-player.y,dist=Math.hypot(dx,dy)||1;
- if(dist<=preferredRange)return {x:0,y:0};
- autoFarmNav.replan=Math.max(0,autoFarmNav.replan-dt);
- const targetMoved=Math.hypot(target.x-autoFarmNav.lastX,target.y-autoFarmNav.lastY)>65;
- if(autoFarmNav.target!==target||autoFarmNav.map!==activeMap||autoFarmNav.replan<=0||targetMoved){
-  autoFarmNav.target=target;autoFarmNav.map=activeMap;autoFarmNav.path=buildMissionNavPath(target.x,target.y,activeMap)||[];autoFarmNav.index=0;autoFarmNav.replan=.65;autoFarmNav.lastX=target.x;autoFarmNav.lastY=target.y;
- }
- while(autoFarmNav.index<autoFarmNav.path.length&&distance(player,autoFarmNav.path[autoFarmNav.index])<24)autoFarmNav.index++;
- if(autoFarmNav.index<autoFarmNav.path.length){const point=autoFarmNav.path[autoFarmNav.index],px=point.x-player.x,py=point.y-player.y,len=Math.hypot(px,py)||1;return {x:px/len,y:py/len};}
- // Không lao thẳng vào mục tiêu khi A* không tìm được đường: tránh kẹt hoặc ép xuyên vật cản.
- // Thử lập lại đường ngắn sau một nhịp; trong lúc chờ giữ nhân vật đứng an toàn.
- autoFarmNav.replan=Math.min(autoFarmNav.replan,.25);
- return {x:0,y:0};
+ const dx=target.x-player.x;
+ return {x:Math.abs(dx)<=preferredRange?0:Math.sign(dx),y:0};
 }
 const monsters=[];
 const damageTexts=[];
@@ -2043,14 +2032,14 @@ function update(dt){
  }else{supportBuffTime=0;supportDamagePct=0;discipleShieldHP=0;}
  if(mainChapter>=8&&selectedPlanet&&!worldBossSpawned&&!worldBossDefeated){const type='worldboss_'+selectedPlanet;worldBoss=addMonster(type,Math.min(world.w-230,(mainChapter-1)*MAP_WIDTH+2100),world.h-250);worldBoss.worldBoss=true;worldBoss.leash=260;worldBossSpawned=true;status.textContent='BOSS THẾ GIỚI XUẤT HIỆN: '+monsterTypes[type].name+'!';}
  const mapBossTypes=new Set(['boss','serpent','dark','phoenix','dodoria','zarbon','ginyu','frieza','android20','android18','cell','perfect_cell','dabura','majin_buu','kid_buu']);const mapBosses=monsters.filter(m=>Math.floor(m.homeX/MAP_WIDTH)===activeMap&&(m.worldBoss||m.isStoryBoss||mapBossTypes.has(m.baseType||m.type)));const currentBoss=mapBosses.find(m=>m.alive)||mapBosses[0];if(currentBoss){const bd=monsterTypes[currentBoss.type];worldBossBar.style.display='block';if(!currentBoss.alive){worldBossName.textContent='⏳ '+bd.name+' ĐANG HỒI SINH';worldBossFill.style.width='0%';worldBossHp.textContent='Trở lại sau: '+Math.ceil(currentBoss.respawn||0)+' giây';}else{worldBossName.textContent=(currentBoss.worldBoss?'⚠ BOSS THẾ GIỚI: ':'👑 BOSS BẢN ĐỒ: ')+bd.name;worldBossFill.style.width=Math.max(0,currentBoss.hp/currentBoss.maxHp*100)+'%';worldBossHp.textContent=Math.max(0,Math.ceil(currentBoss.hp))+' / '+currentBoss.maxHp+' HP';}}else worldBossBar.style.display='none';
- let x=input.x;const autoTarget=getAutoTarget();const jumpRequested=input.y<-.55||keys.has('arrowup')||keys.has('w')||keys.has(' ')||(autoFarm&&!!autoTarget?.isFlying&&Math.abs(autoTarget.x-player.x)<170);if(transformFlashTime>0)x=0;if(autoFarm&&autoFarmAnchor&&autoFarmAnchor.map===activeMap){if(autoTarget){let preferredRange=62;if(selectedPlanet==='earth'&&hero.ki>=6&&skillCooldowns[0]<=0){preferredRange=85;}else if(selectedPlanet==='xayda'){if(hero.ki>=20&&skillCooldowns[1]<=0){preferredRange=210;}else if(hero.ki>=5&&skillCooldowns[0]<=0){preferredRange=85;}}else if(hero.ki>=(autoSettings.saveKi?10:0)&&skillCooldowns[0]<=0){preferredRange=165;}const autoDir=getAutoFarmDirection(autoTarget,preferredRange,dt);x=autoDir.x;}else{autoFarmNav.target=null;autoFarmNav.path=[];autoFarmNav.index=0;if(autoMode==='boss')x=0;else{const dx=autoFarmAnchor.x-player.x;x=Math.abs(dx)>18?Math.sign(dx):0;}}}else{autoFarmNav.target=null;autoFarmNav.path=[];autoFarmNav.index=0;}
+ let x=input.x;const autoTarget=getAutoTarget();const manualJumpRequested=input.y<-.55||keys.has('arrowup')||keys.has('w')||keys.has(' ');const jumpRequested=manualJumpRequested||(autoFarm&&!!autoTarget?.isFlying&&Math.abs(autoTarget.x-player.x)<170);if(transformFlashTime>0)x=0;if(autoFarm&&autoFarmAnchor&&autoFarmAnchor.map===activeMap){if(autoTarget){let preferredRange=62;if(selectedPlanet==='earth'&&hero.ki>=6&&skillCooldowns[0]<=0){preferredRange=85;}else if(selectedPlanet==='xayda'){if(hero.ki>=20&&skillCooldowns[1]<=0){preferredRange=210;}else if(hero.ki>=5&&skillCooldowns[0]<=0){preferredRange=85;}}else if(hero.ki>=(autoSettings.saveKi?10:0)&&skillCooldowns[0]<=0){preferredRange=165;}const autoDir=getAutoFarmDirection(autoTarget,preferredRange,dt);x=autoDir.x;}else{autoFarmNav.target=null;autoFarmNav.path=[];autoFarmNav.index=0;if(autoMode==='boss')x=0;else{const dx=autoFarmAnchor.x-player.x;x=Math.abs(dx)>18?Math.sign(dx):0;}}}else{autoFarmNav.target=null;autoFarmNav.path=[];autoFarmNav.index=0;}
   if(keys.has('arrowleft')||keys.has('a'))x-=1;
   if(keys.has('arrowright')||keys.has('d'))x+=1;
   if(missionAutoNav.active){if(Math.abs(input.x)>.15||keys.size){stopMissionAutoNav('Đã hủy tự tìm đường vì bạn điều khiển nhân vật.');}else{const navDir=getMissionAutoNavDirection();if(navDir)x=navDir.x;}}
   if(transformFlashTime>0||fusionAnimTime>0)x=0;
   const chargingSkill3=selectedPlanet==='xayda'&&xaydaRegenTime>0;if(chargingSkill3&&(Math.abs(x)>.08||jumpRequested))finishXaydaRegen(true);
   x=Math.max(-1,Math.min(1,x));
-  if(jumpRequested&&!jumpHeld&&player.onGround&&!chargingSkill3){player.vy=-760;player.onGround=false;}jumpHeld=jumpRequested;
+  if(jumpRequested&&!jumpHeld&&player.onGround&&!chargingSkill3){player.vy=-760;player.onGround=false;}jumpHeld=manualJumpRequested;
   player.vy=(player.vy||0)+1650*dt;player.y+=player.vy*dt;if(player.y>=GROUND_Y){player.y=GROUND_Y;player.vy=0;player.onGround=true;}else player.onGround=false;
   const mapMinX=activeMap*MAP_WIDTH+player.r,mapMaxX=(activeMap+1)*MAP_WIDTH-player.r;const moveSpeed=player.speed*((sprintKeyHeld||sprintToggleOn)?1.65:1);const wantedX=player.x+x*moveSpeed*dt;if((wantedX<mapMinX&&x<0)||(wantedX>mapMaxX&&x>0)){status.textContent='🗺️ Mở BẢN ĐỒ để chuyển sang khu vực khác.';}player.x=Math.max(mapMinX,Math.min(mapMaxX,wantedX));
  // Cổng quay lại map trước nằm ở đầu con đường.
