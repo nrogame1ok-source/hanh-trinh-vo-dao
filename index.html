@@ -1772,28 +1772,41 @@ function finishPlayerRevive(useBean){
  if(useBean&&index<0){status.textContent='Bạn không còn Đậu thần để hồi sinh.';return;}
  if(useBean){inventory.splice(index,1);status.textContent='🫘 Đậu thần đã hồi sinh bạn · HP/KI đầy 100%!';}
  else{activeMap=0;player.x=90;player.y=world.h/2;status.textContent='🏡 Bạn đã trở về Làng Kakarot để hồi sức.';}
- hero.hp=hero.maxHp;hero.ki=hero.maxKi;playerDead=false;teleportDisciplesToMaster();renderInventory();updateHud();saveGame();
- dialogBox.hidden=true;document.getElementById('deathChoices').hidden=true;dialogNext.hidden=false;
+ hero.hp=hero.maxHp;hero.ki=hero.maxKi;playerDead=false;
+ try{teleportDisciplesToMaster();}catch(e){console.warn('Không thể đưa đệ tử về cạnh người chơi:',e);}
+ renderInventory();updateHud();saveGame();
+ const overlay=document.getElementById('deathOverlayRebuilt');if(overlay)overlay.remove();
+ const oldChoices=document.getElementById('deathChoices');if(oldChoices)oldChoices.hidden=true;
+ dialogBox.hidden=true;dialogBox.style.display='';dialogNext.hidden=false;
 }
 function handlePlayerDeath(){
  if(playerDead)return;
- playerDead=true;autoFarm=false;autoTarget=null;stopMissionAutoNav();input.x=0;input.y=0;resetStick();
- // Đóng các cửa sổ đang mở để màn hình lựa chọn không bị lớp giao diện khác che khuất.
- ['inventoryPanel','shopPanel','mapPanel','skillPanel','characterInfoPanel','disciplePanel','settingsPanel','autoPanel'].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.classList.remove('open');});
- const hasBean=inventory.some(item=>item?.id==='senzu_bean');
- // Tách overlay khỏi mọi panel/tab và gắn trực tiếp vào body để không bị stacking context che khuất.
- const choices=document.getElementById('deathChoices'),revive=document.getElementById('deathRevive');
- document.body.appendChild(choices);
- dialogAction=null;dialogBox.hidden=true;dialogBox.style.display='none';dialogNext.hidden=false;
- document.getElementById('deathTitle').textContent='Bạn đã gục ngã!';
- document.getElementById('deathText').textContent='Chọn cách tiếp tục: '+(hasBean?'Bạn có Đậu thần, có thể hồi sinh ngay tại chỗ.':'Bạn không có Đậu thần; hãy về Làng Kakarot để hồi sức.');
- choices.hidden=false;choices.removeAttribute('hidden');choices.style.setProperty('display','flex','important');choices.style.setProperty('visibility','visible','important');choices.style.setProperty('opacity','1','important');choices.style.setProperty('z-index','2147483647','important');
- revive.disabled=!hasBean;revive.textContent=hasBean?'🫘 HỒI SINH BẰNG ĐẬU THẦN':'🫘 KHÔNG CÓ ĐẬU THẦN';
- document.getElementById('deathReturn').disabled=false;
+ // Dựng một overlay mới hoàn toàn, không dùng dialogBox/deathChoices cũ hoặc CSS của panel.
+ const previous=document.getElementById('deathOverlayRebuilt');if(previous)previous.remove();
+ const hasBean=Array.isArray(inventory)&&inventory.some(item=>item?.id==='senzu_bean');
+ const overlay=document.createElement('div');overlay.id='deathOverlayRebuilt';
+ Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'2147483647',display:'flex',alignItems:'center',justifyContent:'center',padding:'18px',boxSizing:'border-box',background:'rgba(3,8,16,.94)',pointerEvents:'auto',visibility:'visible',opacity:'1'});
+ const panel=document.createElement('section');
+ Object.assign(panel.style,{width:'min(360px,94vw)',boxSizing:'border-box',padding:'24px 20px',border:'2px solid #d4b46b',borderRadius:'14px',background:'linear-gradient(160deg,#263b55,#101827)',boxShadow:'0 16px 60px #000',color:'#fff',fontFamily:'system-ui,sans-serif',display:'flex',flexDirection:'column',gap:'14px',textAlign:'center'});
+ const heading=document.createElement('h2');heading.textContent='BẠN ĐÃ GỤC NGÃ!';Object.assign(heading.style,{margin:'0',fontSize:'22px',color:'#f6d98e'});
+ const message=document.createElement('p');message.textContent=hasBean?'Bạn có Đậu thần. Có thể hồi sinh ngay tại chỗ.':'Bạn không có Đậu thần. Hãy về Làng Kakarot để hồi sức.';Object.assign(message.style,{margin:'0',lineHeight:'1.55',fontSize:'14px',color:'#f3eddf'});
+ const makeButton=(label,bg)=>{const b=document.createElement('button');b.type='button';b.textContent=label;Object.assign(b.style,{width:'100%',minHeight:'48px',padding:'12px',border:'1px solid #e4c47b',borderRadius:'8px',background:bg,color:'#fff',fontSize:'14px',fontWeight:'900',cursor:'pointer'});return b;};
+ const revive=makeButton(hasBean?'🫘 HỒI SINH BẰNG ĐẬU THẦN':'🫘 KHÔNG CÓ ĐẬU THẦN','#28583f');revive.disabled=!hasBean;
+ if(!hasBean){revive.style.opacity='.45';revive.style.cursor='not-allowed';}
+ const goHome=makeButton('🏡 VỀ LÀNG KAKAROT','#344e6b');
+ revive.addEventListener('click',()=>{if(!revive.disabled)finishPlayerRevive(true);});
+ goHome.addEventListener('click',()=>finishPlayerRevive(false));
+ panel.append(heading,message,revive,goHome);overlay.appendChild(panel);
+ // Gắn lên body trước, sau đó mới khóa game để nếu UI có lỗi vẫn không kẹt trạng thái.
+ document.body.appendChild(overlay);
+ playerDead=true;
+ try{autoFarm=false;autoTarget=null;}catch(e){}
+ try{stopMissionAutoNav();}catch(e){console.warn('Dừng tự tìm đường thất bại:',e);}
+ try{input.x=0;input.y=0;}catch(e){}
+ try{if(typeof resetStick==='function')resetStick();}catch(e){}
+ ['inventoryPanel','shopPanel','mapPanel','skillPanel','characterInfoPanel','disciplePanel','settingsPanel','autoPanel'].forEach(id=>{try{const el=document.getElementById(id);if(el)el.classList.remove('open');}catch(e){}});
+ try{dialogAction=null;dialogBox.hidden=true;dialogBox.style.display='none';}catch(e){}
 }
-document.getElementById('deathRevive').addEventListener('click',()=>finishPlayerRevive(true));
-document.getElementById('deathReturn').addEventListener('click',()=>finishPlayerRevive(false));
-dialogNext.addEventListener('click',closeDialog);
 function interactMission(npc){
  if(mainChapter===1){if(npc==='master')interactChapterOne();else showDialog('Bò Mộng','Chương đầu tiên con hãy làm theo hướng dẫn của Ông Gohan nhé.',null);return;}
  if(mainChapter>mainMissions.length){showDialog(npc==='master'?'Sư phụ':'Bò Mộng','Con đã hoàn thành 10 chương chính tuyến. Hãy tiếp tục rèn luyện sức mạnh!',null);return;}
