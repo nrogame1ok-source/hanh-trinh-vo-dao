@@ -155,7 +155,7 @@
 .transform-help{margin:2px 0 7px;color:#ffe08a;font-size:9px}
 .transform-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 
-<style>#hatMitPanel{display:none;position:fixed;z-index:33;inset:0;align-items:center;justify-content:center;padding:12px;background:#050b13e8;font-family:system-ui,sans-serif}#hatMitPanel.open{display:flex}#hatMitWindow{width:min(460px,96vw);padding:14px;border:2px solid #d4b46b;border-radius:12px;background:linear-gradient(155deg,#263b55,#101827);box-shadow:0 12px 40px #000c}#hatMitWindow header{display:flex;align-items:center;justify-content:space-between;gap:8px}#hatMitWindow h2{margin:0;color:#f5d991;font-size:15px}#hatMitClose{padding:6px 10px;border:1px solid #9aafc2;border-radius:6px;background:#344c67;color:white}#hatMitCoins{margin:10px 0;color:#ffe08a;font-size:12px;font-weight:900}#hatMitItems{display:grid;gap:8px}.hatmit-item{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #657d95;border-radius:8px;background:#14243a}.hatmit-item>span{font-size:25px}.hatmit-item>div{flex:1;min-width:0}.hatmit-item b,.hatmit-item small{display:block}.hatmit-item b{color:#f5d991;font-size:11px}.hatmit-item small,.hatmit-foot{color:#c5d2df;font-size:9px;line-height:1.5}.hatmit-item button{padding:7px 8px;border:1px solid #b89b60;border-radius:5px;background:#805a2d;color:#fff1c5;font-size:10px;font-weight:900;white-space:nowrap}.hatmit-item button:disabled{opacity:.4}.hatmit-foot{display:block;margin-top:10px}</style>
+</style><style>#hatMitPanel{display:none;position:fixed;z-index:33;inset:0;align-items:center;justify-content:center;padding:12px;background:#050b13e8;font-family:system-ui,sans-serif}#hatMitPanel.open{display:flex}#hatMitWindow{width:min(460px,96vw);padding:14px;border:2px solid #d4b46b;border-radius:12px;background:linear-gradient(155deg,#263b55,#101827);box-shadow:0 12px 40px #000c}#hatMitWindow header{display:flex;align-items:center;justify-content:space-between;gap:8px}#hatMitWindow h2{margin:0;color:#f5d991;font-size:15px}#hatMitClose{padding:6px 10px;border:1px solid #9aafc2;border-radius:6px;background:#344c67;color:white}#hatMitCoins{margin:10px 0;color:#ffe08a;font-size:12px;font-weight:900}#hatMitItems{display:grid;gap:8px}.hatmit-item{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #657d95;border-radius:8px;background:#14243a}.hatmit-item>span{font-size:25px}.hatmit-item>div{flex:1;min-width:0}.hatmit-item b,.hatmit-item small{display:block}.hatmit-item b{color:#f5d991;font-size:11px}.hatmit-item small,.hatmit-foot{color:#c5d2df;font-size:9px;line-height:1.5}.hatmit-item button{padding:7px 8px;border:1px solid #b89b60;border-radius:5px;background:#805a2d;color:#fff1c5;font-size:10px;font-weight:900;white-space:nowrap}.hatmit-item button:disabled{opacity:.4}.hatmit-foot{display:block;margin-top:10px}</style>
 </head>
 <body>
 <div id="accountGate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top,#263d59,#080e18 70%);font-family:system-ui,sans-serif;color:#f5edda">
@@ -1763,8 +1763,8 @@ function updateHud(){
 }
 function blackFlagBonusRate(){return hero.blackFlagActive?.10:0;}
 function gainExp(amount){const baseGain=Math.max(0,Math.round(amount*(1+(equipmentPotential/100)+blackFlagBonusRate()))),smBoost=(Number(hero.smBuffUntil)||0)>Date.now()?2:1;hero.sm=(hero.sm||0)+Math.round(baseGain*smBoost);hero.potential=(hero.potential||0)+baseGain;updateHud()}
-function showDialog(title,message,action){dialogTitle.textContent=title;dialogText.textContent=message;dialogAction=action;dialogNext.textContent='TIẾP TỤC';dialogNext.hidden=false;document.getElementById('deathChoices').hidden=true;dialogBox.hidden=false}
-function closeDialog(){dialogBox.hidden=true;if(dialogAction){const fn=dialogAction;dialogAction=null;fn()}dialogNext.textContent='TIẾP TỤC';dialogNext.hidden=false;document.getElementById('deathChoices').hidden=true}
+function showDialog(title,message,action){if(playerDead)return;dialogTitle.textContent=title;dialogText.textContent=message;dialogAction=action;dialogNext.textContent='TIẾP TỤC';dialogNext.hidden=false;document.getElementById('deathChoices').hidden=true;dialogBox.hidden=false}
+function closeDialog(){if(playerDead)return;dialogBox.hidden=true;if(dialogAction){const fn=dialogAction;dialogAction=null;fn()}dialogNext.textContent='TIẾP TỤC';dialogNext.hidden=false;document.getElementById('deathChoices').hidden=true}
 function useBuffItem(index){const item=inventory[index];if(!item||!['buff_sm_x2','buff_damage_x2'].includes(item.id)||playerDead)return;const isSm=item.id==='buff_sm_x2',field=isSm?'smBuffUntil':'damageBuffUntil',label=isSm?'x2 SM':'x2 sát thương',until=Math.max(Date.now(),Number(hero[field])||0)+1800000;if(!confirm('Sử dụng '+item.name+'? Hiệu lực '+label+' trong 30 phút.'))return;inventory.splice(index,1);hero[field]=until;selectedBagIndex=-1;saveGame();renderInventory();updateHud();status.textContent='✨ Đã kích hoạt '+label+' · '+(Math.ceil((until-Date.now())/60000))+' phút!';}
 function useSenzuBean(index){const item=inventory[index];if(!item||item.id!=='senzu_bean'||playerDead)return;if(!confirm('Sử dụng Đậu thần để hồi phục 100% HP và KI?'))return;inventory.splice(index,1);hero.hp=hero.maxHp;hero.ki=hero.maxKi;selectedBagIndex=-1;renderInventory();updateHud();saveGame();status.textContent='🫘 Đã sử dụng Đậu thần · HP và KI hồi phục 100%!'}
 function finishPlayerRevive(useBean){
@@ -1781,12 +1781,13 @@ function handlePlayerDeath(){
  // Đóng các cửa sổ đang mở để màn hình lựa chọn không bị lớp giao diện khác che khuất.
  ['inventoryPanel','shopPanel','mapPanel','skillPanel','characterInfoPanel','disciplePanel','settingsPanel','autoPanel'].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.classList.remove('open');});
  const hasBean=inventory.some(item=>item?.id==='senzu_bean');
- // Bảng hồi sinh là overlay riêng, không nằm trong hộp thoại NPC hay bất kỳ tab nào.
- dialogBox.hidden=true;dialogNext.hidden=false;
+ // Tách overlay khỏi mọi panel/tab và gắn trực tiếp vào body để không bị stacking context che khuất.
  const choices=document.getElementById('deathChoices'),revive=document.getElementById('deathRevive');
+ document.body.appendChild(choices);
+ dialogAction=null;dialogBox.hidden=true;dialogBox.style.display='none';dialogNext.hidden=false;
  document.getElementById('deathTitle').textContent='Bạn đã gục ngã!';
  document.getElementById('deathText').textContent='Chọn cách tiếp tục: '+(hasBean?'Bạn có Đậu thần, có thể hồi sinh ngay tại chỗ.':'Bạn không có Đậu thần; hãy về Làng Kakarot để hồi sức.');
- choices.hidden=false;choices.style.display='flex';
+ choices.hidden=false;choices.removeAttribute('hidden');choices.style.setProperty('display','flex','important');choices.style.setProperty('visibility','visible','important');choices.style.setProperty('opacity','1','important');choices.style.setProperty('z-index','2147483647','important');
  revive.disabled=!hasBean;revive.textContent=hasBean?'🫘 HỒI SINH BẰNG ĐẬU THẦN':'🫘 KHÔNG CÓ ĐẬU THẦN';
  document.getElementById('deathReturn').disabled=false;
 }
