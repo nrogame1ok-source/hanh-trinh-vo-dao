@@ -334,9 +334,9 @@ const MAP_X_SCALE=MAP_WIDTH/1800,MAP_Y_SCALE=world.h/1500;
 const mapLocalX=x=>Math.round(x*MAP_X_SCALE),mapLocalY=y=>Math.round(y*MAP_Y_SCALE);
 const mapZones=[
 {name:'Làng Kakarot',short:'LÀNG KHỞI HÀNH',terrain:'#315b45',accent:'#8eaa65',desc:'Mộc nhân · Khởi đầu'},
-{name:'Sa mạc',short:'SA MẠC',terrain:'#a98a51',accent:'#e0c27b',desc:'Quái cát · Thổ phỉ'},
-{name:'Thung lũng Sao Băng',short:'THUNG LŨNG SAO BĂNG',terrain:'#5c6049',accent:'#b7a56b',desc:'Quái bay canh Sao Băng'},
-{name:'Hang Bọ Cạp',short:'HANG BỌ CẠP',terrain:'#725b42',accent:'#c18a4b',desc:'Quái Mẹ và bọ cạp'},
+{name:'Sa mạc',short:'SA MẠC',terrain:'#a98a51',accent:'#e0c27b',desc:'Khủng long con · Khủng long mẹ · Quái cát'},
+{name:'Thung lũng Sao Băng',short:'THUNG LŨNG SAO BĂNG',terrain:'#5c6049',accent:'#b7a56b',desc:'Khủng long bay con · Quái canh Sao Băng'},
+{name:'Hang Bọ Cạp',short:'HANG BỌ CẠP',terrain:'#725b42',accent:'#c18a4b',desc:'Khủng long bay mẹ · Bọ cạp'},
 {name:'Núi Đá',short:'NÚI ĐÁ',terrain:'#666b70',accent:'#b0b8b5',desc:'Quái Bay và golem'},
 {name:'Căn cứ Pảy Pảy',short:'CĂN CỨ PẢY PẢY',terrain:'#66504a',accent:'#c47d63',desc:'Tàu Pảy Pảy'},
 {name:'Thành phố ma',short:'THÀNH PHỐ MA',terrain:'#46566a',accent:'#9ab7c7',desc:'Quái vật ma quái'},
@@ -1654,7 +1654,7 @@ const monsterTypes={
  majin_buu:{name:'Ma Bư',emoji:'🩷',hp:9800,damage:175,exp:2400,color:'#d77eae'},
  kid_buu:{name:'Ma Bư thuần khiết',emoji:'💗',hp:14500,damage:215,exp:3600,color:'#e78bb9'}
 };
-function addMonster(type,x,y){const d=monsterTypes[type];const mapIndex=Math.max(0,Math.min(mapZones.length-1,Math.floor(x/MAP_WIDTH)));const hpScale=1.35+mapIndex*.08,damageScale=1.25+mapIndex*.07;const maxHp=Math.round(d.hp*hpScale);const isStoryBoss=['dodoria','zarbon','ginyu','frieza','android20','android18','cell','perfect_cell','dabura','kid_buu'].includes(type),isQuestBoss=type==='dino_mother'||type==='flying_dino_mother';const baseKind=String(type).replace(/_(elite|super)$/,'');const isFlying=['flying_dino_baby','flying_dino_mother','bandit','golem','phoenix','boss'].includes(baseKind);const flightHeight=115+(Math.abs(Math.floor(x/110))%3)*26;const spawnY=isFlying?NPC_GROUND_Y-flightHeight:NPC_GROUND_Y;const m={type,x,y:spawnY,homeX:x,homeY:spawnY,mapIndex,leash:isFlying?230:(isStoryBoss||isQuestBoss?210:115),hp:maxHp,maxHp,damage:Math.round(d.damage*damageScale),alive:true,respawn:0,hit:0,attack:0,isStoryBoss,isQuestBoss,isFlying};monsters.push(m);return m}
+function addMonster(type,x,y){const d=monsterTypes[type];const mapIndex=Math.max(0,Math.min(mapZones.length-1,Math.floor(x/MAP_WIDTH)));const hpScale=1.35+mapIndex*.08,damageScale=1.25+mapIndex*.07;const maxHp=Math.round(d.hp*hpScale);const isStoryBoss=['dodoria','zarbon','ginyu','frieza','android20','android18','cell','perfect_cell','dabura','kid_buu'].includes(type),isQuestBoss=type==='dino_mother'||type==='flying_dino_mother';const baseKind=String(type).replace(/_(elite|super)$/,'');const isFlying=['flying_dino_baby','flying_dino_mother','bandit','golem','phoenix','boss','dragon'].includes(baseKind);const flightHeight=115+(Math.abs(Math.floor(x/110))%3)*26;const spawnY=isFlying?NPC_GROUND_Y-flightHeight:NPC_GROUND_Y;const m={type,x,y:spawnY,homeX:x,homeY:spawnY,mapIndex,leash:isFlying?230:(isStoryBoss||isQuestBoss?210:115),hp:maxHp,maxHp,damage:Math.round(d.damage*damageScale),alive:true,respawn:0,hit:0,attack:0,isStoryBoss,isQuestBoss,isFlying};monsters.push(m);return m}
 function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonster(type,zone*MAP_WIDTH+mapLocalX(dx),mapLocalY(y));m.mapIndex=zone;}}
  // Mỗi chương có nhiều bãi quái gần nhau, bố trí thành cụm để dễ nhìn và dễ farm.
  // Bãi farm thử thách riêng cho từng bản đồ: 4 tinh anh + 1 siêu quái.
