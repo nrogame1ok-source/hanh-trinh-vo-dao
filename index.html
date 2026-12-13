@@ -1089,7 +1089,10 @@ async function initializeCloudSave(sessionOverride){
    if(nameInput)nameInput.value=hero.name||'';
    choosePlanet(pendingPlanet);
   };
-  if(row&&!validPendingCloudSave){
+  if(row){
+   // Cloud save is authoritative whenever a server row exists; never replay an old browser queue over a reset/newer cloud save.
+   try{localStorage.removeItem(CLOUD_PENDING_KEY);}catch(e){}
+   validPendingCloudSave=false;storedPendingCloudSave=null;
    const cloudRaw=JSON.stringify(row.save_data);
    localStorage.setItem(SAVE_KEY,cloudRaw);
    loadGame();
