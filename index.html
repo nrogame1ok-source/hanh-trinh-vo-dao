@@ -327,7 +327,8 @@ planetMenuBtn.addEventListener('click',openCharacterInfo);
 
 let vw=innerWidth,vh=innerHeight,dpr=1,last=0;
 const MAP_WIDTH=3000;
- const world={w:MAP_WIDTH*20,h:2300};
+ const world={w:MAP_WIDTH*20,h:1000};
+ const GROUND_Y=world.h-110;
 const MAP_X_SCALE=MAP_WIDTH/1800,MAP_Y_SCALE=world.h/1500;
 const mapLocalX=x=>Math.round(x*MAP_X_SCALE),mapLocalY=y=>Math.round(y*MAP_Y_SCALE);
 const mapZones=[
@@ -353,7 +354,8 @@ const mapZones=[
 {name:'Thánh địa Kaioshin',short:'THÁNH ĐỊA KAIOSHIN',terrain:'#4e6680',accent:'#a5d8e8',desc:'Ma Bư thuần khiết · Kaioshin'}
 ];
 let activeMap=0;
-const player={x:210,y:world.h/2,speed:315,r:17};
+const player={x:210,y:GROUND_Y,speed:315,r:17,vy:0,onGround:true};
+ let jumpHeld=false;
 // Đồng bộ map đang chơi với tọa độ world của nhân vật.
 // Save cũ hoặc save cloud lệch activeMap có thể khiến camera vẽ map khác vị trí nhân vật.
 function normalizePlayerWorldPosition(){
@@ -369,7 +371,7 @@ function normalizePlayerWorldPosition(){
  const start=activeMap*MAP_WIDTH;
  player.x=Math.max(start+player.r,Math.min(start+MAP_WIDTH-player.r,x));
  const y=Number(player.y);
- player.y=Number.isFinite(y)?Math.max(player.r,Math.min(world.h-player.r,y)):world.h/2;
+ player.y=Number.isFinite(y)?Math.max(110,Math.min(GROUND_Y,y)):GROUND_Y;
 }
 const input={x:0,y:0},keys=new Set();
 let activePointer=null,padRect=null,sprintKeyHeld=false,sprintToggleOn=false;
@@ -486,7 +488,7 @@ pad.addEventListener('pointerdown',e=>{e.preventDefault();activePointer=e.pointe
 pad.addEventListener('pointermove',e=>{if(e.pointerId===activePointer){e.preventDefault();setStick(e)}});
 pad.addEventListener('pointerup',e=>{if(e.pointerId===activePointer)resetStick()});
 pad.addEventListener('pointercancel',resetStick);
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='shift'){sprintKeyHeld=true;e.preventDefault();return;}const typing=e.target&&(e.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));if(!typing&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat){if(k==='e'){e.preventDefault();talkBtn.click();return;}if(k==='z'){e.preventDefault();openAutoPanel();return;}if(k==='b'){e.preventDefault();document.getElementById('bagBtn').click();return;}if(k==='m'){e.preventDefault();document.getElementById('mapBtn').click();return;}if(k==='i'){e.preventDefault();document.getElementById('discipleBtn').click();return;}if(k==='c'){e.preventDefault();document.getElementById('blackFlagBtn').click();return;}if(k==='f'){e.preventDefault();document.getElementById('fusionBtn').click();return;}const digit=/^[1-4]$/.test(k)?Number(k)-1:(/^Numpad[1-4]$/.test(e.code)?Number(e.code.slice(-1))-1:-1);if(digit>=0){const button=skillButtons[digit];if(button&&isSkillSlotVisible(digit)&&button.style.display!=='none'){e.preventDefault();button.click();return;}}}if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){keys.add(k);e.preventDefault()}});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='shift'){sprintKeyHeld=true;e.preventDefault();return;}const typing=e.target&&(e.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));if(!typing&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat){if(k==='e'){e.preventDefault();talkBtn.click();return;}if(k==='z'){e.preventDefault();openAutoPanel();return;}if(k==='b'){e.preventDefault();document.getElementById('bagBtn').click();return;}if(k==='m'){e.preventDefault();document.getElementById('mapBtn').click();return;}if(k==='i'){e.preventDefault();document.getElementById('discipleBtn').click();return;}if(k==='c'){e.preventDefault();document.getElementById('blackFlagBtn').click();return;}if(k==='f'){e.preventDefault();document.getElementById('fusionBtn').click();return;}const digit=/^[1-4]$/.test(k)?Number(k)-1:(/^Numpad[1-4]$/.test(e.code)?Number(e.code.slice(-1))-1:-1);if(digit>=0){const button=skillButtons[digit];if(button&&isSkillSlotVisible(digit)&&button.style.display!=='none'){e.preventDefault();button.click();return;}}}if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){keys.add(k);e.preventDefault()}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='shift'){sprintKeyHeld=false;return;}keys.delete(k)});
 sprintToggle.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sprintToggleOn=!sprintToggleOn;updateSprintButton();});
 sprintToggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});
@@ -1167,9 +1169,9 @@ function isValidSaveData(data){
  return true;
 }
 function parseValidSave(raw){try{const data=typeof raw==='string'?JSON.parse(raw):raw;return isValidSaveData(data)?data:null;}catch(e){return null;}}
-function buildSaveData(){hero.transformStage=selectedTransformStage;hero.activeTransformStage=activeTransformStage;return {mapLayoutVersion:5,hero,player:{x:player.x,y:player.y},activeMap,selectedPlanet,inventory,equipped,splInventory,mainChapter,missionState,missionProgress,missionStage,worldBossDefeated,worldBossSpawned,disciple,discipleSupport,potaraOwned,fusionTime:fusionMode==='potara'?'permanent':Math.max(0,fusionTime),fusionMode};}
+function buildSaveData(){hero.transformStage=selectedTransformStage;hero.activeTransformStage=activeTransformStage;return {mapLayoutVersion:6,hero,player:{x:player.x,y:player.y},activeMap,selectedPlanet,inventory,equipped,splInventory,mainChapter,missionState,missionProgress,missionStage,worldBossDefeated,worldBossSpawned,disciple,discipleSupport,potaraOwned,fusionTime:fusionMode==='potara'?'permanent':Math.max(0,fusionTime),fusionMode};}
 function saveGame(){try{const data=buildSaveData();if(!isValidSaveData(data))throw new Error('Invalid save structure');const next=JSON.stringify(data);const previous=localStorage.getItem(SAVE_KEY);if(previous&&parseValidSave(previous))localStorage.setItem(BACKUP_KEY,previous);localStorage.setItem(SAVE_KEY,next);queueCloudSave(next);}catch(e){status.textContent='Không thể lưu dữ liệu trên trình duyệt này.';console.warn('Save write blocked',e);}}
-function loadGame(){try{let raw=localStorage.getItem(SAVE_KEY),d=parseValidSave(raw),recovered=false;if(!d){const backup=localStorage.getItem(BACKUP_KEY),candidate=parseValidSave(backup);if(candidate){raw=backup;d=candidate;recovered=true;}}if(!d)return;Object.assign(hero,d.hero);hero.blackFlagActive=!!hero.blackFlagActive;const blackFlagButton=document.getElementById('blackFlagBtn');if(blackFlagButton){blackFlagButton.classList.toggle('active',hero.blackFlagActive);blackFlagButton.textContent='PK';blackFlagButton.title=hero.blackFlagActive?'PK đang bật':'Bật/tắt PK';blackFlagButton.closest('.hub-top')?.querySelector('.player-card')?.classList.toggle('black-flag-active',hero.blackFlagActive);}disciple=d.disciple||null;discipleSupport=d.discipleSupport||null;if(disciple&&!disciple.type){disciple.type='blackgoku';disciple.id='blackgoku';disciple.name='Đệ tử cũ';disciple.role='fighter';}normalizeDiscipleRoles();potaraOwned=!!d.potaraOwned;fusionMode=d.fusionMode==='potara'&&potaraOwned?'potara':d.fusionMode==='regular'?'regular':'none';fusionTime=fusionMode==='potara'?Infinity:d.fusionTime==='permanent'?(d.fusionMode==='potara'&&potaraOwned?Infinity:0):Math.max(0,Number(d.fusionTime)||0);if(fusionTime>0&&fusionMode==='none')fusionMode='regular';renderDisciple();hero.skillLevels=Array.isArray(d.hero.skillLevels)?d.hero.skillLevels:[1,1,1,1];if(d.hero.sm==null){const legacySm=Math.max(0,Number(d.hero.exp)||0);hero.sm=legacySm;hero.potential=(Number(hero.potential)||0)+legacySm;}hero.exp=0;if(d.player){player.x=d.player.x;player.y=d.player.y;}const savedVersion=Number(d.mapLayoutVersion)||0;const sourceWidth=savedVersion>=3?MAP_WIDTH:savedVersion===2?2400:1800;const sourceHeight=savedVersion>=3?world.h:savedVersion===2?1900:1500;const oldMap=Number.isFinite(Number(d.activeMap))?Math.max(0,Math.min(mapZones.length-1,Number(d.activeMap))):Math.max(0,Math.min(mapZones.length-1,Math.floor(Number(player.x)/sourceWidth)));const savedX=d.player&&Number.isFinite(Number(d.player.x))?Number(d.player.x):90;const newLocalX=savedX-oldMap*sourceWidth,legacyLocalX=savedX-oldMap*1000;const sourceLocalX=newLocalX>=0&&newLocalX<sourceWidth?newLocalX:legacyLocalX>=0&&legacyLocalX<1000?legacyLocalX:90;const localX=sourceLocalX*(MAP_WIDTH/sourceWidth);if(d.player&&Number.isFinite(Number(d.player.y)))player.y=Number(d.player.y)*(world.h/sourceHeight);if(savedVersion<3){for(const unit of [disciple,discipleSupport])if(unit){if(unit.x!=null&&Number.isFinite(Number(unit.x)))unit.x=oldMap*MAP_WIDTH+(Number(unit.x)-oldMap*sourceWidth)*(MAP_WIDTH/sourceWidth);if(unit.y!=null&&Number.isFinite(Number(unit.y)))unit.y=Number(unit.y)*(world.h/sourceHeight);}}activeMap=oldMap;player.x=activeMap*MAP_WIDTH+Math.max(player.r+4,Math.min(MAP_WIDTH-player.r-4,localX));selectedPlanet=d.selectedPlanet&&planetProfiles[d.selectedPlanet]?d.selectedPlanet:null;planetTheme=planetProfiles[selectedPlanet]||planetProfiles.earth;if(selectedPlanet){heroName.textContent=(hero.name||'Võ sinh')+' · '+planetTheme.name;const nameInput=document.getElementById('heroNameInput');if(nameInput)nameInput.value=hero.name||'';renderXaydaSkills();const savedSkillNames=selectedPlanet==='xayda'?['Đấm Galick','Đạn Ki Atomic','Tái tạo','Biến hình']:['Chưởng KI','Tái tạo','Biến hình','Tuyệt kỹ'];document.querySelectorAll('.skill-slot').forEach((b,i)=>{const label=b.querySelector('b');if(label)label.textContent=savedSkillNames[i]});}if(Array.isArray(d.inventory))inventory.splice(0,inventory.length,...d.inventory);if(d.equipped)for(const slot of equipmentSlots)equipped[slot]=d.equipped[slot]||null;equipped.potara=potaraOwned?{id:'potara_earring',name:'Bông tai Potara',slot:'potara',icon:'💍',damage:0,hp:0,ki:0,armor:0,flatArmor:0,spl:[]}:null;const syncGearName=item=>{if(!item)return;const base=itemCatalog.find(x=>x.id===item.id);if(base){item.name=base.name;item.icon=base.icon;item.slot=base.slot;item.minTier=base.minTier||1;for(const key of ['damage','hp','ki','armor','flatArmor','hpRegen','kiRegen','damageReduction','crit'])if(base[key]!=null)item[key]=base[key];}};inventory.forEach(syncGearName);for(const slot of equipmentSlots)syncGearName(equipped[slot]);for(const unit of [disciple,discipleSupport])if(unit&&unit.gear)for(const slot of equipmentSlots)syncGearName(unit.gear[slot]);splInventory=normalizeSplInventory(d.splInventory);const legacySpl=inventory.filter(item=>item&&(/^SPL\s/i.test(String(item.name||''))||splTypes.some(t=>t.id===item.id&&String(item.name||'').toLowerCase().includes('spl'))));if(legacySpl.length){splInventory=normalizeSplInventory([...splInventory,...legacySpl.map(g=>({...g,count:Math.max(1,Number(g.count)||1)}))]);for(let i=inventory.length-1;i>=0;i--)if(legacySpl.includes(inventory[i]))inventory.splice(i,1);saveGame();}mainChapter=Math.max(1,Math.min(11,Number(d.mainChapter)||1));missionState=Number(d.missionState)||0;missionProgress=Number(d.missionProgress)||0;missionStage=mainChapter===1?Math.max(0,Math.min(5,Number(d.missionStage)||0)):0;selectedTransformStage=Math.max(1,Math.min(selectedPlanet==='xayda'?8:5,Number(d.hero.transformStage)||1));activeTransformStage=Math.max(0,Math.min(selectedPlanet==='xayda'?8:5,Number(d.hero.activeTransformStage)||0));if(activeTransformStage&&!transformUnlocked(activeTransformStage))activeTransformStage=0;ssj2Form=activeTransformStage>0;updateTransformSkillLabel();player.x=Math.max(activeMap*MAP_WIDTH+player.r,Math.min((activeMap+1)*MAP_WIDTH-player.r,player.x));player.y=Number.isFinite(Number(player.y))?Math.max(player.r,Math.min(world.h-player.r,player.y)):world.h/2;worldBossDefeated=false;worldBossSpawned=false;refreshEquipmentStats();if(fusionTime>0&&disciple){const totals=discipleFusionTotals();fusionStatBonus={hp:totals.hp,ki:totals.ki,damage:totals.damage};refreshEquipmentStats();}if(recovered){localStorage.setItem(SAVE_KEY,raw);status.textContent='Đã khôi phục từ bản sao lưu dự phòng.';}}catch(e){console.warn('Save load failed',e);}}
+function loadGame(){try{let raw=localStorage.getItem(SAVE_KEY),d=parseValidSave(raw),recovered=false;if(!d){const backup=localStorage.getItem(BACKUP_KEY),candidate=parseValidSave(backup);if(candidate){raw=backup;d=candidate;recovered=true;}}if(!d)return;Object.assign(hero,d.hero);hero.blackFlagActive=!!hero.blackFlagActive;const blackFlagButton=document.getElementById('blackFlagBtn');if(blackFlagButton){blackFlagButton.classList.toggle('active',hero.blackFlagActive);blackFlagButton.textContent='PK';blackFlagButton.title=hero.blackFlagActive?'PK đang bật':'Bật/tắt PK';blackFlagButton.closest('.hub-top')?.querySelector('.player-card')?.classList.toggle('black-flag-active',hero.blackFlagActive);}disciple=d.disciple||null;discipleSupport=d.discipleSupport||null;if(disciple&&!disciple.type){disciple.type='blackgoku';disciple.id='blackgoku';disciple.name='Đệ tử cũ';disciple.role='fighter';}normalizeDiscipleRoles();potaraOwned=!!d.potaraOwned;fusionMode=d.fusionMode==='potara'&&potaraOwned?'potara':d.fusionMode==='regular'?'regular':'none';fusionTime=fusionMode==='potara'?Infinity:d.fusionTime==='permanent'?(d.fusionMode==='potara'&&potaraOwned?Infinity:0):Math.max(0,Number(d.fusionTime)||0);if(fusionTime>0&&fusionMode==='none')fusionMode='regular';renderDisciple();hero.skillLevels=Array.isArray(d.hero.skillLevels)?d.hero.skillLevels:[1,1,1,1];if(d.hero.sm==null){const legacySm=Math.max(0,Number(d.hero.exp)||0);hero.sm=legacySm;hero.potential=(Number(hero.potential)||0)+legacySm;}hero.exp=0;if(d.player){player.x=d.player.x;player.y=d.player.y;}const savedVersion=Number(d.mapLayoutVersion)||0;const sourceWidth=savedVersion>=3?MAP_WIDTH:savedVersion===2?2400:1800;const sourceHeight=savedVersion>=3?world.h:savedVersion===2?1900:1500;const oldMap=Number.isFinite(Number(d.activeMap))?Math.max(0,Math.min(mapZones.length-1,Number(d.activeMap))):Math.max(0,Math.min(mapZones.length-1,Math.floor(Number(player.x)/sourceWidth)));const savedX=d.player&&Number.isFinite(Number(d.player.x))?Number(d.player.x):90;const newLocalX=savedX-oldMap*sourceWidth,legacyLocalX=savedX-oldMap*1000;const sourceLocalX=newLocalX>=0&&newLocalX<sourceWidth?newLocalX:legacyLocalX>=0&&legacyLocalX<1000?legacyLocalX:90;const localX=sourceLocalX*(MAP_WIDTH/sourceWidth);if(d.player&&Number.isFinite(Number(d.player.y)))player.y=Number(d.player.y)*(world.h/sourceHeight);if(savedVersion<3){for(const unit of [disciple,discipleSupport])if(unit){if(unit.x!=null&&Number.isFinite(Number(unit.x)))unit.x=oldMap*MAP_WIDTH+(Number(unit.x)-oldMap*sourceWidth)*(MAP_WIDTH/sourceWidth);if(unit.y!=null&&Number.isFinite(Number(unit.y)))unit.y=Number(unit.y)*(world.h/sourceHeight);}}activeMap=oldMap;player.x=activeMap*MAP_WIDTH+Math.max(player.r+4,Math.min(MAP_WIDTH-player.r-4,localX));selectedPlanet=d.selectedPlanet&&planetProfiles[d.selectedPlanet]?d.selectedPlanet:null;planetTheme=planetProfiles[selectedPlanet]||planetProfiles.earth;if(selectedPlanet){heroName.textContent=(hero.name||'Võ sinh')+' · '+planetTheme.name;const nameInput=document.getElementById('heroNameInput');if(nameInput)nameInput.value=hero.name||'';renderXaydaSkills();const savedSkillNames=selectedPlanet==='xayda'?['Đấm Galick','Đạn Ki Atomic','Tái tạo','Biến hình']:['Chưởng KI','Tái tạo','Biến hình','Tuyệt kỹ'];document.querySelectorAll('.skill-slot').forEach((b,i)=>{const label=b.querySelector('b');if(label)label.textContent=savedSkillNames[i]});}if(Array.isArray(d.inventory))inventory.splice(0,inventory.length,...d.inventory);if(d.equipped)for(const slot of equipmentSlots)equipped[slot]=d.equipped[slot]||null;equipped.potara=potaraOwned?{id:'potara_earring',name:'Bông tai Potara',slot:'potara',icon:'💍',damage:0,hp:0,ki:0,armor:0,flatArmor:0,spl:[]}:null;const syncGearName=item=>{if(!item)return;const base=itemCatalog.find(x=>x.id===item.id);if(base){item.name=base.name;item.icon=base.icon;item.slot=base.slot;item.minTier=base.minTier||1;for(const key of ['damage','hp','ki','armor','flatArmor','hpRegen','kiRegen','damageReduction','crit'])if(base[key]!=null)item[key]=base[key];}};inventory.forEach(syncGearName);for(const slot of equipmentSlots)syncGearName(equipped[slot]);for(const unit of [disciple,discipleSupport])if(unit&&unit.gear)for(const slot of equipmentSlots)syncGearName(unit.gear[slot]);splInventory=normalizeSplInventory(d.splInventory);const legacySpl=inventory.filter(item=>item&&(/^SPL\s/i.test(String(item.name||''))||splTypes.some(t=>t.id===item.id&&String(item.name||'').toLowerCase().includes('spl'))));if(legacySpl.length){splInventory=normalizeSplInventory([...splInventory,...legacySpl.map(g=>({...g,count:Math.max(1,Number(g.count)||1)}))]);for(let i=inventory.length-1;i>=0;i--)if(legacySpl.includes(inventory[i]))inventory.splice(i,1);saveGame();}mainChapter=Math.max(1,Math.min(11,Number(d.mainChapter)||1));missionState=Number(d.missionState)||0;missionProgress=Number(d.missionProgress)||0;missionStage=mainChapter===1?Math.max(0,Math.min(5,Number(d.missionStage)||0)):0;selectedTransformStage=Math.max(1,Math.min(selectedPlanet==='xayda'?8:5,Number(d.hero.transformStage)||1));activeTransformStage=Math.max(0,Math.min(selectedPlanet==='xayda'?8:5,Number(d.hero.activeTransformStage)||0));if(activeTransformStage&&!transformUnlocked(activeTransformStage))activeTransformStage=0;ssj2Form=activeTransformStage>0;updateTransformSkillLabel();player.x=Math.max(activeMap*MAP_WIDTH+player.r,Math.min((activeMap+1)*MAP_WIDTH-player.r,player.x));player.y=GROUND_Y;player.vy=0;player.onGround=true;for(const unit of [disciple,discipleSupport])if(unit){unit.x=player.x+(unit.role==='support'?38:-38);unit.y=GROUND_Y+18;}worldBossDefeated=false;worldBossSpawned=false;refreshEquipmentStats();if(fusionTime>0&&disciple){const totals=discipleFusionTotals();fusionStatBonus={hp:totals.hp,ki:totals.ki,damage:totals.damage};refreshEquipmentStats();}if(recovered){localStorage.setItem(SAVE_KEY,raw);status.textContent='Đã khôi phục từ bản sao lưu dự phòng.';}}catch(e){console.warn('Save load failed',e);}}
 function exportSaveFile(){try{saveGame();const raw=localStorage.getItem(SAVE_KEY);if(!raw)throw new Error('Không có dữ liệu lưu');const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hanh-trinh-vo-dao-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Đã xuất file sao lưu nhân vật.';}catch(e){status.textContent='Không thể xuất file sao lưu trên thiết bị này.';}}
 document.getElementById('exportSaveBtn').addEventListener('click',exportSaveFile);
 document.getElementById('importSaveBtn').addEventListener('click',()=>document.getElementById('importSaveFile').click());
@@ -1276,11 +1278,11 @@ function giveLoot(m){
   return rewards;
 }
 
-const elder={x:320,y:world.h/2-125,name:'Ông Gohan'};
-const scout={x:480,y:world.h/2-70,name:'Bò Mộng'};
-const shopkeeper={x:620,y:world.h/2-65,name:'Chú tiệm tạp hóa'};
-// Bà Hạt Mít đứng sát mép trái của bản đồ Sa mạc (map 1).
-const hatMit={x:MAP_WIDTH+115,y:world.h/2,name:'Bà Hạt Mít'};
+const elder={x:320,y:GROUND_Y,name:'Ông Gohan'};
+const scout={x:560,y:GROUND_Y,name:'Bò Mộng'};
+const shopkeeper={x:720,y:GROUND_Y,name:'Chú tiệm tạp hóa'};
+// Bà Hạt Mít đứng ở khu dịch vụ đầu Sa mạc, tách khỏi bãi quái.
+const hatMit={x:MAP_WIDTH+170,y:GROUND_Y,name:'Bà Hạt Mít'};
 let dialogAction=null,attackFlash=0,enemyHitAt=0;
 let mainChapter=1,missionState=0,missionProgress=0,missionStage=0,playerDead=false;
 const mainMissions=[
@@ -1331,7 +1333,7 @@ function makeQuestItem(id){
 function dropQuestItem(id,x,y){
  const item=makeQuestItem(id);if(!item)return false;
  if(id==='senzu_bean'&&(getQuestItemCount(id)>0||groundLoot.some(drop=>drop.item?.id===id)))return false;
- groundLoot.push({kind:'item',item,x,y,vy:0,life:id==='senzu_bean'?3600:60});
+ groundLoot.push({kind:'item',item,x,y:GROUND_Y-20,vy:0,life:id==='senzu_bean'?3600:60});
  return true;
 }
 function getUnlockedMapCount(){return mainChapter===1?4:Math.min(mapZones.length,5+(mainChapter-2)*2);}
@@ -1352,7 +1354,7 @@ function chapterOneHudText(){
  return step.brief+' ('+Math.min(step.need,missionProgress)+'/'+step.need+')';
 }
 function chapterOneMissionTarget(){
- if(missionState===1&&missionStage===0&&getQuestItemCount('senzu_bean')===0)return {map:0,npc:'pickup',x:450,y:world.h/2-145,name:'Đậu thần'};
+ if(missionState===1&&missionStage===0&&getQuestItemCount('senzu_bean')===0)return {map:0,npc:'pickup',x:450,y:GROUND_Y,name:'Đậu thần'};
  return {map:0,npc:'master',x:elder.x,y:elder.y,name:'Ông Gohan'};
 }
 function interactChapterOne(){
@@ -1374,7 +1376,7 @@ function interactChapterOne(){
   });
  }
 }
-function positionMissionNpcs(){const mission=mainMissions[Math.min(mainMissions.length-1,Math.max(0,mainChapter-1))];const start=(mainChapter===1?0:(mission?mission.map:0))*MAP_WIDTH;elder.x=start+340;scout.x=start+560;elder.y=world.h/2-165;scout.y=world.h/2-95;}
+function positionMissionNpcs(){const mission=mainMissions[Math.min(mainMissions.length-1,Math.max(0,mainChapter-1))];const start=(mainChapter===1?0:(mission?mission.map:0))*MAP_WIDTH;elder.x=start+340;scout.x=start+560;elder.y=GROUND_Y;scout.y=GROUND_Y;}
 const mapGuides=[
  {name:'Bác tiều phu',emoji:'🪓',color:'#8b7048',message:'Làng Kakarot là nơi bắt đầu hành trình. Con đường lớn sẽ dẫn con đến những vùng đất mới.'},
  {name:'Người dẫn đường',emoji:'🧭',color:'#a77b43',message:'Sa mạc có những dải cát lún và gió mạnh. Hãy để ý các bãi quái quanh ốc đảo.'},
@@ -1419,8 +1421,8 @@ const mapResidents=[
  {name:'Người nghiên cứu phép thuật',emoji:'📖',color:'#b18bb2',message:'Các cổng năng lượng tạo thành những vòng sáng. Hãy quan sát từ khoảng cách an toàn.'},
  {name:'Người giữ đền',emoji:'🕊️',color:'#8db6c8',message:'Những bậc đá quanh thánh địa đã có từ rất lâu. Hãy đi chậm và ngắm cảnh.'}
 ];
-function getMapGuidePosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.78,y:world.h*(index%2?.76:.72)};}
-function getMapResidentPosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.32,y:world.h*(index%2?.36:.64)};}
+function getMapGuidePosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.78,y:GROUND_Y};}
+function getMapResidentPosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.32,y:GROUND_Y};}
 
 let missionAutoNav={active:false,path:[],index:0,plannedMap:-1,targetMap:-1,targetNpc:''};
 const MISSION_NAV_CELL=40;
@@ -1512,32 +1514,10 @@ questBox.addEventListener('click',toggleMissionAutoNav);questBox.addEventListene
 function getMissionAutoNavDirection(){
  if(!missionAutoNav.active)return null;
  const target=missionNavTarget();if(!target){stopMissionAutoNav('Không còn NPC nhiệm vụ cần tìm.');return null;}
- if(target.map!==missionAutoNav.targetMap||target.npc!==missionAutoNav.targetNpc){missionAutoNav.path=[];missionAutoNav.plannedMap=-1;}
- // Tự kích hoạt đúng cổng chuyển map khi đã chạy tới sát cổng.
- const gateY=world.h*.49,gateX=activeMap<target.map?(activeMap+1)*MAP_WIDTH-72:activeMap*MAP_WIDTH+72;
- if(activeMap!==target.map&&Math.abs(player.y-gateY)<105&&Math.abs(player.x-gateX)<58){
-  if(activeMap<target.map&&activeMap+1<getUnlockedMapCount()){
-   activeMap++;player.x=activeMap*MAP_WIDTH+92;player.y=gateY;
-  }else if(activeMap>target.map&&activeMap>0){
-   activeMap--;player.x=(activeMap+1)*MAP_WIDTH-92;player.y=gateY;
-  }
-  teleportDisciplesToMaster();input.x=0;input.y=0;resetStick();damageTexts.length=0;kiBlastEffects.length=0;
-  missionAutoNav.path=[];missionAutoNav.index=0;missionAutoNav.plannedMap=-1;
-  saveGame();status.textContent='Đang tự đi tới '+target.name+' · '+mapZones[activeMap].name;
-  return {x:0,y:0};
- }
- if(activeMap===target.map&&distance(player,target)<72){stopMissionAutoNav('Đã tới gần '+target.name+'! Bấm NÓI CHUYỆN để tiếp tục.');return {x:0,y:0};}
- if(missionAutoNav.plannedMap!==activeMap||missionAutoNav.index>=missionAutoNav.path.length){
-  if(!planMissionNavLeg(target))return {x:0,y:0};
- }
- while(missionAutoNav.index<missionAutoNav.path.length&&distance(player,missionAutoNav.path[missionAutoNav.index])<24)missionAutoNav.index++;
- if(missionAutoNav.index>=missionAutoNav.path.length){
-  if(activeMap===target.map&&distance(player,target)<105)stopMissionAutoNav('Đã tới gần '+target.name+'! Bấm NÓI CHUYỆN để tiếp tục.');
-  else stopMissionAutoNav('Đường đi kết thúc trước khi tới '+target.name+'. Hãy thử bật tự tìm đường lại từ vị trí khác.');
-  return {x:0,y:0};
- }
- const point=missionAutoNav.path[missionAutoNav.index],dx=point.x-player.x,dy=point.y-player.y,len=Math.hypot(dx,dy)||1;
- return {x:dx/len,y:dy/len};
+ const gateX=activeMap<target.map?(activeMap+1)*MAP_WIDTH-72:activeMap*MAP_WIDTH+72;
+ if(activeMap!==target.map){const dx=gateX-player.x;return {x:Math.abs(dx)<42?0:Math.sign(dx),y:0};}
+ const dx=target.x-player.x;if(Math.abs(dx)<68){stopMissionAutoNav('Đã tới gần '+target.name+'! Bấm NÓI CHUYỆN để tiếp tục.');return {x:0,y:0};}
+ return {x:Math.sign(dx),y:0};
 }
 
 function drawMapResident(index){
@@ -1684,7 +1664,7 @@ const monsterTypes={
  majin_buu:{name:'Ma Bư',emoji:'🩷',hp:9800,damage:175,exp:2400,color:'#d77eae'},
  kid_buu:{name:'Ma Bư thuần khiết',emoji:'💗',hp:14500,damage:215,exp:3600,color:'#e78bb9'}
 };
-function addMonster(type,x,y){const d=monsterTypes[type];const mapIndex=Math.max(0,Math.min(mapZones.length-1,Math.floor(x/MAP_WIDTH)));const hpScale=1.35+mapIndex*.08,damageScale=1.25+mapIndex*.07;const maxHp=Math.round(d.hp*hpScale);const isStoryBoss=['dodoria','zarbon','ginyu','frieza','android20','android18','cell','perfect_cell','dabura','kid_buu'].includes(type),isQuestBoss=type==='dino_mother'||type==='flying_dino_mother';const m={type,x,y,homeX:x,homeY:y,mapIndex,leash:isStoryBoss||isQuestBoss?210:115,hp:maxHp,maxHp,damage:Math.round(d.damage*damageScale),alive:true,respawn:0,hit:0,attack:0,isStoryBoss,isQuestBoss};monsters.push(m);return m}
+function addMonster(type,x,y){const d=monsterTypes[type];const mapIndex=Math.max(0,Math.min(mapZones.length-1,Math.floor(x/MAP_WIDTH)));const hpScale=1.35+mapIndex*.08,damageScale=1.25+mapIndex*.07;const maxHp=Math.round(d.hp*hpScale);const isStoryBoss=['dodoria','zarbon','ginyu','frieza','android20','android18','cell','perfect_cell','dabura','kid_buu'].includes(type),isQuestBoss=type==='dino_mother'||type==='flying_dino_mother';const baseKind=String(type).replace(/_(elite|super)$/,'');const isFlying=['flying_dino_baby','flying_dino_mother','bandit','golem','phoenix','boss'].includes(baseKind);const flightHeight=115+(Math.abs(Math.floor(x/110))%3)*26;const spawnY=isFlying?GROUND_Y-flightHeight:GROUND_Y;const m={type,x,y:spawnY,homeX:x,homeY:spawnY,mapIndex,leash:isStoryBoss||isQuestBoss?210:115,hp:maxHp,maxHp,damage:Math.round(d.damage*damageScale),alive:true,respawn:0,hit:0,attack:0,isStoryBoss,isQuestBoss,isFlying};monsters.push(m);return m}
 function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonster(type,zone*MAP_WIDTH+mapLocalX(dx),mapLocalY(y));m.mapIndex=zone;}}
  // Mỗi chương có nhiều bãi quái gần nhau, bố trí thành cụm để dễ nhìn và dễ farm.
  // Bãi farm thử thách riêng cho từng bản đồ: 4 tinh anh + 1 siêu quái.
@@ -1771,7 +1751,7 @@ function finishPlayerRevive(useBean){
  const index=useBean?inventory.findIndex(item=>item?.id==='senzu_bean'):-1;
  if(useBean&&index<0){status.textContent='Bạn không còn Đậu thần để hồi sinh.';return;}
  if(useBean){inventory.splice(index,1);status.textContent='🫘 Đậu thần đã hồi sinh bạn · HP/KI đầy 100%!';}
- else{activeMap=0;player.x=90;player.y=world.h/2;status.textContent='🏡 Bạn đã trở về Làng Kakarot để hồi sức.';}
+ else{activeMap=0;player.x=90;player.y=GROUND_Y;player.vy=0;player.onGround=true;status.textContent='🏡 Bạn đã trở về Làng Kakarot để hồi sức.';}
  hero.hp=hero.maxHp;hero.ki=hero.maxKi;playerDead=false;
  try{teleportDisciplesToMaster();}catch(e){console.warn('Không thể đưa đệ tử về cạnh người chơi:',e);}
  renderInventory();updateHud();saveGame();
@@ -1822,7 +1802,7 @@ const mapPanel=document.getElementById('mapPanel'),mapList=document.getElementBy
 function renderMap(){const current=activeMap;mapStatus.textContent='Đang ở: '+mapZones[current].name+' · Đã mở '+Math.min(mapZones.length,getUnlockedMapCount())+'/'+mapZones.length+' khu vực';mapList.innerHTML=mapZones.map((z,i)=>'<button type="button" class="map-card '+(i===current?'current':'')+'" data-map="'+i+'" '+(i>=getUnlockedMapCount()?'disabled':'')+'><b>'+(i<getUnlockedMapCount()?'🔓 ':'🔒 ')+(i+1)+'. '+z.name+(i===current?' · ĐANG Ở':'')+'</b><small>'+z.desc+(i>=getUnlockedMapCount()?' · Cần hoàn thành chương '+Math.ceil((i+1)/2):'')+'</small></button>').join('');}
 function openMap(){renderMap();mapPanel.classList.add('open');mapPanel.setAttribute('aria-hidden','false')}
 function closeMap(){mapPanel.classList.remove('open');mapPanel.setAttribute('aria-hidden','true')}
-document.getElementById('mapBtn').addEventListener('click',openMap);document.getElementById('mapClose').addEventListener('click',closeMap);mapPanel.addEventListener('click',e=>{if(e.target===mapPanel)closeMap()});mapList.addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;const i=Number(b.dataset.map);if(!Number.isInteger(i)||i<0||i>=getUnlockedMapCount()||i>=mapZones.length)return;if(i===activeMap){closeMap();status.textContent='Bạn đang ở map: '+mapZones[i].name;return;}stopMissionAutoNav();activeMap=i;player.x=i*MAP_WIDTH+90;player.y=world.h/2;if(autoFarm)autoFarmAnchor={x:player.x,y:player.y,map:activeMap};teleportDisciplesToMaster();input.x=0;input.y=0;resetStick();damageTexts.length=0;kiBlastEffects.length=0;closeMap();saveGame();status.textContent='Đã tải map: '+mapZones[i].name;});
+document.getElementById('mapBtn').addEventListener('click',openMap);document.getElementById('mapClose').addEventListener('click',closeMap);mapPanel.addEventListener('click',e=>{if(e.target===mapPanel)closeMap()});mapList.addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;const i=Number(b.dataset.map);if(!Number.isInteger(i)||i<0||i>=getUnlockedMapCount()||i>=mapZones.length)return;if(i===activeMap){closeMap();status.textContent='Bạn đang ở map: '+mapZones[i].name;return;}stopMissionAutoNav();activeMap=i;player.x=i*MAP_WIDTH+90;player.y=GROUND_Y;player.vy=0;player.onGround=true;if(autoFarm)autoFarmAnchor={x:player.x,y:player.y,map:activeMap};teleportDisciplesToMaster();input.x=0;input.y=0;resetStick();damageTexts.length=0;kiBlastEffects.length=0;closeMap();saveGame();status.textContent='Đã tải map: '+mapZones[i].name;});
 const shopPanel=document.getElementById('shopPanel'),shopItems=document.getElementById('shopItems'),shopCoins=document.getElementById('shopCoins');
 const hatMitPanel=document.getElementById('hatMitPanel');
 const shopStock=[['wood_sword',45],['warrior_armor',60],['training_gloves',55],['wind_boots',50],['scouter',55],['saiyan_blade',500],['elite_armor',650],['super_gloves',600],['cosmic_boots',550],['dragon_radar',600],['iron_sword',260],['desert_armor',280],['scorpion_gloves',270],['sand_boots',250],['scout_radar',260],['dark_blade',480],['phoenix_armor',520],['storm_gloves',500],['swift_boots',460],['advanced_radar',480],['dragon_slayer',950],['commander_armor',1050],['dragon_fist',1000],['wind_runner',900],['dragon_eye',950]];
@@ -1856,7 +1836,7 @@ document.getElementById('hatMitItems').addEventListener('click',e=>{const b=e.ta
 document.getElementById('shopClose').addEventListener('click',closeShop);shopPanel.addEventListener('click',e=>{if(e.target===shopPanel)closeShop()});shopItems.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const stock=shopStock.find(x=>x[0]===b.dataset.buy),item=itemCatalog.find(x=>x.id===b.dataset.buy);if(!stock||!item)return;const price=stock[1];if(hero.coins<price||inventory.length>=100){renderShop();return;}hero.coins-=price;inventory.push({...getShopItem(item),stars:0,spl:[]});saveGame();renderShop();if(inventoryPanel.classList.contains('open'))renderInventory();status.textContent='Đã mua '+item.name+'!';});
 function collectSenzuTree(){
  const nextAt=Math.max(0,Number(hero.senzuNextAt)||0),questHarvest=mainChapter===1&&missionStage===0&&missionState===1;
- if(activeMap!==0||Math.hypot(player.x-450,player.y-(world.h/2-145))>115)return;
+ if(activeMap!==0||Math.hypot(player.x-450,player.y-GROUND_Y)>115)return;
  if(!questHarvest&&Date.now()<nextAt){const remain=nextAt-Date.now(),hours=Math.floor(remain/3600000),minutes=Math.floor((remain%3600000)/60000);status.textContent='🌱 Cây Đậu Thần chưa mọc quả mới · Còn '+hours+' giờ '+minutes+' phút.';return;}
  if(inventory.length>=100){status.textContent='Túi đồ đã đầy! Hãy dọn chỗ trống rồi tương tác lại.';return;}
  inventory.push(makeQuestItem('senzu_bean'));
@@ -1869,7 +1849,7 @@ function collectSenzuTree(){
  }
  renderInventory();updateHud();saveGame();
 }
-talkBtn.addEventListener('click',()=>{const gp=getMapGuidePosition(activeMap),rp=getMapResidentPosition(activeMap);const targets=[{d:activeMap===0?distance(player,{x:450,y:world.h/2-145}):Infinity,run:collectSenzuTree},{d:distance(player,shopkeeper),run:openShop},{d:distance(player,hatMit),run:openHatMitShop},{d:distance(player,scout),run:talkToScout},{d:distance(player,elder),run:talkToElder},{d:distance(player,gp),run:()=>talkToMapGuide(activeMap)},{d:distance(player,rp),run:()=>talkToMapResident(activeMap)}].sort((a,b)=>a.d-b.d);if(targets[0]&&targets[0].d<115)targets[0].run()});
+talkBtn.addEventListener('click',()=>{const gp=getMapGuidePosition(activeMap),rp=getMapResidentPosition(activeMap);const targets=[{d:activeMap===0?distance(player,{x:450,y:GROUND_Y}):Infinity,run:collectSenzuTree},{d:distance(player,shopkeeper),run:openShop},{d:distance(player,hatMit),run:openHatMitShop},{d:distance(player,scout),run:talkToScout},{d:distance(player,elder),run:talkToElder},{d:distance(player,gp),run:()=>talkToMapGuide(activeMap)},{d:distance(player,rp),run:()=>talkToMapResident(activeMap)}].sort((a,b)=>a.d-b.d);if(targets[0]&&targets[0].d<115)targets[0].run()});
 function defeatMonster(m){
   if(!m||!m.alive)return;
   m.alive=false;m.respawn=(m.worldBoss||m.isStoryBoss)?180:m.isQuestBoss?15:(m.isSuper?90:m.isElite?30:8);const d=monsterTypes[m.type];if(disciple||discipleSupport)grantDiscipleExp(d.exp);const expGain=Math.round(d.exp*(1+equipmentPotential/100));const goldGain=Math.round(((m.worldBoss||m.isStoryBoss)?500:(m.isSuper?100:m.isElite?30:(m.type==='boss'?50:5)))*(1+equipmentGold/100));gainExp(d.exp);hero.coins+=goldGain;const rewardLines=['💪 +'+expGain+' SM','🪙 +'+goldGain+' vàng'];if(selectedPlanet==='xayda'){const unlockStage=m.worldBoss?8:(['kid_buu','perfect_cell'].includes(m.type)?7:['frieza','dabura'].includes(m.type)?6:['serpent','dark','phoenix','ginyu','majin_buu'].includes(m.type)?5:['dodoria','zarbon'].includes(m.type)?4:m.type==='boss'?3:0);if(unlockStage&&!transformUnlocked(unlockStage)){hero.transformUnlocks=[...new Set([...(Array.isArray(hero.transformUnlocks)?hero.transformUnlocks:[]),unlockStage])];rewardLines.push('⚡ Mở khóa '+transformForms[unlockStage-1].name);saveGame();}}if(!m.worldBoss&&!m.isQuestBoss)rewardLines.push(...giveLoot(m));
@@ -2063,19 +2043,18 @@ function update(dt){
  }else{supportBuffTime=0;supportDamagePct=0;discipleShieldHP=0;}
  if(mainChapter>=8&&selectedPlanet&&!worldBossSpawned&&!worldBossDefeated){const type='worldboss_'+selectedPlanet;worldBoss=addMonster(type,Math.min(world.w-230,(mainChapter-1)*MAP_WIDTH+2100),world.h-250);worldBoss.worldBoss=true;worldBoss.leash=260;worldBossSpawned=true;status.textContent='BOSS THẾ GIỚI XUẤT HIỆN: '+monsterTypes[type].name+'!';}
  const mapBossTypes=new Set(['boss','serpent','dark','phoenix','dodoria','zarbon','ginyu','frieza','android20','android18','cell','perfect_cell','dabura','majin_buu','kid_buu']);const mapBosses=monsters.filter(m=>Math.floor(m.homeX/MAP_WIDTH)===activeMap&&(m.worldBoss||m.isStoryBoss||mapBossTypes.has(m.baseType||m.type)));const currentBoss=mapBosses.find(m=>m.alive)||mapBosses[0];if(currentBoss){const bd=monsterTypes[currentBoss.type];worldBossBar.style.display='block';if(!currentBoss.alive){worldBossName.textContent='⏳ '+bd.name+' ĐANG HỒI SINH';worldBossFill.style.width='0%';worldBossHp.textContent='Trở lại sau: '+Math.ceil(currentBoss.respawn||0)+' giây';}else{worldBossName.textContent=(currentBoss.worldBoss?'⚠ BOSS THẾ GIỚI: ':'👑 BOSS BẢN ĐỒ: ')+bd.name;worldBossFill.style.width=Math.max(0,currentBoss.hp/currentBoss.maxHp*100)+'%';worldBossHp.textContent=Math.max(0,Math.ceil(currentBoss.hp))+' / '+currentBoss.maxHp+' HP';}}else worldBossBar.style.display='none';
- let x=input.x,y=input.y;if(transformFlashTime>0){x=0;y=0;}const autoTarget=getAutoTarget();if(autoFarm&&autoFarmAnchor&&autoFarmAnchor.map===activeMap){if(autoTarget){let preferredRange=62;if(selectedPlanet==='earth'&&hero.ki>=6&&skillCooldowns[0]<=0){preferredRange=85;}else if(selectedPlanet==='xayda'){if(hero.ki>=20&&skillCooldowns[1]<=0){preferredRange=210;}else if(hero.ki>=5&&skillCooldowns[0]<=0){preferredRange=85;}}else if(hero.ki>=(autoSettings.saveKi?10:0)&&skillCooldowns[0]<=0){preferredRange=165;}const autoDir=getAutoFarmDirection(autoTarget,preferredRange,dt);x=autoDir.x;y=autoDir.y;}else{autoFarmNav.target=null;autoFarmNav.path=[];autoFarmNav.index=0;if(autoMode==='boss'){x=0;y=0;}else{const dx=autoFarmAnchor.x-player.x,dy=autoFarmAnchor.y-player.y,ad=Math.hypot(dx,dy);if(ad>18){x=dx/ad;y=dy/ad;}else{x=0;y=0;}}}}else{autoFarmNav.target=null;autoFarmNav.path=[];autoFarmNav.index=0;}
- if(keys.has('arrowleft')||keys.has('a'))x-=1;
- if(keys.has('arrowright')||keys.has('d'))x+=1;
- if(keys.has('arrowup')||keys.has('w'))y-=1;
- if(keys.has('arrowdown')||keys.has('s'))y+=1;
- if(missionAutoNav.active){if(Math.hypot(input.x,input.y)>.15||keys.size){stopMissionAutoNav('Đã hủy tự tìm đường vì bạn điều khiển nhân vật.');}else{const navDir=getMissionAutoNavDirection();if(navDir){x=navDir.x;y=navDir.y;}}}
- if(transformFlashTime>0||fusionAnimTime>0){x=0;y=0;}
- let chargingSkill3=selectedPlanet==='xayda'&&xaydaRegenTime>0;if(chargingSkill3&&Math.hypot(x,y)>.08){finishXaydaRegen(true);chargingSkill3=false;}
- const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
- const mapMinX=activeMap*MAP_WIDTH+player.r,mapMaxX=(activeMap+1)*MAP_WIDTH-player.r;const moveSpeed=player.speed*((sprintKeyHeld||sprintToggleOn)?1.65:1);const wantedX=player.x+x*moveSpeed*dt;if((wantedX<mapMinX&&x<0)||(wantedX>mapMaxX&&x>0)){status.textContent='🗺️ Mở BẢN ĐỒ để chuyển sang khu vực khác.';}const nextX=Math.max(mapMinX,Math.min(mapMaxX,wantedX));if(!collidesWithMapObstacle(nextX,player.y))player.x=nextX;
- const wantedY=player.y+y*moveSpeed*dt,nextY=Math.max(player.r,Math.min(world.h-player.r,wantedY));if(!collidesWithMapObstacle(player.x,nextY))player.y=nextY;
+ let x=input.x;const jumpRequested=input.y<-.55||keys.has('arrowup')||keys.has('w')||keys.has(' ');if(transformFlashTime>0)x=0;const autoTarget=getAutoTarget();if(autoFarm&&autoFarmAnchor&&autoFarmAnchor.map===activeMap){if(autoTarget){let preferredRange=62;if(selectedPlanet==='earth'&&hero.ki>=6&&skillCooldowns[0]<=0){preferredRange=85;}else if(selectedPlanet==='xayda'){if(hero.ki>=20&&skillCooldowns[1]<=0){preferredRange=210;}else if(hero.ki>=5&&skillCooldowns[0]<=0){preferredRange=85;}}else if(hero.ki>=(autoSettings.saveKi?10:0)&&skillCooldowns[0]<=0){preferredRange=165;}const autoDir=getAutoFarmDirection(autoTarget,preferredRange,dt);x=autoDir.x;}else{autoFarmNav.target=null;autoFarmNav.path=[];autoFarmNav.index=0;if(autoMode==='boss')x=0;else{const dx=autoFarmAnchor.x-player.x;x=Math.abs(dx)>18?Math.sign(dx):0;}}}else{autoFarmNav.target=null;autoFarmNav.path=[];autoFarmNav.index=0;}
+  if(keys.has('arrowleft')||keys.has('a'))x-=1;
+  if(keys.has('arrowright')||keys.has('d'))x+=1;
+  if(missionAutoNav.active){if(Math.abs(input.x)>.15||keys.size){stopMissionAutoNav('Đã hủy tự tìm đường vì bạn điều khiển nhân vật.');}else{const navDir=getMissionAutoNavDirection();if(navDir)x=navDir.x;}}
+  if(transformFlashTime>0||fusionAnimTime>0)x=0;
+  const chargingSkill3=selectedPlanet==='xayda'&&xaydaRegenTime>0;if(chargingSkill3&&(Math.abs(x)>.08||jumpRequested))finishXaydaRegen(true);
+  x=Math.max(-1,Math.min(1,x));
+  if(jumpRequested&&!jumpHeld&&player.onGround&&!chargingSkill3){player.vy=-760;player.onGround=false;}jumpHeld=jumpRequested;
+  player.vy=(player.vy||0)+1650*dt;player.y+=player.vy*dt;if(player.y>=GROUND_Y){player.y=GROUND_Y;player.vy=0;player.onGround=true;}else player.onGround=false;
+  const mapMinX=activeMap*MAP_WIDTH+player.r,mapMaxX=(activeMap+1)*MAP_WIDTH-player.r;const moveSpeed=player.speed*((sprintKeyHeld||sprintToggleOn)?1.65:1);const wantedX=player.x+x*moveSpeed*dt;if((wantedX<mapMinX&&x<0)||(wantedX>mapMaxX&&x>0)){status.textContent='🗺️ Mở BẢN ĐỒ để chuyển sang khu vực khác.';}player.x=Math.max(mapMinX,Math.min(mapMaxX,wantedX));
  // Cổng quay lại map trước nằm ở đầu con đường.
- const exitY=world.h*.49,backX=activeMap*MAP_WIDTH+72;
+ const exitY=GROUND_Y,backX=activeMap*MAP_WIDTH+72;
  if(activeMap>0&&player.x<=backX&&Math.abs(player.y-exitY)<105){
   const previousMap=activeMap-1;
   activeMap=previousMap;player.x=(activeMap+1)*MAP_WIDTH-92;player.y=exitY;teleportDisciplesToMaster();
@@ -2095,8 +2074,8 @@ function update(dt){
  }else if(activeMap===mapZones.length-1&&player.x>=exitX&&Math.abs(player.y-exitY)<105){
   player.x=exitX-8;status.textContent='🏆 Bạn đã đến khu vực cuối cùng!';
  }
- const guidePos=getMapGuidePosition(activeMap),residentPos=getMapResidentPosition(activeMap),nearSenzuTree=activeMap===0&&Math.hypot(player.x-450,player.y-(world.h/2-145))<105,nearElder=distance(player,elder)<105,nearScout=distance(player,scout)<105,nearShop=distance(player,shopkeeper)<105,nearHatMit=distance(player,hatMit)<105,nearGuide=distance(player,guidePos)<105,nearResident=distance(player,residentPos)<105;const talkTargets=[{d:nearSenzuTree?distance(player,{x:450,y:world.h/2-145}):Infinity,label:'🫘 HÁI ĐẬU THẦN'},{d:distance(player,shopkeeper),label:'🛒 CỬA HÀNG'},{d:distance(player,hatMit),label:'🧿 MUA BÙA'},{d:distance(player,scout),label:'NÓI CHUYỆN'},{d:distance(player,elder),label:'NÓI CHUYỆN'},{d:distance(player,guidePos),label:'📜 HỎI THĂM'},{d:distance(player,residentPos),label:'💬 TRÒ CHUYỆN'}].sort((a,b)=>a.d-b.d);talkBtn.style.display=(nearSenzuTree||nearElder||nearScout||nearShop||nearHatMit||nearGuide||nearResident)?'block':'none';talkBtn.textContent=talkTargets[0]?.label||'NÓI CHUYỆN';
- if(n>.08){facingX=x/(Math.hypot(x,y)||1);facingY=y/(Math.hypot(x,y)||1);walkTime+=dt*11;}else walkTime=0;
+ const guidePos=getMapGuidePosition(activeMap),residentPos=getMapResidentPosition(activeMap),nearSenzuTree=activeMap===0&&Math.hypot(player.x-450,player.y-GROUND_Y)<105,nearElder=distance(player,elder)<105,nearScout=distance(player,scout)<105,nearShop=distance(player,shopkeeper)<105,nearHatMit=distance(player,hatMit)<105,nearGuide=distance(player,guidePos)<105,nearResident=distance(player,residentPos)<105;const talkTargets=[{d:nearSenzuTree?distance(player,{x:450,y:GROUND_Y}):Infinity,label:'🫘 HÁI ĐẬU THẦN'},{d:distance(player,shopkeeper),label:'🛒 CỬA HÀNG'},{d:distance(player,hatMit),label:'🧿 MUA BÙA'},{d:distance(player,scout),label:'NÓI CHUYỆN'},{d:distance(player,elder),label:'NÓI CHUYỆN'},{d:distance(player,guidePos),label:'📜 HỎI THĂM'},{d:distance(player,residentPos),label:'💬 TRÒ CHUYỆN'}].sort((a,b)=>a.d-b.d);talkBtn.style.display=(nearSenzuTree||nearElder||nearScout||nearShop||nearHatMit||nearGuide||nearResident)?'block':'none';talkBtn.textContent=talkTargets[0]?.label||'NÓI CHUYỆN';
+ if(Math.abs(x)>.08){facingX=Math.sign(x);facingY=0;walkTime+=dt*11;}else walkTime=0;
  if(actionTime>0)actionTime=Math.max(0,actionTime-dt);else playerAction='';
  if(transformFlashTime>0){transformFlashTime=Math.max(0,transformFlashTime-dt);if(transformFlashTime===0&&pendingTransformStage>0){activeTransformStage=pendingTransformStage;pendingTransformStage=0;ssj2Form=true;updateTransformSkillLabel();saveGame();updateHud();const form=transformForms[activeTransformStage-1];status.textContent='⚡ '+form.name+'! Hao '+form.drain+' KI/giây. Hết KI tự về dạng thường.';}}
  if(transformTime>0)transformTime=Math.max(0,transformTime-dt);if(xaydaRegenTime>0){const elapsed=Math.min(dt,xaydaRegenTime),regenPct=.05*xaydaSkillLevel(2)*elapsed;hero.hp=Math.min(hero.maxHp,hero.hp+hero.maxHp*regenPct);hero.ki=Math.min(hero.maxKi,hero.ki+hero.maxKi*regenPct);xaydaRegenTime=Math.max(0,xaydaRegenTime-elapsed);if(hero.hp>=hero.maxHp-0.01&&hero.ki>=hero.maxKi-0.01)finishXaydaRegen(false,true);else if(xaydaRegenTime===0)finishXaydaRegen(false);}if(xaydaDamageBuffTime>0){xaydaDamageBuffTime=Math.max(0,xaydaDamageBuffTime-dt);if(xaydaDamageBuffTime===0)xaydaDamageBuffPct=0;}if(xaydaHpBuffTime>0){xaydaHpBuffTime=Math.max(0,xaydaHpBuffTime-dt);if(xaydaHpBuffTime===0){xaydaHpBuffPct=0;refreshEquipmentStats();updateHud();}}updateEffectPanel();
@@ -2111,13 +2090,13 @@ function update(dt){
   const npcSafeRadius=155;
   const nearAnyNpcSafeZone=[elder,scout,shopkeeper,hatMit].some(npc=>Math.floor(npc.x/MAP_WIDTH)===activeMap&&Math.hypot(player.x-npc.x,player.y-npc.y)<npcSafeRadius);
   if(nearAnyNpcSafeZone){const back=Math.hypot(m.homeX-m.x,m.homeY-m.y);if(back>2){const step=Math.min(58*dt,back);m.x+=(m.homeX-m.x)/back*step;m.y+=(m.homeY-m.y)/back*step;}m.attack=0;continue;}
-  let targetUnit=player;let d=distance(player,m);const homeDistance=Math.hypot(m.x-m.homeX,m.y-m.homeY);m.hit=Math.max(0,(m.hit||0)-dt);
+  let targetUnit=player;let d=distance(player,m);const homeDistance=m.isFlying?Math.hypot(m.x-m.homeX,m.y-m.homeY):Math.abs(m.x-m.homeX);m.hit=Math.max(0,(m.hit||0)-dt);
   const aggroRange=m.worldBoss?360:(m.isSuper?310:m.isElite?290:255);
   const enemyTargets=[];if(fusionTime<=0&&disciple&&disciple.command!=='home'&&(Number(disciple.hp)||0)>0)enemyTargets.push(disciple);if(discipleSupport&&discipleSupport.command!=='home'&&(Number(discipleSupport.hp)||0)>0)enemyTargets.push(discipleSupport);
   for(const allyTarget of enemyTargets){const allyDistance=distance(allyTarget,m);if(allyDistance<aggroRange&&allyDistance<d){targetUnit=allyTarget;d=allyDistance;}}
-  const targetX=Number.isFinite(targetUnit.x)?targetUnit.x:player.x,targetY=Number.isFinite(targetUnit.y)?targetUnit.y:player.y;
-  if(d<aggroRange&&d>38&&homeDistance<m.leash){const speed=m.isSuper?1.35:m.isElite?1.16:1;const step=Math.min((m.worldBoss?48:34)*speed*dt,Math.max(0,m.leash-homeDistance));m.x+=(targetX-m.x)/d*step;m.y+=(targetY-m.y)/d*step;}
-  else if(d>=aggroRange||homeDistance>=m.leash){const back=Math.hypot(m.homeX-m.x,m.homeY-m.y);if(back>2){const step=Math.min(58*dt,back);m.x+=(m.homeX-m.x)/back*step;m.y+=(m.homeY-m.y)/back*step;}}
+  const targetX=Number.isFinite(targetUnit.x)?targetUnit.x:player.x,targetY=m.isFlying?Math.max(245,(Number.isFinite(targetUnit.y)?targetUnit.y:GROUND_Y)-95):GROUND_Y;
+  if(d<aggroRange&&d>38&&homeDistance<m.leash){const speed=m.isSuper?1.35:m.isElite?1.16:1;const step=Math.min((m.worldBoss?48:34)*speed*dt,Math.max(0,m.leash-homeDistance));const dx=targetX-m.x,dy=m.isFlying?targetY-m.y:0,len=Math.hypot(dx,dy)||1;m.x+=dx/len*step;if(m.isFlying)m.y+=dy/len*step;else m.y=GROUND_Y;}
+  else if(d>=aggroRange||homeDistance>=m.leash){const dx=m.homeX-m.x,dy=m.isFlying?m.homeY-m.y:0,back=Math.hypot(dx,dy);if(back>2){const step=Math.min(58*dt,back);m.x+=dx/back*step;if(m.isFlying)m.y+=dy/back*step;else m.y=GROUND_Y;}}
   d=distance(targetUnit,m);
   if(d<39&&homeDistance<m.leash+8){m.attack-=dt;if(m.attack<=0){const rank=m.isSuper?1.55:m.isElite?1.22:1;const rawDamage=Math.round((m.damage||monsterTypes[m.type].damage)*rank);const nearbyAllies=[];if(fusionTime<=0&&disciple&&disciple.command!=='home'&&(Number(disciple.hp)||0)>0){const gs=discipleGearStats(disciple),maxHp=Math.max(1,(Number(disciple.maxHp)||1)+gs.hp),ad=Math.hypot(m.x-(Number.isFinite(disciple.x)?disciple.x:player.x-38),m.y-(Number.isFinite(disciple.y)?disciple.y:player.y+20));if(ad<92)nearbyAllies.push({unit:disciple,gs,maxHp,distance:ad});}if(discipleSupport&&discipleSupport.command!=='home'&&(Number(discipleSupport.hp)||0)>0){const gs=discipleGearStats(discipleSupport),maxHp=Math.max(1,(Number(discipleSupport.maxHp)||1)+gs.hp),ad=Math.hypot(m.x-(Number.isFinite(discipleSupport.x)?discipleSupport.x:player.x+38),m.y-(Number.isFinite(discipleSupport.y)?discipleSupport.y:player.y+24));if(ad<92)nearbyAllies.push({unit:discipleSupport,gs,maxHp,distance:ad});}nearbyAllies.sort((a,b)=>a.distance-b.distance);const ally=nearbyAllies[0];if(ally){const unit=ally.unit,armorPct=Math.min(40,Math.max(0,Number(ally.gs.armor)||0)),flatArmor=Math.max(0,Number(ally.gs.flatArmor)||0),damageReduction=Math.min(35,Math.max(0,Number(ally.gs.damageReduction)||0)),taken=Math.min(Math.max(0,Number(unit.hp)||0),Math.max(1,Math.round(Math.max(0,rawDamage*(1-armorPct/100)-flatArmor)*(1-damageReduction/100))));unit.hp=Math.max(0,(Number(unit.hp)||0)-taken);popDamage(Number.isFinite(unit.x)?unit.x:m.x,(Number.isFinite(unit.y)?unit.y:m.y)-38,taken,'#ff7777');if(unit.hp<=0){unit.hp=0;unit.reviveTimer=30;status.textContent='Đệ tử đã gục! Sẽ hồi sinh sau 30 giây.';saveGame();}else status.textContent='Quái tấn công đệ tử · -'+taken+' HP';renderDisciple();}else{const jl=disciple?specialLevel(disciple):0,jid=disciple?.type||disciple?.id,jirenLowHp=hero.hp/hero.maxHp<.35,jguard=jid==='jiren'&&jirenLowHp?(jl>=5?(Number(disciple?.jirenWillTime)>0?.30:0):.06*jl):0,shieldTaken=discipleShieldHP>0?Math.min(discipleShieldHP,rawDamage):0;discipleShieldHP=Math.max(0,discipleShieldHP-shieldTaken);const armorReduced=Math.max(0,rawDamage*(1-Math.min(40,equipmentArmor)/100)-equipmentFlatArmor);const reducedDamage=Math.max(0,Math.round(armorReduced*(1-Math.min(35,equipmentDamageReduction)/100)*(1-jguard)*100)/100);const taken=Math.min(hero.hp,Math.max(0,reducedDamage-shieldTaken));hero.hp=Math.max(0,hero.hp-taken);popDamage(player.x,player.y-28,taken,'#ff7777');if(hero.hp<=0){hero.hp=0;handlePlayerDeath();return;}}m.attack=m.isSuper?.9:m.isElite?1.05:1.2;updateHud();}}
  }
@@ -2200,7 +2179,7 @@ function drawStickHero(moving,runBob){
  ctx.scale(pose.x,pose.y);
  // Bóng chân giữ nhân vật bám mặt đất khi chạy/nhảy pose.
  ctx.save();ctx.scale(1/pose.x,1/pose.y);ctx.globalAlpha=.22;
- ctx.fillStyle='#101827';ctx.beginPath();ctx.ellipse(0,1,17,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.fillStyle='#101827';ctx.beginPath();ctx.ellipse(0,GROUND_Y-player.y+1,17,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
  if(fused){const pulse=.5+.5*Math.sin(tickClock*8),potara=fusionMode==='potara';ctx.save();ctx.globalAlpha=.2+pulse*.12;ctx.fillStyle=potara?'#ffd45a':'#58dcff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=27;ctx.beginPath();ctx.ellipse(0,-43,39+pulse*4,52+pulse*4,0,0,Math.PI*2);ctx.fill();ctx.restore();}
  ctx.imageSmoothingEnabled=true;
  ctx.drawImage(sprite,fused?-36:-32,fused?-90:-80,fused?72:64,fused?90:80);
@@ -2867,29 +2846,46 @@ function drawMapFoliage(t,zoneIndex){
  }
  ctx.restore();
 }
+function drawSideScrollGround(zoneIndex,sx,timeMs=0){
+ const zone=mapZones[zoneIndex]||mapZones[0],gy=GROUND_Y;
+ ctx.save();ctx.beginPath();ctx.rect(sx,0,MAP_WIDTH,world.h);ctx.clip();
+ ctx.globalAlpha=.26;ctx.fillStyle=zone.accent;ctx.beginPath();ctx.moveTo(sx,gy-105);
+ for(let i=0;i<=18;i++){const x=sx+i*MAP_WIDTH/18,y=gy-95-((i*47+zoneIndex*31)%85);ctx.lineTo(x,y);}
+ ctx.lineTo(sx+MAP_WIDTH,gy);ctx.lineTo(sx,gy);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+ if(zoneIndex===0){for(const x of [sx+240,sx+1050,sx+1880,sx+2600]){ctx.fillStyle='#6d523b';ctx.fillRect(x-48,gy-112,96,112);ctx.fillStyle='#9b6845';ctx.beginPath();ctx.moveTo(x-62,gy-108);ctx.lineTo(x,gy-172);ctx.lineTo(x+62,gy-108);ctx.closePath();ctx.fill();ctx.fillStyle='#e8c879';ctx.fillRect(x-12,gy-55,24,55);ctx.fillRect(x-34,gy-88,19,18);ctx.fillRect(x+15,gy-88,19,18);}}
+ else if(zoneIndex===1){for(let i=0;i<9;i++){const x=sx+160+i*330;ctx.strokeStyle='#54794b';ctx.lineWidth=12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x,gy-82);ctx.moveTo(x,gy-48);ctx.lineTo(x-25,gy-65);ctx.lineTo(x-25,gy-82);ctx.moveTo(x,gy-38);ctx.lineTo(x+24,gy-55);ctx.lineTo(x+24,gy-72);ctx.stroke();}ctx.fillStyle='#5aa8a0';ctx.globalAlpha=.65;ctx.beginPath();ctx.ellipse(sx+2250,gy-8,125,20,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+ else if(zoneIndex===2){for(const x of [sx+480,sx+1390,sx+2250]){ctx.fillStyle='#343c40';ctx.beginPath();ctx.ellipse(x,gy-8,112,23,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e4a36d';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(x,gy-12,72,14,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#e7b77b';ctx.beginPath();ctx.arc(x,gy-20,13,0,Math.PI*2);ctx.fill();}}
+ else if(zoneIndex===3){for(let i=0;i<13;i++){const x=sx+100+i*235,h=85+(i*37%115);ctx.fillStyle=i%2?'#4b4036':'#65513e';ctx.beginPath();ctx.moveTo(x-38,0);ctx.lineTo(x+38,0);ctx.lineTo(x+12,h);ctx.lineTo(x-8,h+18);ctx.closePath();ctx.fill();ctx.fillStyle='#8d7455';ctx.beginPath();ctx.moveTo(x-28,0);ctx.lineTo(x-8,h);ctx.lineTo(x+2,h+7);ctx.closePath();ctx.fill();}}
+ const dirt=ctx.createLinearGradient(0,gy,0,world.h);dirt.addColorStop(0,zone.terrain);dirt.addColorStop(1,'#211f20');ctx.fillStyle=dirt;ctx.fillRect(sx,gy,MAP_WIDTH,world.h-gy);
+ ctx.fillStyle=zone.accent;ctx.fillRect(sx,gy-5,MAP_WIDTH,8);ctx.fillStyle='#d9e6a0';ctx.globalAlpha=.55;
+ for(let i=0;i<Math.ceil(MAP_WIDTH/90);i++){const x=sx+i*90+((i*17+zoneIndex*13)%35);ctx.fillRect(x,gy-8,24,2);}
+ ctx.globalAlpha=.18;ctx.strokeStyle='#f5e6c0';ctx.lineWidth=1;
+ for(let i=0;i<80;i++){const x=sx+((i*113+zoneIndex*71)%MAP_WIDTH),y=gy+18+((i*19)%70);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+13,y+3);ctx.stroke();}
+ ctx.restore();
+}
 function draw(timeMs=0){
  normalizePlayerWorldPosition();
  const mapStart=activeMap*MAP_WIDTH,mapEnd=(activeMap+1)*MAP_WIDTH;
   // Camera khóa theo tâm nhân vật, chỉ dừng ở rìa bản đồ.
   const camMaxX=Math.max(mapStart,mapEnd-vw),camMaxY=Math.max(0,world.h-vh);
   const camX=Math.max(mapStart,Math.min(camMaxX,player.x-vw/2));
-  const camY=Math.max(0,Math.min(camMaxY,player.y-vh/2));
+  const camY=Math.max(0,Math.min(camMaxY,GROUND_Y-vh*.78));
  rewardFeed.style.left=Math.max(4,Math.min(vw-Number(rewardFeed.offsetWidth||150)-4,player.x-camX+30))+'px';rewardFeed.style.top=Math.max(4,Math.min(vh-Number(rewardFeed.offsetHeight||30)-4,player.y-camY-18))+'px';
  ctx.clearRect(0,0,vw,vh);ctx.fillStyle=planetTheme.grass;ctx.fillRect(0,0,vw,vh);
  ctx.save();ctx.translate(-camX,-camY);
  for(const drop of groundLoot){if(Math.floor(drop.x/MAP_WIDTH)!==activeMap)continue;const pulse=.5+.5*Math.sin(timeMs/180+drop.x);ctx.save();ctx.globalAlpha=Math.min(1,drop.life/8);ctx.shadowBlur=18;ctx.shadowColor=drop.kind==='spl'?'#67cfff':drop.item?.id==='senzu_bean'?'#8ce68c':'#ffd36d';ctx.fillStyle=drop.kind==='spl'?'#54cfff':drop.item?.id==='senzu_bean'?'#62b96e':'#f5c45e';ctx.beginPath();ctx.ellipse(drop.x,drop.y+9,13,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.75+pulse*.25;ctx.fillStyle=drop.kind==='spl'?'#9cecff':'#ffe8a1';ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();if(drop.kind==='spl'){ctx.moveTo(drop.x,drop.y-13);ctx.lineTo(drop.x+10,drop.y-2);ctx.lineTo(drop.x,drop.y+8);ctx.lineTo(drop.x-10,drop.y-2);ctx.closePath();}else{ctx.fillRect(drop.x-9,drop.y-11,18,18);ctx.rect(drop.x-9,drop.y-11,18,18);}ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#101827';ctx.fillStyle='#fff4c8';ctx.strokeText(drop.kind==='spl'?'SPL':(drop.item.icon||'')+' '+drop.item.name,drop.x,drop.y-20);ctx.fillText(drop.kind==='spl'?'SPL':(drop.item.icon||'')+' '+drop.item.name,drop.x,drop.y-20);ctx.restore();}
- const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawMapDepthLayers(activeMap,sx,timeMs);drawTerrainDetails(activeMap,sx);drawMapLandmarks(activeMap,sx);drawMapAtmosphere(activeMap,sx,timeMs);drawMapLighting(activeMap,sx,timeMs);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const roadPath=()=>{ctx.beginPath();ctx.moveTo(sx+20,world.h*.53);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,world.h*.47,sx+MAP_WIDTH*.42,world.h*.62,sx+MAP_WIDTH*.62,world.h*.51);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,world.h*.44,sx+MAP_WIDTH*.88,world.h*.55,sx+MAP_WIDTH-20,world.h*.49);};
+ const zone=mapZones[activeMap],sx=mapStart;ctx.fillStyle=zone.terrain;ctx.fillRect(sx,0,MAP_WIDTH,world.h);drawMapDepthLayers(activeMap,sx,timeMs);drawTerrainDetails(activeMap,sx);drawMapLandmarks(activeMap,sx);drawMapAtmosphere(activeMap,sx,timeMs);drawMapLighting(activeMap,sx,timeMs);ctx.fillStyle=zone.accent+'18';for(let k=0;k<28;k++){const px=sx+70+((k*173+activeMap*47)%(MAP_WIDTH-140)),py=90+((k*227+activeMap*83)%(world.h-180));ctx.beginPath();ctx.ellipse(px,py,42+(k%4)*12,18+(k%3)*8,(k%5)*.25,0,Math.PI*2);ctx.fill();}const roadPath=()=>{const gy=GROUND_Y-27;ctx.beginPath();ctx.moveTo(sx+20,gy);ctx.bezierCurveTo(sx+MAP_WIDTH*.24,gy-4,sx+MAP_WIDTH*.42,gy+4,sx+MAP_WIDTH*.62,gy);ctx.bezierCurveTo(sx+MAP_WIDTH*.78,gy-3,sx+MAP_WIDTH*.88,gy+3,sx+MAP_WIDTH-20,gy);};
  // Trục đường có lề tối, mặt đường theo màu vùng và vạch dẫn hướng ở giữa.
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
- roadPath();ctx.strokeStyle='#18211f88';ctx.lineWidth=122;ctx.stroke();
- roadPath();ctx.strokeStyle='#4b4230';ctx.lineWidth=104;ctx.stroke();
- roadPath();ctx.strokeStyle=zone.accent;ctx.globalAlpha=.72;ctx.lineWidth=86;ctx.stroke();
+ roadPath();ctx.strokeStyle='#18211f88';ctx.lineWidth=78;ctx.stroke();
+ roadPath();ctx.strokeStyle='#4b4230';ctx.lineWidth=66;ctx.stroke();
+ roadPath();ctx.strokeStyle=zone.accent;ctx.globalAlpha=.72;ctx.lineWidth=52;ctx.stroke();
  roadPath();ctx.strokeStyle='#f5e2b2a8';ctx.globalAlpha=.62;ctx.lineWidth=4;ctx.setLineDash([24,22]);ctx.stroke();ctx.setLineDash([]);
  // Đường viền sáng mảnh giúp nhận ra mép đường trên cả nền sáng lẫn tối.
  roadPath();ctx.strokeStyle='#fff0c044';ctx.globalAlpha=1;ctx.lineWidth=2;ctx.stroke();ctx.restore();
- drawRoadWayfinding(sx,activeMap);drawCampTrailNetwork(activeMap,sx);drawBossArenas(activeMap);drawMapObstacles(activeMap);drawMonsterCampMarkers(activeMap);ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillText('CHƯƠNG '+(activeMap+1)+' · '+zone.short,sx+MAP_WIDTH/2,82);
+ drawRoadWayfinding(sx,activeMap);drawCampTrailNetwork(activeMap,sx);drawBossArenas(activeMap);drawMapObstacles(activeMap);drawMonsterCampMarkers(activeMap);drawSideScrollGround(activeMap,sx,timeMs);ctx.fillStyle='#f4e1b5';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillText('CHƯƠNG '+(activeMap+1)+' · '+zone.short,sx+MAP_WIDTH/2,82);
  // Cổng quay lại map trước ở đầu đường và cổng sang map ở cuối đường.
- const gateY=world.h*.49;
+ const gateY=GROUND_Y-38;
  function drawGate(gx,label,open){
   const gateColor=open?'#8cecff':'#d5ad62';
   ctx.save();ctx.translate(gx,gateY);ctx.lineCap='round';ctx.lineJoin='round';
@@ -2929,7 +2925,7 @@ function draw(timeMs=0){
  for(const t of trees){if(t.x<mapStart||t.x>=mapEnd)continue;drawMapFoliage(t,activeMap)}
  // Cây Đậu Thần cổ thụ tại Làng Kakarot: vị trí cố định của nhiệm vụ đầu tiên.
  if(activeMap===0){
-  const tx=450,ty=world.h/2-145,senzuReadyAt=Math.max(0,Number(hero.senzuNextAt)||0),beanReady=Date.now()>=senzuReadyAt;
+  const tx=450,ty=GROUND_Y,senzuReadyAt=Math.max(0,Number(hero.senzuNextAt)||0),beanReady=Date.now()>=senzuReadyAt;
   ctx.save();ctx.translate(tx,ty);
   ctx.fillStyle='#17251d88';ctx.beginPath();ctx.ellipse(0,8,49,13,0,0,Math.PI*2);ctx.fill();
   ctx.shadowColor='#75d879';ctx.shadowBlur=beanReady?22:8;
@@ -2960,7 +2956,7 @@ function draw(timeMs=0){
  if(scout.x>=mapStart&&scout.x<mapEnd){ctx.fillStyle='#172333';ctx.beginPath();ctx.ellipse(scout.x,scout.y+12,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(scout.x,scout.y-12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#547c9f';ctx.fillRect(scout.x-11,scout.y-4,22,22);ctx.fillStyle='#fff2b4';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText((mainChapter<=mainMissions.length&&mainMissions[mainChapter-1].map===activeMap&&mainMissions[mainChapter-1].npc==='bo'?'❗ ':'')+scout.name,scout.x,scout.y-34);ctx.textAlign='left';}
  drawMapGuide(activeMap);drawMapResident(activeMap);
  // Monsters: vòng mờ biểu thị ranh giới bãi quái
- for(const m of monsters){if(Math.floor(m.homeX/MAP_WIDTH)!==activeMap||!m.alive)continue;const d=monsterTypes[m.type];ctx.fillStyle='#10182066';ctx.beginPath();ctx.ellipse(m.x,m.y+12,m.worldBoss?25:17,5,0,0,Math.PI*2);ctx.fill();
+ for(const m of monsters){if(Math.floor(m.homeX/MAP_WIDTH)!==activeMap||!m.alive)continue;const d=monsterTypes[m.type];ctx.fillStyle=m.isFlying?'#10182033':'#10182066';ctx.beginPath();ctx.ellipse(m.x,GROUND_Y+8,m.worldBoss?25:17,m.isFlying?4:5,0,0,Math.PI*2);ctx.fill();
  if(m.hit>0){ctx.save();ctx.globalAlpha=Math.min(1,m.hit/.18);ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(m.x,m.y-5,m.worldBoss?24:18,0,Math.PI*2);ctx.fill();ctx.restore();}drawMonsterSprite(m,d);ctx.save();ctx.textAlign='center';ctx.font=(m.worldBoss||m.isStoryBoss?'bold 11px':'bold 9px')+' system-ui';ctx.lineWidth=3;ctx.strokeStyle='#101820';ctx.fillStyle=m.worldBoss?'#ffd36d':m.isStoryBoss?'#ffaaa0':m.isSuper?'#ff9cf2':m.isElite?'#ffe08a':'#f2f5f8';const monsterLabel=(m.worldBoss?'BOSS THẾ GIỚI · ':m.isStoryBoss||m.isQuestBoss||m.type==='boss'?'BOSS · ':m.isSuper?'SIÊU QUÁI · ':m.isElite?'TINH ANH · ':'')+d.name;ctx.strokeText(monsterLabel,m.x,m.y-43);ctx.fillText(monsterLabel,m.x,m.y-43);ctx.restore();ctx.textAlign='left';const bossBar=!!(m.worldBoss||m.isStoryBoss||m.isQuestBoss);drawBar(m.x-(bossBar?34:(m.isSuper||m.isElite?23:18)),m.y-(bossBar?34:(m.isSuper||m.isElite?24:17)),bossBar?68:(m.isSuper||m.isElite?46:36),bossBar?7:(m.isSuper||m.isElite?6:5),m.hp/m.maxHp,bossBar?'#ff514d':(m.isSuper?'#d94bce':(m.isElite?'#f2b84b':'#e65b55')));}
  // Số sát thương nổi
  for(let i=damageTexts.length-1;i>=0;i--){const fx=damageTexts[i];ctx.globalAlpha=Math.max(0,fx.life/fx.maxLife);ctx.fillStyle=fx.color;ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText('-'+fx.text,fx.x,fx.y);ctx.shadowBlur=0;ctx.globalAlpha=1;if(fx.life<=0)damageTexts.splice(i,1);}
@@ -2972,7 +2968,7 @@ function draw(timeMs=0){
  // Vẽ năng lượng hợp thể trước, để khí SSJ bao ngoài lớp khí hợp thể.
  drawFusionSequence();
  // Nhân vật chính: hoạt ảnh chạy, đánh và thi triển kỹ năng
- const moving=xaydaRegenTime<=0&&(Math.hypot(input.x,input.y)>.08||keys.size>0);
+ const moving=xaydaRegenTime<=0&&(Math.abs(input.x)>.08||keys.has('arrowleft')||keys.has('arrowright')||keys.has('a')||keys.has('d'));
  // Bỏ bóng nền vẽ ngoài: drawStickHero đã tự vẽ bóng ngay dưới chân sprite.
  if(transformTime>0||activeTransformStage>0||playerAction==='transform'||playerAction==='ultimate'){
  const transforming=playerAction==='transform',stage=transforming&&pendingTransformStage>0?pendingTransformStage:activeTransformStage;
