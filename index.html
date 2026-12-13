@@ -1692,7 +1692,7 @@ function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonste
  const eliteFarmTypes=['wolf','sand','bandit','scorpion','golem','bandit','ghost','dark','tournament','dragon','namek_warrior','namek_warrior','frieza_soldier','ginyu_soldier','frieza_guard','android19','android17','cell_jr','dabura','majin_buu'];
  eliteFarmTypes.forEach((type,zone)=>addEliteFarmCamp(type,zone,eliteFarmSpots));
 
- spawnCamp('wolf',0,[[245,570],[300,625],[355,555],[430,610],[690,880],[750,930],[810,860],[870,920],[1120,540],[1180,600],[1240,530],[1300,590],[1480,880],[1540,940],[1600,870]]);
+ spawnCamp('wolf',0,[[650,720],[720,790],[790,710],[860,780],[690,880],[750,930],[810,860],[870,920],[1120,540],[1180,600],[1240,530],[1300,590],[1480,880],[1540,940],[1600,870]]);
  spawnCamp('wolf',1,[[520,520],[590,580],[660,515],[730,575]]);
  spawnCamp('wolf',2,[[520,500],[590,560],[660,495],[730,555]]);
  spawnCamp('wolf',3,[[520,520],[590,580],[660,515],[730,575]]);
@@ -2107,6 +2107,10 @@ function update(dt){
  for(const m of monsters){
    if(!m.alive){const remoteCombat=cloudReady&&worldJoined&&worldChannel&&getWorldCombatHostId()!==String(cloudUserId);if(remoteCombat)continue;m.respawn=Math.max(0,m.respawn-dt);if(m.respawn<=0){m.alive=true;m.hp=m.maxHp;m.x=m.homeX;m.y=m.homeY;m.attack=0;if(m.worldBoss){worldBossDefeated=false;if(Math.floor(m.homeX/MAP_WIDTH)===activeMap)status.textContent='BOSS THẾ GIỚI ĐÃ HỒI SINH: '+monsterTypes[m.type].name+'!';}sendMonsterNetworkState(m,'',0);}continue}
    if(Math.floor(m.homeX/MAP_WIDTH)!==activeMap)continue;
+  // Vùng an toàn quanh NPC: quái không đuổi hoặc đánh người chơi khi đang nhận/báo cáo nhiệm vụ.
+  const npcSafeRadius=155;
+  const nearAnyNpcSafeZone=[elder,scout,shopkeeper,hatMit].some(npc=>Math.floor(npc.x/MAP_WIDTH)===activeMap&&Math.hypot(player.x-npc.x,player.y-npc.y)<npcSafeRadius);
+  if(nearAnyNpcSafeZone){const back=Math.hypot(m.homeX-m.x,m.homeY-m.y);if(back>2){const step=Math.min(58*dt,back);m.x+=(m.homeX-m.x)/back*step;m.y+=(m.homeY-m.y)/back*step;}m.attack=0;continue;}
   let targetUnit=player;let d=distance(player,m);const homeDistance=Math.hypot(m.x-m.homeX,m.y-m.homeY);m.hit=Math.max(0,(m.hit||0)-dt);
   const aggroRange=m.worldBoss?360:(m.isSuper?310:m.isElite?290:255);
   const enemyTargets=[];if(fusionTime<=0&&disciple&&disciple.command!=='home'&&(Number(disciple.hp)||0)>0)enemyTargets.push(disciple);if(discipleSupport&&discipleSupport.command!=='home'&&(Number(discipleSupport.hp)||0)>0)enemyTargets.push(discipleSupport);
