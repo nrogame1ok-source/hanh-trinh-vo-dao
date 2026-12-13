@@ -1835,13 +1835,18 @@ document.getElementById('hatMitClose').addEventListener('click',closeHatMitShop)
 document.getElementById('hatMitItems').addEventListener('click',e=>{const b=e.target.closest('[data-hatmit-buy]');if(!b)return;const id=b.dataset.hatmitBuy;if(!['buff_sm_x2','buff_damage_x2'].includes(id))return;if(hero.coins<1){status.textContent='Không đủ vàng để mua bùa!';return;}if(inventory.length>=100){status.textContent='Hành trang đã đầy!';return;}hero.coins-=1;const isSm=id==='buff_sm_x2';inventory.push({id,name:isSm?'Bùa x2 Sức Mạnh':'Bùa x2 Sát Thương',icon:'🧿',kind:'consumable',slot:'quest',locked:true,description:'Bùa có hiệu lực 30 phút kể từ khi sử dụng.'});saveGame();document.getElementById('hatMitCoins').textContent='🪙 Vàng hiện có: '+hero.coins.toLocaleString('vi-VN');document.querySelectorAll('#hatMitItems button').forEach(x=>x.disabled=hero.coins<1||inventory.length>=100);if(inventoryPanel.classList.contains('open'))renderInventory();updateHud();status.textContent='Đã mua '+(isSm?'Bùa x2 Sức Mạnh':'Bùa x2 Sát Thương')+' · 1 vàng. Dùng trong hành trang để kích hoạt 30 phút.';});
 document.getElementById('shopClose').addEventListener('click',closeShop);shopPanel.addEventListener('click',e=>{if(e.target===shopPanel)closeShop()});shopItems.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const stock=shopStock.find(x=>x[0]===b.dataset.buy),item=itemCatalog.find(x=>x.id===b.dataset.buy);if(!stock||!item)return;const price=stock[1];if(hero.coins<price||inventory.length>=100){renderShop();return;}hero.coins-=price;inventory.push({...getShopItem(item),stars:0,spl:[]});saveGame();renderShop();if(inventoryPanel.classList.contains('open'))renderInventory();status.textContent='Đã mua '+item.name+'!';});
 function collectSenzuTree(){
- const nextAt=Math.max(0,Number(hero.senzuNextAt)||0);
+ const nextAt=Math.max(0,Number(hero.senzuNextAt)||0),questHarvest=mainChapter===1&&missionStage===0&&missionState===1;
  if(activeMap!==0||Math.hypot(player.x-450,player.y-(world.h/2-145))>115)return;
- if(Date.now()<nextAt){const remain=nextAt-Date.now(),hours=Math.floor(remain/3600000),minutes=Math.floor((remain%3600000)/60000);status.textContent='🌱 Cây Đậu Thần chưa mọc quả mới · Còn '+hours+' giờ '+minutes+' phút.';return;}
+ if(!questHarvest&&Date.now()<nextAt){const remain=nextAt-Date.now(),hours=Math.floor(remain/3600000),minutes=Math.floor((remain%3600000)/60000);status.textContent='🌱 Cây Đậu Thần chưa mọc quả mới · Còn '+hours+' giờ '+minutes+' phút.';return;}
  if(inventory.length>=100){status.textContent='Túi đồ đã đầy! Hãy dọn chỗ trống rồi tương tác lại.';return;}
- inventory.push(makeQuestItem('senzu_bean'));hero.senzuNextAt=Date.now()+24*60*60*1000;
- status.textContent='🫘 Đã hái được 1 Đậu thần! Cây sẽ mọc quả tiếp theo sau 24 giờ.';
- if(mainChapter===1&&missionStage===0&&missionState===1)updateChapterOneProgress();
+ inventory.push(makeQuestItem('senzu_bean'));
+ if(questHarvest){
+  status.textContent='🫘 Đã thu được Đậu thần nhiệm vụ! Mang về báo cáo Ông Gohan nhé.';
+  updateChapterOneProgress();
+ }else{
+  hero.senzuNextAt=Date.now()+24*60*60*1000;
+  status.textContent='🫘 Đã hái được 1 Đậu thần! Cây sẽ mọc quả tiếp theo sau 24 giờ.';
+ }
  renderInventory();updateHud();saveGame();
 }
 talkBtn.addEventListener('click',()=>{const gp=getMapGuidePosition(activeMap),rp=getMapResidentPosition(activeMap);const targets=[{d:activeMap===0?distance(player,{x:450,y:world.h/2-145}):Infinity,run:collectSenzuTree},{d:distance(player,shopkeeper),run:openShop},{d:distance(player,hatMit),run:openHatMitShop},{d:distance(player,scout),run:talkToScout},{d:distance(player,elder),run:talkToElder},{d:distance(player,gp),run:()=>talkToMapGuide(activeMap)},{d:distance(player,rp),run:()=>talkToMapResident(activeMap)}].sort((a,b)=>a.d-b.d);if(targets[0]&&targets[0].d<115)targets[0].run()});
