@@ -329,6 +329,7 @@ let vw=innerWidth,vh=innerHeight,dpr=1,last=0;
 const MAP_WIDTH=3000;
  const world={w:MAP_WIDTH*20,h:1000};
  const GROUND_Y=world.h-110;
+ const NPC_GROUND_Y=GROUND_Y-18;
 const MAP_X_SCALE=MAP_WIDTH/1800,MAP_Y_SCALE=world.h/1500;
 const mapLocalX=x=>Math.round(x*MAP_X_SCALE),mapLocalY=y=>Math.round(y*MAP_Y_SCALE);
 const mapZones=[
@@ -1278,11 +1279,11 @@ function giveLoot(m){
   return rewards;
 }
 
-const elder={x:320,y:GROUND_Y,name:'Ông Gohan'};
-const scout={x:560,y:GROUND_Y,name:'Bò Mộng'};
-const shopkeeper={x:720,y:GROUND_Y,name:'Chú tiệm tạp hóa'};
+const elder={x:320,y:NPC_GROUND_Y,name:'Ông Gohan'};
+const scout={x:560,y:NPC_GROUND_Y,name:'Bò Mộng'};
+const shopkeeper={x:720,y:NPC_GROUND_Y,name:'Chú tiệm tạp hóa'};
 // Bà Hạt Mít đứng ở khu dịch vụ đầu Sa mạc, tách khỏi bãi quái.
-const hatMit={x:MAP_WIDTH+170,y:GROUND_Y,name:'Bà Hạt Mít'};
+const hatMit={x:MAP_WIDTH+170,y:NPC_GROUND_Y,name:'Bà Hạt Mít'};
 let dialogAction=null,attackFlash=0,enemyHitAt=0;
 let mainChapter=1,missionState=0,missionProgress=0,missionStage=0,playerDead=false;
 const mainMissions=[
@@ -1376,7 +1377,7 @@ function interactChapterOne(){
   });
  }
 }
-function positionMissionNpcs(){const mission=mainMissions[Math.min(mainMissions.length-1,Math.max(0,mainChapter-1))];const start=(mainChapter===1?0:(mission?mission.map:0))*MAP_WIDTH;elder.x=start+340;scout.x=start+560;elder.y=GROUND_Y;scout.y=GROUND_Y;}
+function positionMissionNpcs(){const mission=mainMissions[Math.min(mainMissions.length-1,Math.max(0,mainChapter-1))];const start=(mainChapter===1?0:(mission?mission.map:0))*MAP_WIDTH;elder.x=start+340;scout.x=start+560;elder.y=NPC_GROUND_Y;scout.y=NPC_GROUND_Y;}
 const mapGuides=[
  {name:'Bác tiều phu',emoji:'🪓',color:'#8b7048',message:'Làng Kakarot là nơi bắt đầu hành trình. Con đường lớn sẽ dẫn con đến những vùng đất mới.'},
  {name:'Người dẫn đường',emoji:'🧭',color:'#a77b43',message:'Sa mạc có những dải cát lún và gió mạnh. Hãy để ý các bãi quái quanh ốc đảo.'},
@@ -1421,8 +1422,8 @@ const mapResidents=[
  {name:'Người nghiên cứu phép thuật',emoji:'📖',color:'#b18bb2',message:'Các cổng năng lượng tạo thành những vòng sáng. Hãy quan sát từ khoảng cách an toàn.'},
  {name:'Người giữ đền',emoji:'🕊️',color:'#8db6c8',message:'Những bậc đá quanh thánh địa đã có từ rất lâu. Hãy đi chậm và ngắm cảnh.'}
 ];
-function getMapGuidePosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.78,y:GROUND_Y};}
-function getMapResidentPosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.32,y:GROUND_Y};}
+function getMapGuidePosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.78,y:NPC_GROUND_Y};}
+function getMapResidentPosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.32,y:NPC_GROUND_Y};}
 
 let missionAutoNav={active:false,path:[],index:0,plannedMap:-1,targetMap:-1,targetNpc:''};
 const MISSION_NAV_CELL=40;
@@ -1653,7 +1654,7 @@ const monsterTypes={
  majin_buu:{name:'Ma Bư',emoji:'🩷',hp:9800,damage:175,exp:2400,color:'#d77eae'},
  kid_buu:{name:'Ma Bư thuần khiết',emoji:'💗',hp:14500,damage:215,exp:3600,color:'#e78bb9'}
 };
-function addMonster(type,x,y){const d=monsterTypes[type];const mapIndex=Math.max(0,Math.min(mapZones.length-1,Math.floor(x/MAP_WIDTH)));const hpScale=1.35+mapIndex*.08,damageScale=1.25+mapIndex*.07;const maxHp=Math.round(d.hp*hpScale);const isStoryBoss=['dodoria','zarbon','ginyu','frieza','android20','android18','cell','perfect_cell','dabura','kid_buu'].includes(type),isQuestBoss=type==='dino_mother'||type==='flying_dino_mother';const baseKind=String(type).replace(/_(elite|super)$/,'');const isFlying=['flying_dino_baby','flying_dino_mother','bandit','golem','phoenix','boss'].includes(baseKind);const flightHeight=115+(Math.abs(Math.floor(x/110))%3)*26;const spawnY=isFlying?GROUND_Y-flightHeight:GROUND_Y;const m={type,x,y:spawnY,homeX:x,homeY:spawnY,mapIndex,leash:isFlying?230:(isStoryBoss||isQuestBoss?210:115),hp:maxHp,maxHp,damage:Math.round(d.damage*damageScale),alive:true,respawn:0,hit:0,attack:0,isStoryBoss,isQuestBoss,isFlying};monsters.push(m);return m}
+function addMonster(type,x,y){const d=monsterTypes[type];const mapIndex=Math.max(0,Math.min(mapZones.length-1,Math.floor(x/MAP_WIDTH)));const hpScale=1.35+mapIndex*.08,damageScale=1.25+mapIndex*.07;const maxHp=Math.round(d.hp*hpScale);const isStoryBoss=['dodoria','zarbon','ginyu','frieza','android20','android18','cell','perfect_cell','dabura','kid_buu'].includes(type),isQuestBoss=type==='dino_mother'||type==='flying_dino_mother';const baseKind=String(type).replace(/_(elite|super)$/,'');const isFlying=['flying_dino_baby','flying_dino_mother','bandit','golem','phoenix','boss'].includes(baseKind);const flightHeight=115+(Math.abs(Math.floor(x/110))%3)*26;const spawnY=isFlying?NPC_GROUND_Y-flightHeight:NPC_GROUND_Y;const m={type,x,y:spawnY,homeX:x,homeY:spawnY,mapIndex,leash:isFlying?230:(isStoryBoss||isQuestBoss?210:115),hp:maxHp,maxHp,damage:Math.round(d.damage*damageScale),alive:true,respawn:0,hit:0,attack:0,isStoryBoss,isQuestBoss,isFlying};monsters.push(m);return m}
 function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonster(type,zone*MAP_WIDTH+mapLocalX(dx),mapLocalY(y));m.mapIndex=zone;}}
  // Mỗi chương có nhiều bãi quái gần nhau, bố trí thành cụm để dễ nhìn và dễ farm.
  // Bãi farm thử thách riêng cho từng bản đồ: 4 tinh anh + 1 siêu quái.
@@ -2080,7 +2081,7 @@ function update(dt){
   const aggroRange=m.worldBoss?360:(m.isSuper?310:m.isElite?290:255);
   const enemyTargets=[];if(fusionTime<=0&&disciple&&disciple.command!=='home'&&(Number(disciple.hp)||0)>0)enemyTargets.push(disciple);if(discipleSupport&&discipleSupport.command!=='home'&&(Number(discipleSupport.hp)||0)>0)enemyTargets.push(discipleSupport);
   for(const allyTarget of enemyTargets){const allyDistance=distance(allyTarget,m);if(allyDistance<aggroRange&&allyDistance<d){targetUnit=allyTarget;d=allyDistance;}}
-  const targetX=Number.isFinite(targetUnit.x)?targetUnit.x:player.x,targetY=m.isFlying?Math.max(245,(Number.isFinite(targetUnit.y)?targetUnit.y:GROUND_Y)-22):GROUND_Y;
+  const targetX=Number.isFinite(targetUnit.x)?targetUnit.x:player.x,targetY=m.isFlying?Math.max(245,(Number.isFinite(targetUnit.y)?targetUnit.y:NPC_GROUND_Y)-22):NPC_GROUND_Y;
   if(d<aggroRange&&d>38&&homeDistance<m.leash){const speed=m.isSuper?1.35:m.isElite?1.16:1;const step=Math.min((m.worldBoss?48:34)*speed*dt,Math.max(0,m.leash-homeDistance));const dx=targetX-m.x,dy=m.isFlying?targetY-m.y:0,len=Math.hypot(dx,dy)||1;m.x+=dx/len*step;if(m.isFlying)m.y+=dy/len*step;else m.y=GROUND_Y;}
   else if(d>=aggroRange||homeDistance>=m.leash){const dx=m.homeX-m.x,dy=m.isFlying?m.homeY-m.y:0,back=Math.hypot(dx,dy);if(back>2){const step=Math.min(58*dt,back);m.x+=dx/back*step;if(m.isFlying)m.y+=dy/back*step;else m.y=GROUND_Y;}}
   d=distance(targetUnit,m);
