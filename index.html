@@ -2582,7 +2582,24 @@ function drawMapLighting(zoneIndex,sx,timeMs=0){
  ctx.globalAlpha=cave?.72:.35;ctx.fillStyle=edge;ctx.fillRect(sx,0,MAP_WIDTH,world.h);
  ctx.restore();
 }
+function drawKakarotBackdrop(sx,timeMs=0){
+ const w=MAP_WIDTH,h=world.h;ctx.save();ctx.beginPath();ctx.rect(sx,0,w,h);ctx.clip();
+ const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#83c9e8');sky.addColorStop(.48,'#c7e5ce');sky.addColorStop(1,'#e4d59a');ctx.fillStyle=sky;ctx.fillRect(sx,0,w,h);
+ for(let layer=0;layer<3;layer++){const base=h*(.48+layer*.105),amp=72+layer*34;ctx.beginPath();ctx.moveTo(sx,base);for(let i=0;i<=18;i++){const x=sx+w*i/18,y=base-Math.abs(Math.sin(i*1.31+layer*.9))*amp-((i*37+layer*19)%31);ctx.lineTo(x,y);}ctx.lineTo(sx+w,h);ctx.lineTo(sx,h);ctx.closePath();ctx.fillStyle=['#789b82','#638c65','#4c7952'][layer];ctx.globalAlpha=[.72,.88,1][layer];ctx.fill();}ctx.globalAlpha=1;
+ for(let i=0;i<7;i++){const x=sx+((i*431+120)%w),y=75+(i%3)*48;ctx.fillStyle='#f4fff0';ctx.globalAlpha=.62;ctx.beginPath();ctx.ellipse(x,y,45,13,0,0,Math.PI*2);ctx.ellipse(x-20,y-8,22,16,0,0,Math.PI*2);ctx.ellipse(x+12,y-12,27,18,0,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+ for(let i=0;i<34;i++){const x=sx+((i*97+35)%w),y=h*.59+(i%4)*9,rr=17+(i*13)%17;ctx.fillStyle=i%2?'#3e7049':'#548657';ctx.beginPath();ctx.arc(x,y-rr*.35,rr,0,Math.PI*2);ctx.fill();ctx.fillRect(x-4,y,8,25);}ctx.restore();
+}
+function drawKakarotLandmarks(sx){
+ const ground=GROUND_Y;ctx.save();
+ for(let i=0;i<9;i++){const x=sx+MAP_WIDTH*(.08+i*.105),y=ground-150-(i%3)*34;ctx.fillStyle=i%2?'#8dbb70':'#a4c77a';ctx.beginPath();ctx.ellipse(x,y,190,55,-.04,0,Math.PI*2);ctx.fill();}
+ const huts=[{x:.23,w:104,h:78,c:'#e0c28a'},{x:.43,w:124,h:91,c:'#d8b77b'},{x:.66,w:108,h:80,c:'#e7cb91'},{x:.84,w:116,h:86,c:'#d9b77c'}];
+ for(const a of huts){const x=sx+MAP_WIDTH*a.x,y=ground-135,ww=a.w,hh=a.h;ctx.fillStyle='#263b2c55';ctx.beginPath();ctx.ellipse(x,y+hh*.62,ww*.72,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9b7049';ctx.fillRect(x-ww*.52,y-hh*.22,ww*1.04,hh*.72);ctx.fillStyle=a.c;ctx.fillRect(x-ww*.45,y-hh*.2,ww*.9,hh*.66);ctx.fillStyle='#a94e35';ctx.beginPath();ctx.moveTo(x-ww*.64,y-hh*.18);ctx.lineTo(x,y-hh*.88);ctx.lineTo(x+ww*.64,y-hh*.18);ctx.closePath();ctx.fill();ctx.strokeStyle='#e9b96e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-ww*.56,y-hh*.2);ctx.lineTo(x,y-hh*.82);ctx.lineTo(x+ww*.56,y-hh*.2);ctx.stroke();ctx.fillStyle='#70472e';ctx.fillRect(x-12,y+hh*.12,24,hh*.44);ctx.fillStyle='#83cbd0';ctx.fillRect(x-ww*.3,y+hh*.02,18,16);ctx.fillRect(x+ww*.13,y+hh*.02,18,16);ctx.strokeStyle='#f4dfb2';ctx.lineWidth=2;ctx.strokeRect(x-ww*.3,y+hh*.02,18,16);ctx.strokeRect(x+ww*.13,y+hh*.02,18,16);}
+ ctx.lineCap='round';ctx.strokeStyle='#87633e';ctx.lineWidth=30;ctx.beginPath();ctx.moveTo(sx+MAP_WIDTH*.2,ground-42);ctx.quadraticCurveTo(sx+MAP_WIDTH*.46,ground-104,sx+MAP_WIDTH*.7,ground-45);ctx.stroke();ctx.strokeStyle='#c8a36b';ctx.lineWidth=21;ctx.stroke();
+ ctx.fillStyle='#5b927d';ctx.beginPath();ctx.moveTo(sx+MAP_WIDTH*.88,ground+30);ctx.bezierCurveTo(sx+MAP_WIDTH*.91,ground-30,sx+MAP_WIDTH*.94,ground+80,sx+MAP_WIDTH,ground+18);ctx.lineTo(sx+MAP_WIDTH,ground+82);ctx.bezierCurveTo(sx+MAP_WIDTH*.94,ground+140,sx+MAP_WIDTH*.91,ground+35,sx+MAP_WIDTH*.88,ground+90);ctx.closePath();ctx.fill();
+ for(let i=0;i<22;i++){const x=sx+((i*137+75)%MAP_WIDTH),y=ground-95-(i%4)*28,rr=10+(i*7)%13;ctx.fillStyle=i%2?'#3f794b':'#568b50';ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6d9b57';ctx.beginPath();ctx.arc(x-rr*.35,y-rr*.35,rr*.55,0,Math.PI*2);ctx.fill();}ctx.restore();
+}
 function drawMapDepthLayers(zoneIndex,sx,timeMs=0){
+ if(zoneIndex===0){drawKakarotBackdrop(sx,timeMs);return;}
  // Ba lớp cảnh quan trang trí tạo chiều sâu; giữ trống trục đường và khu vực chiến đấu.
  const t=timeMs/1000,zone=mapZones[zoneIndex],seed=zoneIndex*31;
  const palettes=[
@@ -2639,6 +2656,7 @@ function drawMapDepthLayers(zoneIndex,sx,timeMs=0){
  ctx.restore();
 }
 function drawMapLandmarks(zoneIndex,sx){
+ if(zoneIndex===0){drawKakarotLandmarks(sx);return;}
  const zone=mapZones[zoneIndex],mid=world.h*.5;
  ctx.save();
  // Dãy đồi xa tạo chiều sâu ở hai mép bản đồ.
@@ -2868,6 +2886,8 @@ function drawMapFoliage(t,zoneIndex){
  ctx.restore();
 }
 function drawSideScrollGround(zoneIndex,sx,timeMs=0){
+ if(zoneIndex===0){const gy=GROUND_Y;ctx.save();ctx.beginPath();ctx.rect(sx,0,MAP_WIDTH,world.h);ctx.clip();const dirt=ctx.createLinearGradient(0,gy,0,world.h);dirt.addColorStop(0,'#7b633e');dirt.addColorStop(.18,'#665137');dirt.addColorStop(1,'#302b25');ctx.fillStyle=dirt;ctx.fillRect(sx,gy,MAP_WIDTH,world.h-gy);ctx.fillStyle='#4f874d';ctx.fillRect(sx,gy-10,MAP_WIDTH,14);ctx.fillStyle='#b6d17a';ctx.globalAlpha=.8;for(let i=0;i<Math.ceil(MAP_WIDTH/58);i++){const x=sx+i*58+((i*19)%23);ctx.fillRect(x,gy-12,22,3);ctx.fillRect(x+8,gy-17,3,6);}ctx.globalAlpha=.22;ctx.strokeStyle='#ead5a0';ctx.lineWidth=1;for(let i=0;i<95;i++){const x=sx+((i*113+41)%MAP_WIDTH),y=gy+14+((i*29)%95);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+15,y+3);ctx.stroke();}for(let i=0;i<32;i++){const x=sx+((i*181+80)%MAP_WIDTH),y=gy-5;ctx.strokeStyle=i%2?'#b5d17c':'#477b45';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y-13-(i%4)*3);ctx.moveTo(x,y);ctx.lineTo(x+7,y-10-(i%3)*4);ctx.stroke();}ctx.restore();return;}
+
  const zone=mapZones[zoneIndex]||mapZones[0],gy=GROUND_Y;
  ctx.save();ctx.beginPath();ctx.rect(sx,0,MAP_WIDTH,world.h);ctx.clip();
  ctx.globalAlpha=.26;ctx.fillStyle=zone.accent;ctx.beginPath();ctx.moveTo(sx,gy-105);
