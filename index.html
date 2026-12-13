@@ -1676,16 +1676,16 @@ function spawnCamp(type,zone,spots){for(const [dx,y] of spots){const m=addMonste
  spawnCamp('wolf',1,[[520,520],[590,580],[660,515],[730,575]]);
  spawnCamp('wolf',2,[[520,500],[590,560],[660,495],[730,555]]);
  spawnCamp('wolf',3,[[520,520],[590,580],[660,515],[730,575]]);
- spawnCamp('baby_dino',0,[[980,520],[1050,580],[1120,510],[1190,570],[1500,850]]);
- spawnCamp('baby_dino',1,[[260,520],[330,580],[400,515],[470,575],[850,900],[930,960]]);
- spawnCamp('baby_dino',2,[[280,500],[350,560],[420,495],[490,555]]);
- spawnCamp('baby_dino',3,[[280,520],[350,580],[420,515],[490,575]]);
- spawnCamp('dino_mother',1,[[1450,850],[1580,940],[1700,850]]);
- spawnCamp('dino_mother',2,[[1450,850],[1580,940],[1700,850]]);
- spawnCamp('dino_mother',3,[[1450,850],[1580,940]]);
- spawnCamp('flying_dino_baby',1,[[1120,520],[1200,580],[1280,510],[1360,570]]);
- spawnCamp('flying_dino_baby',2,[[700,850],[780,920],[860,850],[940,920],[1200,520],[1280,580]]);
- spawnCamp('flying_dino_baby',3,[[700,850],[780,920],[860,850],[940,920],[1200,520],[1280,580]]);
+
+ spawnCamp('baby_dino',1,[[260,520],[330,580],[400,515],[470,575],[850,900],[930,960],[1120,520],[1280,580],[1400,520],[1500,600]]);
+
+
+ spawnCamp('dino_mother',1,[[1120,850],[1250,940],[1380,850],[1510,930],[1640,850],[1740,930]]);
+
+
+
+ spawnCamp('flying_dino_baby',2,[[420,520],[520,580],[620,510],[720,570],[820,520],[920,580],[1120,510],[1220,570],[1380,520],[1500,580]]);
+ spawnCamp('flying_dino_baby',3,[[300,520],[400,580],[500,510],[600,570],[800,520],[900,580],[1100,510],[1200,570],[1400,520],[1500,580]]);
  spawnCamp('flying_dino_mother',3,[[1680,850],[1750,940]]);
  spawnCamp('sand',1,[[220,520],[280,575],[340,510],[400,570],[690,900],[750,960],[810,890],[870,950],[1160,520],[1220,580],[1280,510],[1340,570]]);
  spawnCamp('bandit',1,[[1460,880],[1520,940],[1580,870],[1640,930]]);
@@ -2043,7 +2043,7 @@ function update(dt){
  }else{supportBuffTime=0;supportDamagePct=0;discipleShieldHP=0;}
  if(mainChapter>=8&&selectedPlanet&&!worldBossSpawned&&!worldBossDefeated){const type='worldboss_'+selectedPlanet;worldBoss=addMonster(type,Math.min(world.w-230,(mainChapter-1)*MAP_WIDTH+2100),world.h-250);worldBoss.worldBoss=true;worldBoss.leash=260;worldBossSpawned=true;status.textContent='BOSS THẾ GIỚI XUẤT HIỆN: '+monsterTypes[type].name+'!';}
  const mapBossTypes=new Set(['boss','serpent','dark','phoenix','dodoria','zarbon','ginyu','frieza','android20','android18','cell','perfect_cell','dabura','majin_buu','kid_buu']);const mapBosses=monsters.filter(m=>Math.floor(m.homeX/MAP_WIDTH)===activeMap&&(m.worldBoss||m.isStoryBoss||mapBossTypes.has(m.baseType||m.type)));const currentBoss=mapBosses.find(m=>m.alive)||mapBosses[0];if(currentBoss){const bd=monsterTypes[currentBoss.type];worldBossBar.style.display='block';if(!currentBoss.alive){worldBossName.textContent='⏳ '+bd.name+' ĐANG HỒI SINH';worldBossFill.style.width='0%';worldBossHp.textContent='Trở lại sau: '+Math.ceil(currentBoss.respawn||0)+' giây';}else{worldBossName.textContent=(currentBoss.worldBoss?'⚠ BOSS THẾ GIỚI: ':'👑 BOSS BẢN ĐỒ: ')+bd.name;worldBossFill.style.width=Math.max(0,currentBoss.hp/currentBoss.maxHp*100)+'%';worldBossHp.textContent=Math.max(0,Math.ceil(currentBoss.hp))+' / '+currentBoss.maxHp+' HP';}}else worldBossBar.style.display='none';
- let x=input.x;const jumpRequested=input.y<-.55||keys.has('arrowup')||keys.has('w')||keys.has(' ');if(transformFlashTime>0)x=0;const autoTarget=getAutoTarget();if(autoFarm&&autoFarmAnchor&&autoFarmAnchor.map===activeMap){if(autoTarget){let preferredRange=62;if(selectedPlanet==='earth'&&hero.ki>=6&&skillCooldowns[0]<=0){preferredRange=85;}else if(selectedPlanet==='xayda'){if(hero.ki>=20&&skillCooldowns[1]<=0){preferredRange=210;}else if(hero.ki>=5&&skillCooldowns[0]<=0){preferredRange=85;}}else if(hero.ki>=(autoSettings.saveKi?10:0)&&skillCooldowns[0]<=0){preferredRange=165;}const autoDir=getAutoFarmDirection(autoTarget,preferredRange,dt);x=autoDir.x;}else{autoFarmNav.target=null;autoFarmNav.path=[];autoFarmNav.index=0;if(autoMode==='boss')x=0;else{const dx=autoFarmAnchor.x-player.x;x=Math.abs(dx)>18?Math.sign(dx):0;}}}else{autoFarmNav.target=null;autoFarmNav.path=[];autoFarmNav.index=0;}
+ let x=input.x;const autoTarget=getAutoTarget();const jumpRequested=input.y<-.55||keys.has('arrowup')||keys.has('w')||keys.has(' ')||(autoFarm&&!!autoTarget?.isFlying&&Math.abs(autoTarget.x-player.x)<170);if(transformFlashTime>0)x=0;if(autoFarm&&autoFarmAnchor&&autoFarmAnchor.map===activeMap){if(autoTarget){let preferredRange=62;if(selectedPlanet==='earth'&&hero.ki>=6&&skillCooldowns[0]<=0){preferredRange=85;}else if(selectedPlanet==='xayda'){if(hero.ki>=20&&skillCooldowns[1]<=0){preferredRange=210;}else if(hero.ki>=5&&skillCooldowns[0]<=0){preferredRange=85;}}else if(hero.ki>=(autoSettings.saveKi?10:0)&&skillCooldowns[0]<=0){preferredRange=165;}const autoDir=getAutoFarmDirection(autoTarget,preferredRange,dt);x=autoDir.x;}else{autoFarmNav.target=null;autoFarmNav.path=[];autoFarmNav.index=0;if(autoMode==='boss')x=0;else{const dx=autoFarmAnchor.x-player.x;x=Math.abs(dx)>18?Math.sign(dx):0;}}}else{autoFarmNav.target=null;autoFarmNav.path=[];autoFarmNav.index=0;}
   if(keys.has('arrowleft')||keys.has('a'))x-=1;
   if(keys.has('arrowright')||keys.has('d'))x+=1;
   if(missionAutoNav.active){if(Math.abs(input.x)>.15||keys.size){stopMissionAutoNav('Đã hủy tự tìm đường vì bạn điều khiển nhân vật.');}else{const navDir=getMissionAutoNavDirection();if(navDir)x=navDir.x;}}
