@@ -2673,10 +2673,11 @@ function drawMapLandmarks(zoneIndex,sx){
    ['#263f58','#4d8da5','#a5d8e8','#e4fbff']  // hồ thiên giới
   ];
   const st=featureStyles[zoneIndex]||featureStyles[0];
-  const lx=sx+MAP_WIDTH*(.22+((zoneIndex*7)%47)/100);
-  const ly=zoneIndex%2?world.h*.29:world.h*.71;
-  const rx=zoneIndex===8||zoneIndex===17?116:132;
-  const ry=zoneIndex===8||zoneIndex===17?58:78;
+  // Làng Kakarot: hồ đặt về phía đông, chừa quảng trường trung tâm và khu NPC phía tây.
+  const lx=zoneIndex===0?sx+MAP_WIDTH*.78:sx+MAP_WIDTH*(.22+((zoneIndex*7)%47)/100);
+  const ly=zoneIndex===0?world.h*.56:(zoneIndex%2?world.h*.29:world.h*.71);
+  const rx=zoneIndex===0?108:(zoneIndex===8||zoneIndex===17?116:132);
+  const ry=zoneIndex===0?58:(zoneIndex===8||zoneIndex===17?58:78);
   // Bờ vật liệu tối, gờ sáng và lớp nước trung tâm.
   ctx.fillStyle=st[0];ctx.beginPath();ctx.ellipse(lx,ly,rx+19,ry+15,-.16,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle=st[2]+'88';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(lx,ly,rx+10,ry+7,-.16,0,Math.PI*2);ctx.stroke();
@@ -2701,7 +2702,7 @@ function drawMapLandmarks(zoneIndex,sx){
   ctx.globalAlpha=1;
  }
  // Cụm đá và bụi cây phân bố có quy luật, không che đường đi.
- for(let i=0;i<24;i++){
+ for(let i=0;i<(zoneIndex===0?10:24);i++){
   const x=sx+110+((i*191+zoneIndex*127)%(MAP_WIDTH-220));
   const y=120+((i*263+zoneIndex*173)%(world.h-240));
   const r=12+(i*7+zoneIndex*3)%19;
@@ -2723,8 +2724,31 @@ function drawMapLandmarks(zoneIndex,sx){
  const landmarkX=sx+MAP_WIDTH*.52;
  ctx.save();
  switch(zoneIndex){
-  case 0: { // Làng Kakarot: nhà mái ngói
-   for(let i=0;i<4;i++){const x=sx+MAP_WIDTH*(.22+i*.17),y=mid+(i%2?145:-135);ctx.fillStyle='#76533b';ctx.fillRect(x-42,y-20,84,54);ctx.fillStyle='#b86d4d';ctx.beginPath();ctx.moveTo(x-52,y-20);ctx.lineTo(x,y-58);ctx.lineTo(x+52,y-20);ctx.closePath();ctx.fill();ctx.fillStyle='#e4c58a';ctx.fillRect(x-9,y+2,18,32);}
+  case 0: { // Làng Kakarot: cụm nhà, quảng trường, cầu gỗ và hàng rào kiểu làng võ.
+   const houses=[[-.29,-.22,1],[-.08,-.30,0],[.16,-.24,1],[-.27,.24,0],[.02,.29,1]];
+   for(let i=0;i<houses.length;i++){
+    const [ox,oy,variant]=houses[i],x=sx+MAP_WIDTH*(.5+ox),y=mid+oy*world.h*.34,w=variant?82:70,h=variant?49:43;
+    ctx.fillStyle='#17251f66';ctx.beginPath();ctx.ellipse(x,y+h*.72,w*.72,10,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=variant?'#c58b58':'#d3b27a';ctx.fillRect(x-w/2,y-h/2,w,h);
+    ctx.fillStyle=variant?'#9c4938':'#b85d42';ctx.beginPath();ctx.moveTo(x-w*.66,y-h/2);ctx.lineTo(x,y-h*1.28);ctx.lineTo(x+w*.66,y-h/2);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#e9bd7e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-w*.58,y-h/2+2);ctx.lineTo(x,y-h*1.15);ctx.lineTo(x+w*.58,y-h/2+2);ctx.stroke();
+    ctx.fillStyle='#63422e';ctx.fillRect(x-9,y+2,18,h/2-2);
+    ctx.fillStyle='#8bd4df';ctx.fillRect(x-w*.32,y-h*.24,12,12);ctx.fillRect(x+w*.15,y-h*.24,12,12);
+   }
+   // Lối làng lát đất nối nhà dân với quảng trường và đường chính.
+   ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#604b36';ctx.lineWidth=38;ctx.beginPath();ctx.moveTo(sx+MAP_WIDTH*.17,mid);ctx.bezierCurveTo(sx+MAP_WIDTH*.32,mid-18,sx+MAP_WIDTH*.4,mid+18,sx+MAP_WIDTH*.55,mid);ctx.stroke();
+   ctx.strokeStyle='#b89a69';ctx.lineWidth=29;ctx.stroke();
+   ctx.strokeStyle='#e3c99566';ctx.lineWidth=2;ctx.setLineDash([12,14]);ctx.stroke();ctx.setLineDash([]);
+   // Cầu gỗ bắc qua hồ phía đông, có lan can và cọc cầu rõ ràng.
+   const bx=sx+MAP_WIDTH*.78,by=world.h*.56;
+   ctx.fillStyle='#17251f88';ctx.beginPath();ctx.ellipse(bx,by,82,18,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#8a603c';ctx.fillRect(bx-76,by-13,152,26);
+   for(let k=0;k<10;k++){ctx.fillStyle=k%2?'#bd8a55':'#d3a16a';ctx.fillRect(bx-72+k*16,by-11,13,22);}
+   ctx.strokeStyle='#69452f';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(bx-76,by-19);ctx.lineTo(bx+76,by-19);ctx.moveTo(bx-76,by+19);ctx.lineTo(bx+76,by+19);ctx.stroke();
+   for(let k=0;k<7;k++){const x=bx-68+k*22;ctx.fillStyle='#69452f';ctx.fillRect(x,by-26,5,14);ctx.fillRect(x,by+12,5,14);}
+   // Hàng rào gỗ thấp bao quanh vườn, không chắn trục di chuyển.
+   ctx.strokeStyle='#805936';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sx+MAP_WIDTH*.12,mid+world.h*.39);ctx.lineTo(sx+MAP_WIDTH*.34,mid+world.h*.39);ctx.moveTo(sx+MAP_WIDTH*.12,mid+world.h*.43);ctx.lineTo(sx+MAP_WIDTH*.34,mid+world.h*.43);ctx.stroke();
+   for(let k=0;k<9;k++){const x=sx+MAP_WIDTH*.12+k*MAP_WIDTH*.0275;ctx.fillStyle='#9b7047';ctx.fillRect(x,mid+world.h*.375,6,38);}
    break; }
   case 1: { // Sa mạc: gò cát uốn lượn
    for(let i=0;i<5;i++){const x=sx+MAP_WIDTH*(.12+i*.19),y=mid+(i%2?210:-190);ctx.fillStyle='#f0d18a55';ctx.beginPath();ctx.ellipse(x,y,190,52,-.12,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffe6ad77';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y-8,150,.12,Math.PI-.12);ctx.stroke();}
