@@ -228,7 +228,17 @@
  const email=document.getElementById('accountEmail'),password=document.getElementById('accountPassword');
  const message=document.getElementById('accountMessage'),login=document.getElementById('accountLogin');
  const badge=document.getElementById('accountBadge'),label=document.getElementById('accountLabel');
- const client=window.supabase.createClient('https://zuausqkogsocoajvthdz.supabase.co','sb_publishable_fMvsRT4HWA2nuqMnOqVfzQ_DCjI2mzf');
+ const supabaseScript=document.querySelector('script[src*="supabase-js"]');
+ if(!window.supabase||typeof window.supabase.createClient!=='function'){
+  message.textContent='Không tải được thư viện đăng nhập. Hãy tải lại trang; nếu vẫn lỗi, kiểm tra kết nối CDN.';
+  if(supabaseScript)supabaseScript.addEventListener('load',()=>location.reload(),{once:true});
+  if(supabaseScript)supabaseScript.addEventListener('error',()=>{message.textContent='Không tải được thư viện Supabase từ CDN.';},{once:true});
+  login.disabled=true;
+  return;
+ }
+ let client;
+ try{client=window.supabase.createClient('https://zuausqkogsocoajvthdz.supabase.co','sb_publishable_fMvsRT4HWA2nuqMnOqVfzQ_DCjI2mzf');}
+ catch(e){message.textContent='Không khởi tạo được đăng nhập: '+String(e?.message||e).slice(0,120);login.disabled=true;return;}
  function requestCloudSync(session){
   if(!session||!session.user)return;
   let attempts=0;
@@ -258,16 +268,23 @@
   if(data.session&&data.session.user){requestCloudSync(data.session);}
  }).catch(()=>{message.textContent='Không kết nối được máy chủ đăng nhập. Kiểm tra mạng rồi tải lại.';});
  form.addEventListener('submit',async e=>{
-  e.preventDefault();login.disabled=true;login.textContent='ĐANG ĐĂNG NHẬP...';message.textContent='Đang kiểm tra tài khoản...';
-  const {data,error}=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});
-  login.disabled=false;login.textContent='ĐĂNG NHẬP';
-  if(error){message.textContent='Lỗi đăng nhập: '+String(error.message||'Không xác định').slice(0,150);return;}
-  showSession(data.session);if(data.session&&data.session.user)requestCloudSync(data.session);password.value='';
+  e.preventDefault();
+  if(!navigator.onLine){message.textContent='Thiết bị đang ngoại tuyến. Hãy kiểm tra kết nối rồi thử lại.';return;}
+  login.disabled=true;login.textContent='ĐANG ĐĂNG NHẬP...';message.textContent='Đang kết nối máy chủ...';
+  try{
+   const {data,error}=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+   if(error){message.textContent='Lỗi đăng nhập: '+String(error.message||'Không xác định').slice(0,150);return;}
+   showSession(data.session);if(data.session&&data.session.user)requestCloudSync(data.session);password.value='';
+  }catch(err){
+   const detail=String(err?.message||err||'Lỗi kết nối');
+   message.textContent=/fetch|network|load failed|failed to fetch/i.test(detail)
+    ?'Không kết nối được máy chủ Supabase (Failed to fetch). Kiểm tra kết nối hoặc máy chủ rồi thử lại.'
+    :'Đăng nhập bị gián đoạn: '+detail.slice(0,130);
+  }finally{login.disabled=false;login.textContent='ĐĂNG NHẬP';}
  });
  document.getElementById('accountLogout').addEventListener('click',async()=>{
-  const {error}=await client.auth.signOut();
-  if(error){label.textContent='Không thể đăng xuất';return;}
-  showSession(null);
+  try{const {error}=await client.auth.signOut();if(error){label.textContent='Không thể đăng xuất: '+String(error.message||'').slice(0,80);return;}showSession(null);}
+  catch(e){label.textContent='Lỗi kết nối khi đăng xuất';}
  });
  window.nroSupabase=client;
 })();
