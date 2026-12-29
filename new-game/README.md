@@ -1,22 +1,20 @@
-# Ngọc Rồng Offline v3.6 — bản thử nghiệm
+# Hành Trình Võ Đạo — Phiêu lưu v1.0
 
-Đây là thư mục game mới, tách biệt với game cũ ở thư mục gốc.
+Game web 2D phong cách MMORPG võ đạo, tách riêng trong thư mục `new-game/`. Bản game chính ở thư mục gốc không bị ghi đè.
 
-## Chạy thử
-- Mở trang GitHub Pages: `/new-game/`
-- Chọn Trái Đất, Namek hoặc Xayda.
-- Đi trái/phải, nhảy, đánh gần và dùng chưởng KI.
-- Hạ quái để nhận EXP/tiền, lên cấp; quái tự xuất hiện lại.
-- Tiến trình hiện được lưu cục bộ trên trình duyệt bằng localStorage.
+## Chơi thử
+- GitHub Pages: `/new-game/` (nếu Pages đang xuất bản từ nhánh `main`, thư mục gốc).
+- Chọn hệ Trái Đất, Namek hoặc Xayda.
+- Di chuyển bằng joystick trên điện thoại hoặc phím A/D, nhảy bằng nút NHẢY / Space / W / ↑.
+- Đánh thường, chưởng KI, nhặt vật phẩm rơi.
+- Nhận SM và vàng khi hạ quái; mở khu vực tiếp theo sau mỗi 5 quái.
+- Túi đồ 100 ô, bản đồ, nhiệm vụ, tự đánh và biến hình thử nghiệm khi đạt 100.000 SM.
+- Tiến trình lưu cục bộ trên thiết bị bằng localStorage.
 
-## Tình trạng kỹ thuật
-Bản đầu là prototype HTML Canvas/JavaScript độc lập để có vòng lặp chơi thử ngay trên GitHub Pages. Chưa có máy chủ, tài khoản, lưu dữ liệu liên thiết bị hay multiplayer.
+## Phím tắt
+- A/D hoặc ←/→: di chuyển; Shift: chạy; Space/W/↑: nhảy.
+- J: đánh; K: chưởng KI; E: tương tác NPC; T: biến hình.
+- B: hành trang; M: bản đồ; Q: nhiệm vụ; Esc: đóng cửa sổ.
 
-## Nền tảng MMORPG dự kiến
-Reldens là ứng viên cho giai đoạn máy chủ/multiplayer. Reldens được công bố là nền tảng mã nguồn mở theo MIT, dùng Node.js, Phaser và Colyseus. Cài đặt đầy đủ cần máy chủ và cơ sở dữ liệu; GitHub Pages chỉ phục vụ tệp tĩnh nên không thể tự chạy backend Reldens tại đây.
-
-- Reldens: https://github.com/damian-pastorini/reldens
-- Tài liệu cài đặt: https://www.reldens.com/installation
-- Demo: https://demo.reldens.com/
-
-Khi tích hợp Reldens, cần giữ thông báo bản quyền MIT và kiểm tra giấy phép riêng của mọi tài nguyên đồ họa/âm thanh được thêm vào. Nhân vật, tên gọi, bản đồ, hình ảnh và cốt truyện của Ngọc Rồng Offline v3.6 sẽ là nội dung riêng, không sao chép tài sản độc quyền của game khác.
+## Giới hạn hiện tại
+Đây là bản chơi thử client-side. Chưa có tài khoản máy chủ, đồng bộ đa thiết bị, PvP hoặc multiplayer realtime. Các hình nhân vật/quái hiện tại là hình vẽ và biểu tượng tạm do game tự dựng, chưa phải bộ sprite hoàn chỉnh.
