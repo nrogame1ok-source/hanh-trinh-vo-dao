@@ -343,8 +343,8 @@ planetMenuBtn.addEventListener('click',openCharacterInfo);
 // Hành tinh đã chọn được lưu trong trình duyệt và không hỏi lại khi tải game.
 
 let vw=innerWidth,vh=innerHeight,dpr=1,last=0;
-const MAP_WIDTH=3000;
- const world={w:MAP_WIDTH*20,h:1000};
+const MAP_WIDTH=3600;
+ const world={w:MAP_WIDTH*26,h:1000};
  const GROUND_Y=world.h-110;
  const NPC_GROUND_Y=GROUND_Y-18;
 const MAP_X_SCALE=MAP_WIDTH/1800,MAP_Y_SCALE=world.h/1500;
@@ -369,7 +369,13 @@ const mapZones=[
 {name:'Đảo Xé – Tế bào',short:'ĐẢO XÉ',terrain:'#6d7950',accent:'#c6d477',desc:'Cell · Cell Junior'},
 {name:'Đấu trường Cell Games',short:'CELL GAMES',terrain:'#77715c',accent:'#e4d49a',desc:'Perfect Cell · Cell Junior'},
 {name:'Thế giới Ma Bư',short:'THẾ GIỚI MA BƯ',terrain:'#70516b',accent:'#e4a0cb',desc:'Dabura · Babidi · Ma Bư'},
-{name:'Thánh địa Kaioshin',short:'THÁNH ĐỊA KAIOSHIN',terrain:'#4e6680',accent:'#a5d8e8',desc:'Ma Bư thuần khiết · Kaioshin'}
+{name:'Thánh địa Kaioshin',short:'THÁNH ĐỊA KAIOSHIN',terrain:'#4e6680',accent:'#a5d8e8',desc:'Ma Bư thuần khiết · Kaioshin'},
+{name:'Hành tinh Kaio',short:'HÀNH TINH KAIO',terrain:'#496d58',accent:'#a6d99b',desc:'Bắc Kaio · Võ đài trọng lực · Sinh vật hành tinh'},
+{name:'Hành tinh Yardrat',short:'HÀNH TINH YARDRAT',terrain:'#8a6b8d',accent:'#d7b0dc',desc:'Làng Yardrat · Bí thuật dịch chuyển'},
+{name:'Tàn tích Tsuful',short:'TÀN TÍCH TSUFUL',terrain:'#596b78',accent:'#b6d7df',desc:'Thành phố máy móc · Vệ binh cổ đại'},
+{name:'Địa ngục',short:'ĐỊA NGỤC',terrain:'#6e3e42',accent:'#e58b69',desc:'Linh hồn chiến binh · Cổng âm giới'},
+{name:'Vũ trụ 6',short:'VŨ TRỤ 6',terrain:'#466d82',accent:'#9bd8e9',desc:'Chiến binh Sadala · Đấu sĩ vũ trụ'},
+{name:'Đấu trường sức mạnh',short:'ĐẤU TRƯỜNG SỨC MẠNH',terrain:'#55516e',accent:'#c6b6ed',desc:'Thử thách sinh tồn · Các chiến binh mạnh nhất'}
 ];
 let activeMap=0;
 const player={x:210,y:GROUND_Y,speed:315,r:17,vy:0,onGround:true};
@@ -1163,7 +1169,7 @@ window.nroStartCloudSync=initializeCloudSave;
 window.nroStopCloudSync=stopCloudSync;
 function isValidSaveData(data){
  if(data&&typeof data==='object'&&Number(data.mapLayoutVersion||0)<4){const oldChapter=Math.max(1,Math.min(21,Number(data.mainChapter)||1));data.mainChapter=Math.min(11,Math.ceil(oldChapter/2));data.missionState=0;data.missionProgress=0;data.mapLayoutVersion=4;if(data.player&&Number.isFinite(Number(data.activeMap))){data.activeMap=Math.min(Number(data.activeMap),data.mainChapter*2-1);data.player.x=Math.max(data.activeMap*MAP_WIDTH+player.r,Math.min((data.activeMap+1)*MAP_WIDTH-player.r,Number(data.player.x)||0));}}
- if(data&&typeof data==='object'&&Number(data.mapLayoutVersion||0)<5){data.missionStage=0;data.missionState=0;data.missionProgress=0;data.mapLayoutVersion=5;const chapter=Math.max(1,Math.min(11,Number(data.mainChapter)||1)),unlocked=chapter===1?4:Math.min(mapZones.length,5+(chapter-2)*2);if(Number.isFinite(Number(data.activeMap))){data.activeMap=Math.max(0,Math.min(unlocked-1,Number(data.activeMap)));if(data.player)data.player.x=data.activeMap*MAP_WIDTH+Math.max(player.r+4,Math.min(MAP_WIDTH-player.r-4,(Number(data.player.x)||0)-data.activeMap*MAP_WIDTH));}}
+ if(data&&typeof data==='object'&&Number(data.mapLayoutVersion||0)<6){data.missionStage=0;data.missionState=0;data.missionProgress=0;data.mapLayoutVersion=6;const chapter=Math.max(1,Math.min(11,Number(data.mainChapter)||1)),unlocked=chapter===1?4:Math.min(mapZones.length,5+(chapter-2)*2);if(Number.isFinite(Number(data.activeMap))){data.activeMap=Math.max(0,Math.min(unlocked-1,Number(data.activeMap)));if(data.player)data.player.x=data.activeMap*MAP_WIDTH+Math.max(player.r+4,Math.min(MAP_WIDTH-player.r-4,(Number(data.player.x)||0)-data.activeMap*MAP_WIDTH));}}
  if(!data||typeof data!=='object'||Array.isArray(data)||!data.hero||typeof data.hero!=='object'||Array.isArray(data.hero)||!Array.isArray(data.inventory)||data.inventory.length>100||!data.player||typeof data.player!=='object'||Array.isArray(data.player))return false;
  const numericHeroFields=['sm','level','exp','next','hp','maxHp','ki','maxKi','coins','potential','statHp','statKi','statDamage','statArmor','statCrit','statCritDamage'];
  for(const key of numericHeroFields){if(data.hero[key]!==undefined&&(!Number.isFinite(Number(data.hero[key]))||Number(data.hero[key])<0))return false;}
@@ -1354,7 +1360,7 @@ function dropQuestItem(id,x,y){
  groundLoot.push({kind:'item',item,x,y:GROUND_Y-20,vy:0,life:id==='senzu_bean'?3600:60});
  return true;
 }
-function getUnlockedMapCount(){return mainChapter===1?4:Math.min(mapZones.length,5+(mainChapter-2)*2);}
+function getUnlockedMapCount(){return mainChapter===1?4:mainChapter>10?mapZones.length:Math.min(mapZones.length,5+(mainChapter-2)*2);}
 function updateChapterOneProgress(){
  const step=chapterOneSteps[missionStage];if(!step||missionState!==1)return;
  if(missionStage===0){if(getQuestItemCount('senzu_bean')>0){missionProgress=1;missionState=2;}return;}
@@ -1415,7 +1421,13 @@ const mapGuides=[
  {name:'Nhà nghiên cứu',emoji:'🧪',color:'#91a35e',message:'Các kén sinh học xuất hiện quanh đảo. Không ai biết Cell đã tiến hóa đến mức nào.'},
  {name:'Người tổ chức',emoji:'🏟️',color:'#b29b6a',message:'Cell Games được dựng lên để phô diễn sức mạnh. Khán đài đã sẵn sàng cho trận chiến.'},
  {name:'Pháp sư lưu vong',emoji:'✨',color:'#a77a9e',message:'Ma thuật của Babidi làm vùng đất biến dạng. Hãy cẩn thận với những cánh cổng năng lượng.'},
- {name:'Đệ tử Kaioshin',emoji:'🌟',color:'#79a6ba',message:'Đây là thánh địa linh thiêng. Chỉ người có ý chí vững vàng mới vượt qua thử thách cuối.'}
+ {name:'Đệ tử Kaioshin',emoji:'🌟',color:'#79a6ba',message:'Đây là thánh địa linh thiêng. Chỉ người có ý chí vững vàng mới vượt qua thử thách cuối.'},
+ {name:'Bắc Kaio',emoji:'🌌',color:'#75a86f',message:'Hành tinh này có trọng lực khắc nghiệt. Hãy luyện tập và khám phá võ đài nhỏ cạnh nhà ta.'},
+ {name:'Người Yardrat',emoji:'🌀',color:'#b48bc4',message:'Yardrat nổi tiếng với những bí thuật điều khiển khí. Hãy tìm hiểu các công trình cổ trong làng.'},
+ {name:'Kỹ sư Tsuful',emoji:'⚙️',color:'#8eabb5',message:'Tàn tích này lưu giữ công nghệ từ một nền văn minh đã mất. Các tháp máy vẫn còn hoạt động.'},
+ {name:'Người gác âm giới',emoji:'🔥',color:'#c77763',message:'Địa ngục có nhiều cánh cổng dẫn tới những vùng khác nhau. Hãy quan sát các cột lửa để định hướng.'},
+ {name:'Chiến binh Sadala',emoji:'⚔️',color:'#77b7c9',message:'Chào mừng đến Vũ trụ 6. Các chiến binh ở đây luôn sẵn sàng thử sức với đối thủ mới.'},
+ {name:'Trọng tài vũ trụ',emoji:'🏆',color:'#b8a5db',message:'Đấu trường sức mạnh là nơi các chiến binh tranh tài. Hãy chuẩn bị kỹ trước khi bước vào khu trung tâm.'}
 ];
 const mapResidents=[
  {name:'Người đưa thư',emoji:'📮',color:'#b88b5c',message:'Ta thường đi khắp vùng này để chuyển tin. Hãy quan sát các lối nhỏ, chúng có thể dẫn đến cảnh vật thú vị.'},
@@ -1437,7 +1449,13 @@ const mapResidents=[
  {name:'Nhà thực vật học',emoji:'🧬',color:'#a7b66f',message:'Đừng chạm vào các kén lạ. Chúng mọc dày ở những khu vực khuất nắng.'},
  {name:'Người dựng khán đài',emoji:'🪚',color:'#c0aa78',message:'Lối đi quanh đấu trường được chừa rộng cho khán giả và võ sĩ.'},
  {name:'Người nghiên cứu phép thuật',emoji:'📖',color:'#b18bb2',message:'Các cổng năng lượng tạo thành những vòng sáng. Hãy quan sát từ khoảng cách an toàn.'},
- {name:'Người giữ đền',emoji:'🕊️',color:'#8db6c8',message:'Những bậc đá quanh thánh địa đã có từ rất lâu. Hãy đi chậm và ngắm cảnh.'}
+ {name:'Người giữ đền',emoji:'🕊️',color:'#8db6c8',message:'Những bậc đá quanh thánh địa đã có từ rất lâu. Hãy đi chậm và ngắm cảnh.'},
+ {name:'Người đưa thư Kaio',emoji:'📜',color:'#83ad77',message:'Con đường quanh hành tinh khá rộng. Hãy ghé qua các điểm luyện tập để làm quen với trọng lực.'},
+ {name:'Thợ dệt Yardrat',emoji:'🧵',color:'#c69acb',message:'Những con đường lát đá nối các khu nhà trong làng. Các ký hiệu cổ đánh dấu nơi luyện bí thuật.'},
+ {name:'Robot bảo trì',emoji:'🤖',color:'#8daeb8',message:'Một số tuyến đường trong thành phố máy vẫn được cấp năng lượng. Hãy quan sát các trạm điều khiển.'},
+ {name:'Người chèo đò',emoji:'🛶',color:'#d47c65',message:'Các bến đò nối những khu vực của âm giới. Hãy đi theo lối sáng để tìm đường.'},
+ {name:'Nhà thám hiểm',emoji:'🧭',color:'#7eb9cc',message:'Vùng đất này có nhiều khu luyện tập ngoài trời. Các cột mốc sẽ giúp con không đi lạc.'},
+ {name:'Võ sĩ dự giải',emoji:'🥇',color:'#c0addd',message:'Đấu trường có nhiều khu vực khán đài và sàn đấu. Hãy khám phá vòng ngoài trước khi vào trung tâm.'}
 ];
 function getMapGuidePosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.78,y:NPC_GROUND_Y};}
 function getMapResidentPosition(index){return {x:index*MAP_WIDTH+MAP_WIDTH*.32,y:NPC_GROUND_Y};}
