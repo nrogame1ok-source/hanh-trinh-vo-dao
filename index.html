@@ -1626,8 +1626,9 @@ function getDisciplePathDirection(unit,goalX,goalY,dt,nav){
  return len>5?{x:dx/len,y:dy/len,dx,dy}:{x:0,y:0,dx:0,dy:0};
 }
 function getAutoFarmDirection(target,preferredRange,dt){
- const dx=target.x-player.x;
- return {x:Math.abs(dx)<=preferredRange?0:Math.sign(dx),y:0};
+ const dx=target.x-player.x,dy=target.y-player.y,len=Math.hypot(dx,dy);
+ if(len<=preferredRange)return {x:0,y:0};
+ return {x:dx/len,y:dy/len};
 }
 const monsters=[];
 const damageTexts=[];
