@@ -2151,7 +2151,7 @@ function drawStickHero(moving,runBob){
  // Chỉ vẽ nhân vật dự phòng khi sprite chưa tải được.
  // Tránh vẽ chồng hình dự phòng lên sprite, gây cảm giác chân bị kê trên giá.
  if(!sprite.complete||!sprite.naturalWidth){
-  ctx.save();ctx.translate(player.x,player.y-runBob);ctx.scale(facingX<0?-1:1,1);
+  ctx.save();ctx.translate(player.x,player.y-runBob);if(facingY)ctx.rotate(facingY<0?-Math.PI/2:Math.PI/2);else ctx.scale(facingX<0?-1:1,1);
   ctx.fillStyle='#172033';ctx.beginPath();ctx.ellipse(0,13,15,3.5,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=fused?'#e8c95b':selectedPlanet==='earth'?'#e8c66b':selectedPlanet==='namek'?'#55b879':'#477bd1';
   ctx.fillRect(-10,-31,20,32);
@@ -2190,7 +2190,7 @@ function drawStickHero(moving,runBob){
  }
  ctx.save();
  ctx.translate(player.x,player.y-runBob+pose.dy);
- ctx.scale(facingX<0?-1:1,1);
+ if(facingY)ctx.rotate(facingY<0?-Math.PI/2:Math.PI/2);else ctx.scale(facingX<0?-1:1,1);
  ctx.rotate(pose.rot);
  ctx.scale(pose.x,pose.y);
  // Bóng chân giữ nhân vật bám mặt đất khi chạy/nhảy pose.
