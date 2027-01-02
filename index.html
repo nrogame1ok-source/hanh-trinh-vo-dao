@@ -59,8 +59,20 @@ const enemies=[
 let state={name:'Võ sĩ mới',level:1,xp:0,gold:1200,gem:80,energy:20,wins:0,cleared:0,stage:0,owned:['goku','vegeta','piccolo','vegito'],team:['goku','vegeta','piccolo'],levels:{goku:1,vegeta:1,piccolo:1,vegito:1},forms:{},gear:{},items:['Đậu thần ×3','Ngọc rồng 1 sao'],quests:{first:false,upgrade:false,recruit:false},claimed:{first:false,upgrade:false,recruit:false}};
 let battle=null,interval=null,speed=1;
 function save(){try{localStorage.setItem('htvd_arena_save_v1',JSON.stringify(state));}catch(e){console.warn(e)}}
-function load(){try{let s=JSON.parse(localStorage.getItem('htvd_arena_save_v1'));if(s)state={...state,...s};}catch(e){}state.claimed=state.claimed||{first:false,upgrade:false,recruit:false};state.quests=state.quests||{first:false,upgrade:false,recruit:false};}
-function stats(id){let h=catalog.find(x=>x.id===id),lv=state.levels[id]||1;let hp=Math.round(h.hp*(1+(lv-1)*.12)),atk=Math.round(h.atk*(1+(lv-1)*.14)),def=Math.round(h.def*(1+(lv-1)*.1));if(state.gear[0])def+=8;if(state.gear[1])atk+=12;if(state.gear[4])hp=Math.round(hp*1.08);return {...h,level:lv,hp,atk,def,maxKi:h.ki+lv*5};}
+function load(){
+ try{const saved=JSON.parse(localStorage.getItem('htvd_arena_save_v1'));if(saved&&typeof saved==='object'&&!Array.isArray(saved))state={...state,...saved};}
+ catch(e){console.warn('Save không hợp lệ, dùng dữ liệu mặc định.',e)}
+ const ids=catalog.map(x=>x.id),validId=id=>ids.includes(id);
+ state.name=typeof state.name==='string'&&state.name.trim()?state.name.trim().slice(0,24):'Võ sĩ mới';
+ for(const key of ['level','xp','gold','gem','energy','wins','cleared','stage']){const n=Number(state[key]);state[key]=Number.isFinite(n)?Math.max(0,Math.floor(n)):0;}
+ state.level=Math.max(1,Math.min(999,state.level));state.energy=Math.min(20,state.energy);state.cleared=Math.min(enemies.length,state.cleared);state.stage=Math.min(enemies.length-1,state.stage);
+ state.owned=Array.isArray(state.owned)?[...new Set(state.owned.filter(validId))]:['goku','vegeta','piccolo','vegito'];if(!state.owned.length)state.owned=['goku'];
+ state.team=Array.isArray(state.team)?[...new Set(state.team.filter(id=>validId(id)&&state.owned.includes(id)))].slice(0,3):state.owned.slice(0,3);if(!state.team.length)state.team=state.owned.slice(0,Math.min(3,state.owned.length));
+ state.levels=state.levels&&typeof state.levels==='object'?state.levels:{};for(const id of state.owned){const n=Number(state.levels[id]);state.levels[id]=Number.isFinite(n)?Math.max(1,Math.min(999,Math.floor(n))):1;}
+ state.gear=state.gear&&typeof state.gear==='object'?state.gear:{};state.items=Array.isArray(state.items)?state.items:[];
+ state.claimed=state.claimed&&typeof state.claimed==='object'?state.claimed:{first:false,upgrade:false,recruit:false};state.quests=state.quests&&typeof state.quests==='object'?state.quests:{first:false,upgrade:false,recruit:false};
+}
+function stats(id){let h=catalog.find(x=>x.id===id)||catalog[0],raw=Number(state.levels?.[id]),lv=Number.isFinite(raw)?Math.max(1,Math.min(999,raw)):1;let hp=Math.round(h.hp*(1+(lv-1)*.12)),atk=Math.round(h.atk*(1+(lv-1)*.14)),def=Math.round(h.def*(1+(lv-1)*.1));if(state.gear?.[0])def+=8;if(state.gear?.[1])atk+=12;if(state.gear?.[4])hp=Math.round(hp*1.08);return {...h,level:lv,hp,atk,def,maxKi:h.ki+lv*5};}
 function power(){return state.team.reduce((v,id)=>{let s=stats(id);return v+s.atk*3+s.hp*.35+s.def*2},0)}
 function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('view-'+v).classList.add('active');document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));render()}
 $('nav').addEventListener('click',e=>{let b=e.target.closest('[data-view]');if(b)go(b.dataset.view)});
